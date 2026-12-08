@@ -1,0 +1,9 @@
+﻿mcp-servers/node_modules/
+*.bak.*
+
+__pycache__/
+*.pyc
+shadow-doc/output/
+shadow-git/output/
+.playwright-mcp/
+evals/activation/out/

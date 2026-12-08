@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "file": "OWASP_CI_CD_Security_Cheat_Sheet.md",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html",
+      "license": "CC-BY-SA-4.0",
+      "copyright": "OWASP Cheat Sheet Series contributors (OWASP Foundation)",
+      "modified": "license notice added",
+      "upstream_revision": "560f4909c65fd272ee04b6c4e4b4c0c94e87f108",
+      "recorded_on": "2026-12-08",
+      "sha256": "72c92a9deb2a76dd7f0d8fcfb34f6537af4cfc704dee60ced893cc93127d4c6e"
+    },
+    {
+      "file": "OWASP_Docker_Security_Cheat_Sheet.md",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
+      "license": "CC-BY-SA-4.0",
+      "copyright": "OWASP Cheat Sheet Series contributors (OWASP Foundation)",
+      "modified": "license notice added",
+      "upstream_revision": "560f4909c65fd272ee04b6c4e4b4c0c94e87f108",
+      "recorded_on": "2026-12-08",
+      "sha256": "d6c54e6d45ed6d61863b81e06c568222020b127520d6c02396c41a98016951f3"
+    },
+    {
+      "file": "OWASP_Kubernetes_Security_Cheat_Sheet.md",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html",
+      "license": "CC-BY-SA-4.0",
+      "copyright": "OWASP Cheat Sheet Series contributors (OWASP Foundation)",
+      "modified": "license notice added",
+      "upstream_revision": "560f4909c65fd272ee04b6c4e4b4c0c94e87f108",
+      "recorded_on": "2026-12-08",
+      "sha256": "4b884197970f03394f905f8349a5813a36416ce87949e4cbbde4eece937bdb8a"
+    },
+    {
+      "file": "OWASP_Logging_Cheat_Sheet.md",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "license": "CC-BY-SA-4.0",
+      "copyright": "OWASP Cheat Sheet Series contributors (OWASP Foundation)",
+      "modified": "license notice added",
+      "upstream_revision": "560f4909c65fd272ee04b6c4e4b4c0c94e87f108",
+      "recorded_on": "2026-12-08",
+      "sha256": "6dae621d3cc1438c5fa9996b6f2185a2bea17e1fda1a8d337648511e93770cc0"
+    },
+    {
+      "file": "OWASP_Secrets_Management_Cheat_Sheet.md",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "license": "CC-BY-SA-4.0",
+      "copyright": "OWASP Cheat Sheet Series contributors (OWASP Foundation)",
+      "modified": "license notice added",
+      "upstream_revision": "560f4909c65fd272ee04b6c4e4b4c0c94e87f108",
+      "recorded_on": "2026-12-08",
+      "sha256": "808ce2aa3ad7b9cbdaabb9f0f9c092fd473fc98737007b39ff7c6690f4597856"
+    },
+    {
+      "file": "H5BP_nginx_compression.conf",
+      "source_url": "https://github.com/h5bp/server-configs-nginx",
+      "license": "MIT",
+      "copyright": "Copyright (c) H5BP",
+      "modified": "license notice added",
+      "upstream_revision": "73a91b4b2b74271703f49561e82ce1c08d0b1f5b",
+      "recorded_on": "2026-12-08",
+      "sha256": "039ab1da979391b3f0605b144ff46058b474f806cc76d79dd869e46d17ee9bd1"
+    },
+    {
+      "file": "H5BP_nginx_main.conf",
+      "source_url": "https://github.com/h5bp/server-configs-nginx",
+      "license": "MIT",
+      "copyright": "Copyright (c) H5BP",
+      "modified": "license notice added",
+      "upstream_revision": "73a91b4b2b74271703f49561e82ce1c08d0b1f5b",
+      "recorded_on": "2026-12-08",
+      "sha256": "099a2122acefdcc8f4af7a8a512aeb66291d1c13d236ec66f0d435616fa3c121"
+    },
+    {
+      "file": "H5BP_nginx_ssl_engine.conf",
+      "source_url": "https://github.com/h5bp/server-configs-nginx",
+      "license": "MIT",
+      "copyright": "Copyright (c) H5BP",
+      "modified": "license notice added",
+      "upstream_revision": "73a91b4b2b74271703f49561e82ce1c08d0b1f5b",
+      "recorded_on": "2026-12-08",
+      "sha256": "6a8e37d885b5835591542f88a9c5477702e185112e1ce4abd69ad64cedc29a92"
+    }
+  ]
+}

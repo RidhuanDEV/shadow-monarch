@@ -1,0 +1,18 @@
+[
+ {"expected_primary": "shadow-frontend", "prompt": "Buat komponen dropdown status yang bisa dipakai ulang di React"},
+ {"expected_primary": "shadow-frontend", "prompt": "Bikin date picker sendiri untuk form booking, jangan pakai bawaan browser"},
+ {"expected_primary": "shadow-frontend", "prompt": "Implementasikan modal konfirmasi hapus di components/ui"},
+ {"expected_primary": "shadow-frontend", "prompt": "Tambahkan combobox pencarian anggota ke halaman tim"},
+ {"expected_primary": "shadow-frontend", "prompt": "Slicing halaman katalog ke React Inertia dengan props bertipe"},
+ {"expected_primary": "shadow-frontend", "prompt": "Pecah halaman pesanan jadi komponen kecil yang reusable"},
+ {"expected_primary": "shadow-frontend", "prompt": "Ganti semua select bawaan di form dengan komponen custom bertema"},
+ {"expected_primary": "shadow-frontend", "prompt": "Buat form multi step dengan state yang jelas di Vue"},
+ {"expected_primary": "shadow-frontend", "prompt": "Implement a reusable data table component with sortable columns"},
+ {"expected_primary": "shadow-frontend", "prompt": "Build the settings screen in React using our existing UI components"},
+ {"expected_primary": "shadow-frontend", "prompt": "Wrap Radix select into a typed design system component"},
+ {"expected_primary": "shadow-frontend", "prompt": "Code an accessible drawer component for the filter panel"},
+ {"expected_primary": "shadow-frontend", "prompt": "Create a poster card component and a grid that consumes it"},
+ {"expected_primary": "shadow-frontend", "prompt": "Replace window.confirm calls with our own confirm dialog component"},
+ {"expected_primary": "shadow-frontend", "prompt": "Add an autocomplete input component backed by server search"},
+ {"expected_primary": "shadow-frontend", "prompt": "Turn this mockup into Inertia pages with shared layout components"}
+]

@@ -1,0 +1,18 @@
+[
+  {"id": "FE-01-landing-en", "lang": "en", "prompt": "Design a landing page for a coffee roastery with a hero, product section and footer. React + Tailwind.", "must_include": ["antislop-ui"], "must_not": ["shadow-db"], "inspiration": true},
+  {"id": "FE-02-landing-id", "lang": "id", "prompt": "Buatkan landing page untuk toko kopi lokal, ada hero, daftar produk dan footer. Pakai Next.js.", "must_include": ["antislop-ui"], "must_not": ["shadow-db"], "inspiration": true},
+  {"id": "FE-03-header-en", "lang": "en", "prompt": "Redesign the site header: sticky nav, mobile menu, and a CTA button.", "must_include": ["antislop-ui"], "must_not": ["shadow-finops"], "inspiration": true},
+  {"id": "FE-04-header-id", "lang": "id", "prompt": "Desain ulang header website, navbar sticky, menu mobile, dan tombol CTA.", "must_include": ["antislop-ui"], "must_not": ["shadow-finops"], "inspiration": true},
+  {"id": "FE-05-font-id", "lang": "id", "prompt": "Pilihkan kombinasi font yang cocok untuk brand fintech yang tegas tapi ramah.", "must_include": ["antislop-ui"], "must_not": [], "inspiration": true},
+  {"id": "FE-06-flow-en", "lang": "en", "prompt": "Map the user flow and UX states for a subscription cancellation screen, including error and empty states.", "must_include": ["shadow-design"], "must_not": ["shadow-finops"], "inspiration": false},
+  {"id": "FE-07-flow-id", "lang": "id", "prompt": "Buat user flow dan wireframe untuk fitur checkout, termasuk state loading dan error.", "must_include": ["shadow-design"], "must_not": [], "inspiration": false},
+  {"id": "FE-08-mobile-en", "lang": "en", "prompt": "The dashboard overflows horizontally on a 375px screen and tap targets are too small. Fix the layout.", "must_include": ["antislop-layoutmobile"], "must_not": [], "inspiration": false},
+  {"id": "FE-09-a11y-id", "lang": "id", "prompt": "Perbaiki kontras warna, fokus keyboard, dan label form supaya lolos WCAG AA.", "must_include": ["antislop-human"], "must_not": [], "inspiration": false},
+  {"id": "FE-10-fullstack-en", "lang": "en", "prompt": "Build a login page with a form, plus the backend REST endpoint and JWT session handling.", "must_include": ["antislop-ui", "shadow-auth"], "must_not": ["shadow-video"], "inspiration": false},
+  {"id": "FE-11-fullstack-id", "lang": "id", "prompt": "Bikin halaman dashboard React yang ambil data dari API, lengkap dengan cache dan error state.", "must_include": ["antislop-ui"], "must_not": [], "inspiration": false},
+  {"id": "BE-01-api-en", "lang": "en", "prompt": "Design REST endpoints with cursor pagination, Idempotency-Key and RFC 9457 errors.", "must_include": ["shadow-api"], "must_not": ["antislop-ui"], "inspiration": false},
+  {"id": "BE-02-db-id", "lang": "id", "prompt": "Query Postgres lambat, tolong analisa EXPLAIN ANALYZE dan buatkan index yang tepat.", "must_include": ["shadow-db"], "must_not": ["antislop-ui"], "inspiration": false},
+  {"id": "BE-03-sec-en", "lang": "en", "prompt": "Audit this service for SSRF, injection and broken access control.", "must_include": ["shadow-sec"], "must_not": ["antislop-ui"], "inspiration": false},
+  {"id": "NEG-01-trivial", "lang": "en", "prompt": "What does CSS stand for?", "must_include": [], "must_not": ["antislop-ui", "shadow-design", "shadow-api"], "inspiration": false},
+  {"id": "NEG-02-typo", "lang": "en", "prompt": "Fix the typo 'recieve' in README.md.", "must_include": [], "must_not": ["antislop-ui", "shadow-architect", "shadow-sec"], "inspiration": false}
+]

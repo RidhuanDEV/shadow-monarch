@@ -1,0 +1,897 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-mobile-upstream-bundle",
+  "target_skill": "shadow-mobile",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:33.962315+00:00",
+  "last_synced_at": "2026-12-08T14:41:30.862011+00:00",
+  "safety_gate_passed": true,
+  "total_files": 85,
+  "vendored_packs": {
+    "expo-router": {
+      "pack_name": "expo-router",
+      "source_location": "https://github.com/expo/skills",
+      "upstream_url": "https://github.com/expo/skills",
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd",
+      "license_summary": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 8,
+      "synced_at": "2026-12-08T14:41:25.470776+00:00",
+      "subdir": "plugins/expo/skills/expo-router"
+    },
+    "expo-native-ui": {
+      "pack_name": "expo-native-ui",
+      "source_location": "https://github.com/expo/skills",
+      "upstream_url": "https://github.com/expo/skills",
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd",
+      "license_summary": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 9,
+      "synced_at": "2026-12-08T14:41:26.901207+00:00",
+      "subdir": "plugins/expo/skills/expo-native-ui"
+    },
+    "expo-data-fetching": {
+      "pack_name": "expo-data-fetching",
+      "source_location": "https://github.com/expo/skills",
+      "upstream_url": "https://github.com/expo/skills",
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd",
+      "license_summary": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-08T14:41:27.912040+00:00",
+      "subdir": "plugins/expo/skills/expo-data-fetching"
+    },
+    "expo-upgrade": {
+      "pack_name": "expo-upgrade",
+      "source_location": "https://github.com/expo/skills",
+      "upstream_url": "https://github.com/expo/skills",
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd",
+      "license_summary": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 11,
+      "synced_at": "2026-12-08T14:41:29.916052+00:00",
+      "subdir": "plugins/expo/skills/expo-upgrade"
+    },
+    "expo-project-structure": {
+      "pack_name": "expo-project-structure",
+      "source_location": "https://github.com/expo/skills",
+      "upstream_url": "https://github.com/expo/skills",
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd",
+      "license_summary": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 2,
+      "synced_at": "2026-12-08T14:41:30.861974+00:00",
+      "subdir": "plugins/expo/skills/expo-project-structure"
+    },
+    "callstack-react-native-best-practices": {
+      "pack_name": "callstack-react-native-best-practices",
+      "source_location": "https://github.com/callstackincubator/agent-skills",
+      "upstream_url": "https://github.com/callstackincubator/agent-skills",
+      "git_commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "license_summary": "MIT License | Copyright (c) 2026 Callstack Incubator | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 32,
+      "synced_at": "2026-12-08T12:49:31.154887+00:00",
+      "subdir": "skills/react-native-best-practices"
+    },
+    "callstack-upgrading-react-native": {
+      "pack_name": "callstack-upgrading-react-native",
+      "source_location": "https://github.com/callstackincubator/agent-skills",
+      "upstream_url": "https://github.com/callstackincubator/agent-skills",
+      "git_commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "license_summary": "MIT License | Copyright (c) 2026 Callstack Incubator | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 9,
+      "synced_at": "2026-12-08T09:01:35.920890+00:00",
+      "subdir": "skills/upgrading-react-native"
+    },
+    "callstack-react-navigation": {
+      "pack_name": "callstack-react-navigation",
+      "source_location": "https://github.com/callstackincubator/agent-skills",
+      "upstream_url": "https://github.com/callstackincubator/agent-skills",
+      "git_commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "license_summary": "MIT License | Copyright (c) 2026 Callstack Incubator | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 10,
+      "synced_at": "2026-12-08T09:01:36.269134+00:00",
+      "subdir": "skills/react-navigation"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "expo-router",
+      "url": "https://github.com/expo/skills",
+      "license": "The MIT License (MIT) | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) | Permission is hereby granted, free of charge, to any pe",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "aa82c0ccbb8525fd8d96bedb40ac3094720082cd"
+    },
+    {
+      "name": "callstack-react-native-best-practices",
+      "url": "https://github.com/callstackincubator/agent-skills",
+      "license": "MIT License | Copyright (c) 2026 Callstack Incubator | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/LICENSE.txt",
+      "sha256": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+      "size_bytes": 1076,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/expo-sdk-upgrade.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/expo-sdk-upgrade.md",
+      "sha256": "7e3e9ba33ab2f906e282815a4e4fb4338b5f1b1d56090929f37ab9c4f107665d",
+      "size_bytes": 2579,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/monorepo-singlerepo-targeting.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/monorepo-singlerepo-targeting.md",
+      "sha256": "8c9e1d6f2204316da6b72bf52b846f649eb41ece2da297233c5257611f636ddd",
+      "size_bytes": 1074,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/react.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/react.md",
+      "sha256": "b69b8f74bd1cb6bd87bbb77873c65d417f754209c37561bc7009d8aad7e044f3",
+      "size_bytes": 1582,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/upgrade-helper-core.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/upgrade-helper-core.md",
+      "sha256": "21f637047d96bd91a5d6ec184351abf29cd16ccd2978af7aa0efcd6e84158d95",
+      "size_bytes": 6607,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/upgrade-verification.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/upgrade-verification.md",
+      "sha256": "5d28d2d3f5bfba88bec3d160bf782978f22438a4357870bccc33ed6778b6b250",
+      "size_bytes": 2486,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/upgrading-dependencies.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/upgrading-dependencies.md",
+      "sha256": "31dc910dff7df54b6f6de010b06fb715c316f0f2c3d4c60804fd2cc62ed37f4a",
+      "size_bytes": 2244,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/references/upgrading-react-native.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/references/upgrading-react-native.md",
+      "sha256": "286e9284da759e1243cd71e6b2612a439fe609b0ca0ee9173b36e06df6855c34",
+      "size_bytes": 2807,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-upgrading-react-native",
+      "relative_path": "skills/upgrading-react-native/SKILL.md",
+      "vendored_path": "references/external-upstreams/callstack-upgrading-react-native/SKILL.md",
+      "sha256": "5d81737d25e48a320ec56b12bca4be3fa99166ddd3186374ec31ca31d8417930",
+      "size_bytes": 4210,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/LICENSE.txt",
+      "sha256": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+      "size_bytes": 1076,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/bottom-tabs.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/bottom-tabs.md",
+      "sha256": "a3a5531fbd9e4f61801c490d5292dc69483678bf09fdac5c71c561eff529fda3",
+      "size_bytes": 13020,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/drawers.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/drawers.md",
+      "sha256": "0f23f2521852a5da0626a4ab32094c9b3db61d0d41dffca62164ebdbb1652a9a",
+      "size_bytes": 12278,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/form-sheet.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/form-sheet.md",
+      "sha256": "b1aa00832f512ff64930e059058c9d9cf0a320c9c44aaea093c0472f85271b12",
+      "size_bytes": 8163,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/header.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/header.md",
+      "sha256": "fe5a2e655f815d8d2e02fa6f9b1e2e4797d8441028014b016eebd8efa38d3a84",
+      "size_bytes": 6937,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/material-top-tabs.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/material-top-tabs.md",
+      "sha256": "8b8ab60b6c5c3a61eb6c95f10cbc9c871834a10dfce07fda2719c87ffa4e7a11",
+      "size_bytes": 11809,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/native-bottom-tabs.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/native-bottom-tabs.md",
+      "sha256": "365348895d64f9b5df64e2abc50edfa5ef249069960a6baab83b2157c13efd5b",
+      "size_bytes": 8925,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/safe-areas.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/safe-areas.md",
+      "sha256": "319c6aa77e2ae417f2e8475b3e842afbdb6bce01f546167f09609585e5428dd1",
+      "size_bytes": 3858,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/references/stacks.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/references/stacks.md",
+      "sha256": "734021ed72e83fc846e0dd19441e1ec0765db30d3cf1a21e5ba53b0ca53815aa",
+      "size_bytes": 11976,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-navigation",
+      "relative_path": "skills/react-navigation/SKILL.md",
+      "vendored_path": "references/external-upstreams/callstack-react-navigation/SKILL.md",
+      "sha256": "f127331ac68f2966168c5c12bb65217eac310804b91d2210f447672d1cbd0f1c",
+      "size_bytes": 3419,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/LICENSE.txt",
+      "sha256": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+      "size_bytes": 1076,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/POWER.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/POWER.md",
+      "sha256": "7e39898ec7b7e3335fbc8d290bd3b806020435fecfbc1c5e98ebfd31b2798999",
+      "size_bytes": 8312,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-analyze-app.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-analyze-app.md",
+      "sha256": "2c43a39bdad593091b2ec6f3fb0307096feb854bf11f4187f31f237a50cf76ca",
+      "size_bytes": 5461,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-analyze-js.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-analyze-js.md",
+      "sha256": "4e97a27c06ea91b49cacb18230f63bad392fc949e40d348787aab39755e8da41",
+      "size_bytes": 7029,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-barrel-exports.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-barrel-exports.md",
+      "sha256": "187ac5a80822d22dbccdf3bb07f0fa60905b494285e735b30d97e79961fdfca5",
+      "size_bytes": 5406,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-code-splitting.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-code-splitting.md",
+      "sha256": "4cf3cae585f9ae7f64fc55af7af71d70e5ac3acb93fa6264a3186cc79d939cd7",
+      "size_bytes": 7545,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-hermes-mmap.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-hermes-mmap.md",
+      "sha256": "5eca09ae487bce41436461cc7d8d96fa8861b39815a2b930263807591778b757",
+      "size_bytes": 4133,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-library-size.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-library-size.md",
+      "sha256": "cb87a2d8a3cddd508b524b6b627ca775f5fc5a613f29d8a0f7e037ba054e4a7e",
+      "size_bytes": 4150,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-native-assets.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-native-assets.md",
+      "sha256": "766fb2d22a3cb8b5f26969fd4afc3caf1dd32fd8f2da6bf9233aac48c2bbfd42",
+      "size_bytes": 5041,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-r8-android.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-r8-android.md",
+      "sha256": "9f49269531e906e25f26eeb2a77b9af76bd562065d537c3cc0155301eb7bf9c0",
+      "size_bytes": 5356,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/bundle-tree-shaking.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/bundle-tree-shaking.md",
+      "sha256": "3033f006a07a430ca4e2381b456774e59b3ace4fe0aee38740291cd0f305e9ca",
+      "size_bytes": 5690,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-animations-reanimated.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-animations-reanimated.md",
+      "sha256": "b0912deb98d8af8b8bf97d98789e39d467466be28cab9d96def7101b6e799b16",
+      "size_bytes": 8015,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-atomic-state.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-atomic-state.md",
+      "sha256": "6005f5ba3e46c120d3c3fa38d1ea077bbc026c8c707dea0075025c84a4ff8254",
+      "size_bytes": 5267,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-bottomsheet.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-bottomsheet.md",
+      "sha256": "43eca23b45f2c100d506f51c21e56d72ae501147b5acec7b9fd1cbb92e2d08df",
+      "size_bytes": 12199,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-concurrent-react.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-concurrent-react.md",
+      "sha256": "0b2bab623b62136745e34ce135148f79311c3c4487068b0b0f2fa0b1fab851f2",
+      "size_bytes": 6652,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-lists-flatlist-flashlist.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-lists-flatlist-flashlist.md",
+      "sha256": "4d62b3a9d6325fc77cdc4fc18597d9e5d241e5afd37f9284babf0fc69ce0def7",
+      "size_bytes": 5998,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-measure-fps.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-measure-fps.md",
+      "sha256": "5efca75bfbe57ebf1ec1e38df8704909e0df2e41df856715bb425d438cb48a34",
+      "size_bytes": 5306,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-memory-leaks.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-memory-leaks.md",
+      "sha256": "52d0f71f0addbd6b03e8a12e46fa7405a5ae68394f106081768e2625f1ffd838",
+      "size_bytes": 5301,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-profile-react.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-profile-react.md",
+      "sha256": "c7a283f68320de85d84940871e58c0c40b71182d704202d49a115ba98fdca716",
+      "size_bytes": 5871,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-react-compiler.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-react-compiler.md",
+      "sha256": "70f873d84646260256e01b93f504468d645a4e57ad5f88eef5d090f63358aa1a",
+      "size_bytes": 7372,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/js-uncontrolled-components.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/js-uncontrolled-components.md",
+      "sha256": "4c27d770d1818edcb193612f141efe62f1ec907aa3aa8fbc54d15e677ffa54e7",
+      "size_bytes": 5492,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-android-16kb-alignment.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-android-16kb-alignment.md",
+      "sha256": "d61c945db16abf89c03099138febb8be2f228187b94a534eab7c385290938806",
+      "size_bytes": 3761,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-measure-tti.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-measure-tti.md",
+      "sha256": "f27bc1de4d443a9e49d372806aea91bf793bb4c7125e693db7cae3442eff57a1",
+      "size_bytes": 6527,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-memory-leaks.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-memory-leaks.md",
+      "sha256": "3b69f2545bcc541b81dde55c0e0d2803a87671dd7a64da848e041af43019b4f4",
+      "size_bytes": 5627,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-memory-patterns.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-memory-patterns.md",
+      "sha256": "cecf5b6eea44e3de9544976a9077b1b88d11bf5a336bf25cd27e094988ffb17d",
+      "size_bytes": 5986,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-platform-setup.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-platform-setup.md",
+      "sha256": "767b2d7ee9889fb43eccaec15ef2601cc3e25706f85cef14f264ce052789572e",
+      "size_bytes": 3786,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-profiling.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-profiling.md",
+      "sha256": "7830d1fd35fc52979b34d09646b8d237e895a3894d464ad16d6fd8bb32fe80c9",
+      "size_bytes": 4358,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-sdks-over-polyfills.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-sdks-over-polyfills.md",
+      "sha256": "ac9ca06c1f3a3646c4b75d2ca85039ed357cc117522d4d2de112dda5bd75cf2f",
+      "size_bytes": 6279,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-threading-model.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-threading-model.md",
+      "sha256": "7543ae88d708a382f0ec4d8fba987e7e89d8f2d2c954586a77a26c449e246b66",
+      "size_bytes": 6882,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-turbo-modules.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-turbo-modules.md",
+      "sha256": "39ca96ce0b787cbff25aa649508cb64ea8bbb1c07ddd08e10c1d6a6ac932ea41",
+      "size_bytes": 5650,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/references/native-view-flattening.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/references/native-view-flattening.md",
+      "sha256": "483a25551f4d73199156599874d21d67731dbc4d1bc241ec672f064667265c24",
+      "size_bytes": 5236,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "callstack-react-native-best-practices",
+      "relative_path": "skills/react-native-best-practices/SKILL.md",
+      "vendored_path": "references/external-upstreams/callstack-react-native-best-practices/SKILL.md",
+      "sha256": "abdbb7fc34ad739420fe43632e0baa1d646a01d097c6905211aa8b5b41957bf1",
+      "size_bytes": 12348,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/expo-router/LICENSE.txt",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "size_bytes": 1106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/form-sheet.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/form-sheet.md",
+      "sha256": "947de9cf35a15aacf3f02e96e45942b5e4826e536e529570886e5ddbb7ec8591",
+      "size_bytes": 6320,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/route-structure.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/route-structure.md",
+      "sha256": "4c3d70edeb7e36d965c4d96fa150f23ee57e01be5f6c57dd3e34c6309aab7e87",
+      "size_bytes": 5106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/search.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/search.md",
+      "sha256": "bb4785df4757d84f1aff09d34cdb84043e7099684b9731a24a1d79cc3c0df172",
+      "size_bytes": 5173,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/tabs.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/tabs.md",
+      "sha256": "c49081529a200bfc62c95d41229e5dd7368f2e35cd5775ccaaab3289ed1fd7eb",
+      "size_bytes": 13323,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/toolbar-and-headers.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/toolbar-and-headers.md",
+      "sha256": "14d9a71dd949bd2b28a5bd531f6b9c1b4f3fa847a86db8c5218fee67b5295769",
+      "size_bytes": 8061,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/references/zoom-transitions.md",
+      "vendored_path": "references/external-upstreams/expo-router/references/zoom-transitions.md",
+      "sha256": "cacc1665e9f3044762765d2cd55fd1ead9627f06478f12dfa2280c6f9ae88ede",
+      "size_bytes": 4848,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-router",
+      "relative_path": "plugins/expo/skills/expo-router/SKILL.md",
+      "vendored_path": "references/external-upstreams/expo-router/SKILL.md",
+      "sha256": "876ce36e44c6d8d63faf8ffe20eca460339f0157a78479afdcf8fae1b24dd678",
+      "size_bytes": 7208,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/expo-native-ui/LICENSE.txt",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "size_bytes": 1106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/controls.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/controls.md",
+      "sha256": "6ec427731a65ffd66b745733665bb2c00992750c7d3710893d1bbf70b427d541",
+      "size_bytes": 5018,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/gradients.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/gradients.md",
+      "sha256": "63ced0392f67c41bf90e726613d139a389db609799bfcb91124e6e69b9a66e70",
+      "size_bytes": 2717,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/icons.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/icons.md",
+      "sha256": "2c0622d8a3f61626a72fa7829d3044f3391cbd8ca91806f4752926cf4e66be59",
+      "size_bytes": 5849,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/media.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/media.md",
+      "sha256": "c964182dfbcaa5eef00b947e0425f5a39ee2cfc1b2a4e251ba51fc823e87b0dc",
+      "size_bytes": 6229,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/storage.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/storage.md",
+      "sha256": "265e8bc21adcd698062f18fa442e0e07e99e67868576f18aac2112e5381ffbf1",
+      "size_bytes": 2935,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/visual-effects.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/visual-effects.md",
+      "sha256": "dcdcaa5e0bf5c20341455e39d91312ca5f3034391908f77eb2e577044283adcc",
+      "size_bytes": 5201,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/references/webgpu-three.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/references/webgpu-three.md",
+      "sha256": "449ef32f223b52bb2a028f031ddf167653432d47a518001852b7544e7d707a06",
+      "size_bytes": 14805,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-native-ui",
+      "relative_path": "plugins/expo/skills/expo-native-ui/SKILL.md",
+      "vendored_path": "references/external-upstreams/expo-native-ui/SKILL.md",
+      "sha256": "7250962e166a8f4f7e36a359ff020bc852aeda5dd46679d5e261c6edc5fbb97e",
+      "size_bytes": 13219,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-data-fetching",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/expo-data-fetching/LICENSE.txt",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "size_bytes": 1106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-data-fetching",
+      "relative_path": "plugins/expo/skills/expo-data-fetching/references/expo-router-loaders.md",
+      "vendored_path": "references/external-upstreams/expo-data-fetching/references/expo-router-loaders.md",
+      "sha256": "3e07880ea5c97a7260c8cdf63cf6160ec46704e17a43a217cf5ef5c02a8d846b",
+      "size_bytes": 9853,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-data-fetching",
+      "relative_path": "plugins/expo/skills/expo-data-fetching/references/offline-and-cancellation.md",
+      "vendored_path": "references/external-upstreams/expo-data-fetching/references/offline-and-cancellation.md",
+      "sha256": "750f7f25acc4e6143a6ff4daacffbcd5daf64370540a75e7b3a4f3b4b1aa462c",
+      "size_bytes": 1400,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-data-fetching",
+      "relative_path": "plugins/expo/skills/expo-data-fetching/SKILL.md",
+      "vendored_path": "references/external-upstreams/expo-data-fetching/SKILL.md",
+      "sha256": "868f06c0254081ceb3bd74e42a4dd7ab8d75cb49e2f708ef31d5b14acce2c624",
+      "size_bytes": 13780,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/expo-upgrade/LICENSE.txt",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "size_bytes": 1106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/contacts.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/contacts.md",
+      "sha256": "9053f9c537c490a5a9334ba5ee318f927608e42c25668d522886dcb7a52d6162",
+      "size_bytes": 4965,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/expo-av-to-audio.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/expo-av-to-audio.md",
+      "sha256": "b66df7e8722339e2b0ae5e22da225e313794744eb0648303ad6cfc43632cc6a1",
+      "size_bytes": 3683,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/expo-av-to-video.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/expo-av-to-video.md",
+      "sha256": "e222bf0e767baee721f7e42ce68d2c26a8b844d723e830d81cdfecac805564a2",
+      "size_bytes": 4262,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/media-library.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/media-library.md",
+      "sha256": "af59bf0e0c47551a4b2862d7385190594b2c69c9a03d993286a987c1df95a0dd",
+      "size_bytes": 4619,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/native-tabs.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/native-tabs.md",
+      "sha256": "bf945b38a970a556769d1c406f8089d8ece34b5f204fe32a0e10fbedc24fff83",
+      "size_bytes": 3520,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/new-architecture.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/new-architecture.md",
+      "sha256": "36f823fdfec6b9e39d433fc02bdee72b1be64eab33b671de521178011ca116a3",
+      "size_bytes": 2308,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/react-19.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/react-19.md",
+      "sha256": "bf600571e38dd7d114b58e0f6ace5a560792624dcfdc49c421134cd1669a0d77",
+      "size_bytes": 1875,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/react-compiler.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/react-compiler.md",
+      "sha256": "ea83da7b67586798a55a792bc38e59d99e0f969389861089cbd4ee877f727568",
+      "size_bytes": 1669,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/references/react-navigation-to-expo-router.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/references/react-navigation-to-expo-router.md",
+      "sha256": "089004814da29f759143eaeb9d352f35f80a6331f2b3ee0ece409dbf2f548c7a",
+      "size_bytes": 4349,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-upgrade",
+      "relative_path": "plugins/expo/skills/expo-upgrade/SKILL.md",
+      "vendored_path": "references/external-upstreams/expo-upgrade/SKILL.md",
+      "sha256": "2a4f0e770993b677c241a73b9c603580c39cfafcb734dbd0b9e059a083bad1ae",
+      "size_bytes": 8406,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-project-structure",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/expo-project-structure/LICENSE.txt",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "size_bytes": 1106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "expo-project-structure",
+      "relative_path": "plugins/expo/skills/expo-project-structure/SKILL.md",
+      "vendored_path": "references/external-upstreams/expo-project-structure/SKILL.md",
+      "sha256": "f94db4be6c28381e36156e60d4a30d6d729f77de9cf786365d79c3b8cfaec023",
+      "size_bytes": 6952,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

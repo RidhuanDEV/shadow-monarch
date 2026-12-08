@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-data-upstream-bundle",
+  "target_skill": "shadow-data",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:38.714774+00:00",
+  "last_synced_at": "2026-12-08T09:01:39.114210+00:00",
+  "safety_gate_passed": true,
+  "total_files": 24,
+  "vendored_packs": {
+    "dbt-using-dbt-for-analytics-engineering": {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "source_location": "https://github.com/dbt-labs/dbt-agent-skills",
+      "upstream_url": "https://github.com/dbt-labs/dbt-agent-skills",
+      "git_commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 1,
+      "vendored_files_count": 9,
+      "synced_at": "2026-12-08T09:01:38.714786+00:00",
+      "subdir": "skills/dbt/skills/using-dbt-for-analytics-engineering"
+    },
+    "dbt-adding-dbt-unit-test": {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "source_location": "https://github.com/dbt-labs/dbt-agent-skills",
+      "upstream_url": "https://github.com/dbt-labs/dbt-agent-skills",
+      "git_commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 15,
+      "synced_at": "2026-12-08T09:01:39.114177+00:00",
+      "subdir": "skills/dbt/skills/adding-dbt-unit-test"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "dbt-using-dbt-for-analytics-engineering",
+      "url": "https://github.com/dbt-labs/dbt-agent-skills",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/LICENSE.txt",
+      "sha256": "a25c0f444db00399e225e96559b376d92188fbab622b50c5d4db7c556f77daff",
+      "size_bytes": 11338,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/debugging-dbt-errors.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/debugging-dbt-errors.md",
+      "sha256": "933c04f5dbffdac1820c89fc8b2f339e7906a07995d47c796c25f89095d1b0de",
+      "size_bytes": 4225,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/discovering-data.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/discovering-data.md",
+      "sha256": "c9eedadd6defa42cd31912c01d118349cd8eb258e44af9397cbeaf4db61bbef2",
+      "size_bytes": 6569,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/evaluating-impact-of-a-dbt-model-change.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/evaluating-impact-of-a-dbt-model-change.md",
+      "sha256": "7f4c4542d72834cc3d0f6aa9a488c4bdbd48d189744020632dc66ea76f3b3f72",
+      "size_bytes": 3604,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/managing-packages.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/managing-packages.md",
+      "sha256": "e91601808e75fd5dba61fb471d3e3e67a2f88f46a55252446924b6d2e7e196d1",
+      "size_bytes": 2443,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/planning-dbt-models.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/planning-dbt-models.md",
+      "sha256": "da9c9431b59c3da8a67466896139841046be5287115434f26da60882e1b7a6fc",
+      "size_bytes": 7284,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/writing-data-tests.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/writing-data-tests.md",
+      "sha256": "2b110c633f3696c2f3d620535f927fc93a5a90e64bdc32759c62617cab53b0f2",
+      "size_bytes": 6366,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/references/writing-documentation.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/references/writing-documentation.md",
+      "sha256": "99796521bfb88076703b73983e5c4a484e6470322fd908911a2407c2736c0552",
+      "size_bytes": 1063,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-using-dbt-for-analytics-engineering",
+      "relative_path": "skills/dbt/skills/using-dbt-for-analytics-engineering/SKILL.md",
+      "vendored_path": "references/external-upstreams/dbt-using-dbt-for-analytics-engineering/SKILL.md",
+      "sha256": "bcbf2ea18ff5a6ba5988febf0d8989560cbe05fdf76e61c84ef3f012c5f79a7b",
+      "size_bytes": 7435,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/LICENSE.txt",
+      "sha256": "a25c0f444db00399e225e96559b376d92188fbab622b50c5d4db7c556f77daff",
+      "size_bytes": 11338,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/examples.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/examples.md",
+      "sha256": "eeb3a31ba2224d611d4c29a3f3ac7907808fa0e6969d5c2186092529920219e1",
+      "size_bytes": 4566,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/spec.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/spec.md",
+      "sha256": "8d3a4f9895d988a8eef262f44669b9e520b0299c44e9b58e4acc91bd2ab787f9",
+      "size_bytes": 1688,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/special-cases-ephemeral-dependency.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/special-cases-ephemeral-dependency.md",
+      "sha256": "9333220abbe0efe146631405a380fd1b2a98c972527df4151fa178d253e3a41e",
+      "size_bytes": 432,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/special-cases-incremental-model.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/special-cases-incremental-model.md",
+      "sha256": "9264d0bef874c77b7fc19a7e1406409f24f693bbd6e3e479bbe19839c9747509",
+      "size_bytes": 2652,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/special-cases-special-case-overrides.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/special-cases-special-case-overrides.md",
+      "sha256": "8f90954286cbe1c5ab105137255000aeea641413ed1f23324abb874fcae82137",
+      "size_bytes": 1924,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/special-cases-versioned-model.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/special-cases-versioned-model.md",
+      "sha256": "1a88625d7a9166881e945125ea6f7b1b3963bb5e9f3e1efbf1d9d996d2e34005",
+      "size_bytes": 905,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-bigquery-caveats.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-bigquery-caveats.md",
+      "sha256": "c259e4400cda127e3e6ac1044e70e68b4f99fa179dc7f22ae1bddef6112cd16c",
+      "size_bytes": 149,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-bigquery-data-types.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-bigquery-data-types.md",
+      "sha256": "7c605113880c1cb7febf4313c3cd44ecf6fed7fec22a9f580430029a53564326",
+      "size_bytes": 1182,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-postgres-data-types.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-postgres-data-types.md",
+      "sha256": "be4f2f6c66b722baadc827fa81e4ca3f1ce3175cb002d2a8dfb33aeef5cdbba0",
+      "size_bytes": 750,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-redshift-caveats.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-redshift-caveats.md",
+      "sha256": "5bec6b91712be0b93061982c9923acd6bda2eb02a67697fdc13cabffc3f948b1",
+      "size_bytes": 754,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-redshift-data-types.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-redshift-data-types.md",
+      "sha256": "82669225e3de247388d56341ea66deaf436395ef2fff34911c79dceb93aa6138",
+      "size_bytes": 694,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-snowflake-data-types.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-snowflake-data-types.md",
+      "sha256": "d7eb96ce9710da807eab9e2e6c2667970c80c97681726e58176ac7b036d82ad2",
+      "size_bytes": 823,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/references/warehouse-spark-data-types.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/references/warehouse-spark-data-types.md",
+      "sha256": "293587b72bb78c366d798e261373c22025b5db6b319932ac8e0dbb9a62b749c7",
+      "size_bytes": 664,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "dbt-adding-dbt-unit-test",
+      "relative_path": "skills/dbt/skills/adding-dbt-unit-test/SKILL.md",
+      "vendored_path": "references/external-upstreams/dbt-adding-dbt-unit-test/SKILL.md",
+      "sha256": "b185a1ead7471bd128ef8892ffc39a4d31dcfd1053fcb81dc6955f4e7ca2778e",
+      "size_bytes": 18224,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

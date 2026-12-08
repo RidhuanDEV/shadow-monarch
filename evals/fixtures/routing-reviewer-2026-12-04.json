@@ -1,0 +1,1583 @@
+{
+ "description": "Written 2026-12-04 by a single reviewing agent after reading the skills. Score only: never train or tune on this file. `shadow-monarch` rows score high for a router that falls back to it.",
+ "owner": [
+  {
+   "id": "reviewer-001",
+   "language": "en",
+   "prompt": "This landing page looks like every other AI-made site, audit it and tell me what feels generic",
+   "expected_primary": "antislop"
+  },
+  {
+   "id": "reviewer-002",
+   "language": "en",
+   "prompt": "Review the whole frontend for that AI-generated feel before we ship it",
+   "expected_primary": "antislop"
+  },
+  {
+   "id": "reviewer-003",
+   "language": "id",
+   "prompt": "Halaman ini kelihatan banget buatan AI, tolong cek semuanya dari visual sampai teks",
+   "expected_primary": "antislop"
+  },
+  {
+   "id": "reviewer-004",
+   "language": "id",
+   "prompt": "Audit tampilan web kami, jangan sampai terlihat template generik",
+   "expected_primary": "antislop"
+  },
+  {
+   "id": "reviewer-005",
+   "language": "en",
+   "prompt": "Our files are full of comments that just repeat the code, clean those up",
+   "expected_primary": "antislop-code"
+  },
+  {
+   "id": "reviewer-006",
+   "language": "en",
+   "prompt": "Rewrite these comments so they say why instead of what",
+   "expected_primary": "antislop-code"
+  },
+  {
+   "id": "reviewer-007",
+   "language": "id",
+   "prompt": "Hapus komentar kode yang cuma mengulang nama fungsi",
+   "expected_primary": "antislop-code"
+  },
+  {
+   "id": "reviewer-008",
+   "language": "id",
+   "prompt": "Banyak komentar banner ==== dan Step 1 Step 2 di file ini, rapikan",
+   "expected_primary": "antislop-code"
+  },
+  {
+   "id": "reviewer-009",
+   "language": "en",
+   "prompt": "Rewrite the hero headline and button text, it sounds like marketing fluff",
+   "expected_primary": "antislop-copywriting"
+  },
+  {
+   "id": "reviewer-010",
+   "language": "en",
+   "prompt": "Make our error messages sound human",
+   "expected_primary": "antislop-copywriting"
+  },
+  {
+   "id": "reviewer-011",
+   "language": "id",
+   "prompt": "Perbaiki teks tombol dan pesan error biar tidak kaku",
+   "expected_primary": "antislop-copywriting"
+  },
+  {
+   "id": "reviewer-012",
+   "language": "id",
+   "prompt": "Kalimat onboarding kami terlalu lebay, tolong tulis ulang",
+   "expected_primary": "antislop-copywriting"
+  },
+  {
+   "id": "reviewer-013",
+   "language": "en",
+   "prompt": "Check whether the grey text on our buttons has enough contrast and the disabled state is visible",
+   "expected_primary": "antislop-human"
+  },
+  {
+   "id": "reviewer-014",
+   "language": "en",
+   "prompt": "Pressed and focus styles on this button component are missing, check them",
+   "expected_primary": "antislop-human"
+  },
+  {
+   "id": "reviewer-015",
+   "language": "id",
+   "prompt": "Warna teks abu di atas kartu putih ini kontrasnya cukup tidak?",
+   "expected_primary": "antislop-human"
+  },
+  {
+   "id": "reviewer-016",
+   "language": "id",
+   "prompt": "Kursor tombol tetap panah padahal bisa diklik, cek state hover dan disabled",
+   "expected_primary": "antislop-human"
+  },
+  {
+   "id": "reviewer-017",
+   "language": "en",
+   "prompt": "The pricing grid overflows sideways on a phone",
+   "expected_primary": "antislop-layoutmobile"
+  },
+  {
+   "id": "reviewer-018",
+   "language": "en",
+   "prompt": "Make this dashboard layout reflow properly between tablet and phone widths",
+   "expected_primary": "antislop-layoutmobile"
+  },
+  {
+   "id": "reviewer-019",
+   "language": "id",
+   "prompt": "Di HP halaman bisa digeser ke samping, tolong benerin",
+   "expected_primary": "antislop-layoutmobile"
+  },
+  {
+   "id": "reviewer-020",
+   "language": "id",
+   "prompt": "Tombol terlalu kecil buat dipencet jempol di layar HP",
+   "expected_primary": "antislop-layoutmobile"
+  },
+  {
+   "id": "reviewer-021",
+   "language": "en",
+   "prompt": "Spacing and typography on this card look off, tidy the visual hierarchy",
+   "expected_primary": "antislop-ui"
+  },
+  {
+   "id": "reviewer-022",
+   "language": "en",
+   "prompt": "Our settings page colors clash, refine the palette and alignment",
+   "expected_primary": "antislop-ui"
+  },
+  {
+   "id": "reviewer-023",
+   "language": "id",
+   "prompt": "Rapikan jarak dan ukuran font di kartu produk ini",
+   "expected_primary": "antislop-ui"
+  },
+  {
+   "id": "reviewer-024",
+   "language": "id",
+   "prompt": "Animasi dan warna di halaman ini terlalu ramai, perhalus",
+   "expected_primary": "antislop-ui"
+  },
+  {
+   "id": "reviewer-025",
+   "language": "en",
+   "prompt": "How do you do nested routes in the latest React Router? check the current docs",
+   "expected_primary": "context7"
+  },
+  {
+   "id": "reviewer-026",
+   "language": "en",
+   "prompt": "What changed in Prisma 7 migrations compared with version 6?",
+   "expected_primary": "context7"
+  },
+  {
+   "id": "reviewer-027",
+   "language": "id",
+   "prompt": "Cek dokumentasi resmi terbaru cara pakai useActionState",
+   "expected_primary": "context7"
+  },
+  {
+   "id": "reviewer-028",
+   "language": "id",
+   "prompt": "Sintaks config Tailwind versi 4 yang benar bagaimana?",
+   "expected_primary": "context7"
+  },
+  {
+   "id": "reviewer-029",
+   "language": "en",
+   "prompt": "My context is almost full, save this session so I can continue in another agent",
+   "expected_primary": "handoff"
+  },
+  {
+   "id": "reviewer-030",
+   "language": "en",
+   "prompt": "Load the last session and keep going",
+   "expected_primary": "handoff"
+  },
+  {
+   "id": "reviewer-031",
+   "language": "id",
+   "prompt": "Lanjut handoff kemarin",
+   "expected_primary": "handoff"
+  },
+  {
+   "id": "reviewer-032",
+   "language": "id",
+   "prompt": "Gabungkan dua sesi agent yang paralel jadi satu",
+   "expected_primary": "handoff"
+  },
+  {
+   "id": "reviewer-033",
+   "language": "en",
+   "prompt": "Replace this JS modal library with the native dialog element",
+   "expected_primary": "modern-web-guidance"
+  },
+  {
+   "id": "reviewer-034",
+   "language": "en",
+   "prompt": "Our INP is 480ms when filtering the list, how do we fix it",
+   "expected_primary": "modern-web-guidance"
+  },
+  {
+   "id": "reviewer-035",
+   "language": "id",
+   "prompt": "Hero image lambat muncul, LCP 4 detik, perbaiki",
+   "expected_primary": "modern-web-guidance"
+  },
+  {
+   "id": "reviewer-036",
+   "language": "id",
+   "prompt": "Pakai container query atau media query untuk kartu ini?",
+   "expected_primary": "modern-web-guidance"
+  },
+  {
+   "id": "reviewer-037",
+   "language": "en",
+   "prompt": "Screen reader users cannot complete our checkout form, audit it",
+   "expected_primary": "shadow-accessibility"
+  },
+  {
+   "id": "reviewer-038",
+   "language": "en",
+   "prompt": "Do a WCAG 2.2 AA audit of the portal",
+   "expected_primary": "shadow-accessibility"
+  },
+  {
+   "id": "reviewer-039",
+   "language": "id",
+   "prompt": "Pengguna NVDA tidak tahu ada pesan error baru di form",
+   "expected_primary": "shadow-accessibility"
+  },
+  {
+   "id": "reviewer-040",
+   "language": "id",
+   "prompt": "Fokus keyboard hilang setelah modal ditutup, audit aksesibilitasnya",
+   "expected_primary": "shadow-accessibility"
+  },
+  {
+   "id": "reviewer-041",
+   "language": "en",
+   "prompt": "Build a tool-calling agent with approval before it sends money",
+   "expected_primary": "shadow-ai-eng"
+  },
+  {
+   "id": "reviewer-042",
+   "language": "en",
+   "prompt": "The model keeps returning invalid JSON, enforce a schema and fall back to another provider",
+   "expected_primary": "shadow-ai-eng"
+  },
+  {
+   "id": "reviewer-043",
+   "language": "id",
+   "prompt": "Buatkan MCP server untuk baca data inventori",
+   "expected_primary": "shadow-ai-eng"
+  },
+  {
+   "id": "reviewer-044",
+   "language": "id",
+   "prompt": "Chatbot kami perlu fallback ke model lain kalau provider down",
+   "expected_primary": "shadow-ai-eng"
+  },
+  {
+   "id": "reviewer-045",
+   "language": "en",
+   "prompt": "Design an A/B test for the new signup flow and tell me the sample size",
+   "expected_primary": "shadow-analytics"
+  },
+  {
+   "id": "reviewer-046",
+   "language": "en",
+   "prompt": "Which events should we track to measure activation?",
+   "expected_primary": "shadow-analytics"
+  },
+  {
+   "id": "reviewer-047",
+   "language": "id",
+   "prompt": "Susun KPI produk dan funnel pendaftaran",
+   "expected_primary": "shadow-analytics"
+  },
+  {
+   "id": "reviewer-048",
+   "language": "id",
+   "prompt": "Hasil eksperimen kami jumlah user antar grupnya timpang, masih valid?",
+   "expected_primary": "shadow-analytics"
+  },
+  {
+   "id": "reviewer-049",
+   "language": "en",
+   "prompt": "Design REST endpoints for invoices with pagination and consistent errors",
+   "expected_primary": "shadow-api"
+  },
+  {
+   "id": "reviewer-050",
+   "language": "en",
+   "prompt": "Add an OpenAPI spec for the file upload endpoint",
+   "expected_primary": "shadow-api"
+  },
+  {
+   "id": "reviewer-051",
+   "language": "id",
+   "prompt": "Buat endpoint order supaya aman kalau request dikirim dua kali",
+   "expected_primary": "shadow-api"
+  },
+  {
+   "id": "reviewer-052",
+   "language": "id",
+   "prompt": "Format response error API kami berantakan, seragamkan",
+   "expected_primary": "shadow-api"
+  },
+  {
+   "id": "reviewer-053",
+   "language": "en",
+   "prompt": "Should our 4-person team split this app into microservices?",
+   "expected_primary": "shadow-architect"
+  },
+  {
+   "id": "reviewer-054",
+   "language": "en",
+   "prompt": "Draw a C4 container diagram and write an ADR for module boundaries",
+   "expected_primary": "shadow-architect"
+  },
+  {
+   "id": "reviewer-055",
+   "language": "id",
+   "prompt": "Rancang arsitektur aplikasi koperasi dengan 20 ribu pengguna",
+   "expected_primary": "shadow-architect"
+  },
+  {
+   "id": "reviewer-056",
+   "language": "id",
+   "prompt": "Tentukan batas modul di monolit kami dan catat keputusannya",
+   "expected_primary": "shadow-architect"
+  },
+  {
+   "id": "reviewer-057",
+   "language": "en",
+   "prompt": "Add passkey login and rotate refresh tokens",
+   "expected_primary": "shadow-auth"
+  },
+  {
+   "id": "reviewer-058",
+   "language": "en",
+   "prompt": "A user from company A can open company B's invoice by changing the id",
+   "expected_primary": "shadow-auth"
+  },
+  {
+   "id": "reviewer-059",
+   "language": "id",
+   "prompt": "Pasang login Google dan batasi menu per role",
+   "expected_primary": "shadow-auth"
+  },
+  {
+   "id": "reviewer-060",
+   "language": "id",
+   "prompt": "Token JWT masih berlaku setelah logout, bagaimana solusinya",
+   "expected_primary": "shadow-auth"
+  },
+  {
+   "id": "reviewer-061",
+   "language": "en",
+   "prompt": "Start a brand new Next.js project for the team",
+   "expected_primary": "shadow-bootstrap"
+  },
+  {
+   "id": "reviewer-062",
+   "language": "en",
+   "prompt": "Scaffold a fresh Go worker service with the official tooling",
+   "expected_primary": "shadow-bootstrap"
+  },
+  {
+   "id": "reviewer-063",
+   "language": "id",
+   "prompt": "Bikin project Laravel baru dari nol",
+   "expected_primary": "shadow-bootstrap"
+  },
+  {
+   "id": "reviewer-064",
+   "language": "id",
+   "prompt": "Inisialisasi repo CLI Rust kosong yang siap jalan",
+   "expected_primary": "shadow-bootstrap"
+  },
+  {
+   "id": "reviewer-065",
+   "language": "en",
+   "prompt": "Open the app in a real browser, click through login and check the console",
+   "expected_primary": "shadow-browser"
+  },
+  {
+   "id": "reviewer-066",
+   "language": "en",
+   "prompt": "Take screenshots of the checkout page and simulate a 500 from the API",
+   "expected_primary": "shadow-browser"
+  },
+  {
+   "id": "reviewer-067",
+   "language": "id",
+   "prompt": "Coba klik semua tombol di halaman lokal dan lihat error konsolnya",
+   "expected_primary": "shadow-browser"
+  },
+  {
+   "id": "reviewer-068",
+   "language": "id",
+   "prompt": "Verifikasi pakai Playwright apakah halaman tidak blank saat offline",
+   "expected_primary": "shadow-browser"
+  },
+  {
+   "id": "reviewer-069",
+   "language": "en",
+   "prompt": "Product page keeps showing stale prices after admin edits, fix the Redis keys",
+   "expected_primary": "shadow-cache"
+  },
+  {
+   "id": "reviewer-070",
+   "language": "en",
+   "prompt": "Everything expires at midnight and the database gets hammered",
+   "expected_primary": "shadow-cache"
+  },
+  {
+   "id": "reviewer-071",
+   "language": "id",
+   "prompt": "Tentukan TTL dan key Redis per tenant",
+   "expected_primary": "shadow-cache"
+  },
+  {
+   "id": "reviewer-072",
+   "language": "id",
+   "prompt": "CDN masih menampilkan halaman lama setelah update",
+   "expected_primary": "shadow-cache"
+  },
+  {
+   "id": "reviewer-073",
+   "language": "en",
+   "prompt": "Will removing this response field break older mobile clients?",
+   "expected_primary": "shadow-compat"
+  },
+  {
+   "id": "reviewer-074",
+   "language": "en",
+   "prompt": "We want to retire v1 with Sunset headers",
+   "expected_primary": "shadow-compat"
+  },
+  {
+   "id": "reviewer-075",
+   "language": "id",
+   "prompt": "Upgrade Spring Boot 2 ke 3, apa yang rusak?",
+   "expected_primary": "shadow-compat"
+  },
+  {
+   "id": "reviewer-076",
+   "language": "id",
+   "prompt": "Klien lama masih memakai field ini, aman tidak diubah?",
+   "expected_primary": "shadow-compat"
+  },
+  {
+   "id": "reviewer-077",
+   "language": "en",
+   "prompt": "Workers sometimes process the same job twice after a crash",
+   "expected_primary": "shadow-concurrency"
+  },
+  {
+   "id": "reviewer-078",
+   "language": "en",
+   "prompt": "Implement the transactional outbox for our order events",
+   "expected_primary": "shadow-concurrency"
+  },
+  {
+   "id": "reviewer-079",
+   "language": "id",
+   "prompt": "Job antrean jalan dobel kalau worker mati sebelum ack",
+   "expected_primary": "shadow-concurrency"
+  },
+  {
+   "id": "reviewer-080",
+   "language": "id",
+   "prompt": "Dua proses rebutan stok yang sama, butuh lock yang benar",
+   "expected_primary": "shadow-concurrency"
+  },
+  {
+   "id": "reviewer-081",
+   "language": "en",
+   "prompt": "Rename a column on a 200M row table without downtime",
+   "expected_primary": "shadow-data"
+  },
+  {
+   "id": "reviewer-082",
+   "language": "en",
+   "prompt": "Backfill the new status field in batches while users keep writing",
+   "expected_primary": "shadow-data"
+  },
+  {
+   "id": "reviewer-083",
+   "language": "id",
+   "prompt": "Migrasi tabel besar tanpa mematikan layanan",
+   "expected_primary": "shadow-data"
+  },
+  {
+   "id": "reviewer-084",
+   "language": "id",
+   "prompt": "Data lama harus diisi ulang bertahap ke kolom baru",
+   "expected_primary": "shadow-data"
+  },
+  {
+   "id": "reviewer-085",
+   "language": "en",
+   "prompt": "This query takes 9 seconds, read the explain plan",
+   "expected_primary": "shadow-db"
+  },
+  {
+   "id": "reviewer-086",
+   "language": "en",
+   "prompt": "Generate an ERD from our Postgres and check the RLS policies",
+   "expected_primary": "shadow-db"
+  },
+  {
+   "id": "reviewer-087",
+   "language": "id",
+   "prompt": "Query laporan lambat, indeks apa yang kurang?",
+   "expected_primary": "shadow-db"
+  },
+  {
+   "id": "reviewer-088",
+   "language": "id",
+   "prompt": "Koneksi Postgres habis, atur PgBouncer",
+   "expected_primary": "shadow-db"
+  },
+  {
+   "id": "reviewer-089",
+   "language": "en",
+   "prompt": "The service crashes randomly every few days with no clear error, find out why",
+   "expected_primary": "shadow-debug"
+  },
+  {
+   "id": "reviewer-090",
+   "language": "en",
+   "prompt": "Node process memory keeps growing until it is killed",
+   "expected_primary": "shadow-debug"
+  },
+  {
+   "id": "reviewer-091",
+   "language": "id",
+   "prompt": "Kadang muncul error undefined tapi tidak selalu, cari akar masalahnya",
+   "expected_primary": "shadow-debug"
+  },
+  {
+   "id": "reviewer-092",
+   "language": "id",
+   "prompt": "Aplikasi hang tanpa log, telusuri penyebabnya",
+   "expected_primary": "shadow-debug"
+  },
+  {
+   "id": "reviewer-093",
+   "language": "en",
+   "prompt": "Map the user flow and empty/error states for a refund request",
+   "expected_primary": "shadow-design"
+  },
+  {
+   "id": "reviewer-094",
+   "language": "en",
+   "prompt": "Wireframe an approval screen and define component contracts",
+   "expected_primary": "shadow-design"
+  },
+  {
+   "id": "reviewer-095",
+   "language": "id",
+   "prompt": "Buat alur pengguna untuk pendaftaran pasien",
+   "expected_primary": "shadow-design"
+  },
+  {
+   "id": "reviewer-096",
+   "language": "id",
+   "prompt": "Susun design token dan state komponen form",
+   "expected_primary": "shadow-design"
+  },
+  {
+   "id": "reviewer-097",
+   "language": "en",
+   "prompt": "The client only gave us two sentences, work out what we need to ask them",
+   "expected_primary": "shadow-discovery"
+  },
+  {
+   "id": "reviewer-098",
+   "language": "en",
+   "prompt": "Write a PRD with acceptance criteria for a leave-request module",
+   "expected_primary": "shadow-discovery"
+  },
+  {
+   "id": "reviewer-099",
+   "language": "id",
+   "prompt": "Gali kebutuhan klien dan susun SRS",
+   "expected_primary": "shadow-discovery"
+  },
+  {
+   "id": "reviewer-100",
+   "language": "id",
+   "prompt": "Siapkan workshop kebutuhan dengan para stakeholder",
+   "expected_primary": "shadow-discovery"
+  },
+  {
+   "id": "reviewer-101",
+   "language": "en",
+   "prompt": "Generate the Word and PDF version of our technical report from markdown",
+   "expected_primary": "shadow-doc"
+  },
+  {
+   "id": "reviewer-102",
+   "language": "en",
+   "prompt": "Check whether the citations in this document are real",
+   "expected_primary": "shadow-doc"
+  },
+  {
+   "id": "reviewer-103",
+   "language": "id",
+   "prompt": "Buatkan laporan docx dari sumber markdown",
+   "expected_primary": "shadow-doc"
+  },
+  {
+   "id": "reviewer-104",
+   "language": "id",
+   "prompt": "Ekspor matriks ini ke xlsx resmi",
+   "expected_primary": "shadow-doc"
+  },
+  {
+   "id": "reviewer-105",
+   "language": "en",
+   "prompt": "Model the order lifecycle and which cancellations are allowed",
+   "expected_primary": "shadow-domain"
+  },
+  {
+   "id": "reviewer-106",
+   "language": "en",
+   "prompt": "What are the aggregates and invariants for payroll?",
+   "expected_primary": "shadow-domain"
+  },
+  {
+   "id": "reviewer-107",
+   "language": "id",
+   "prompt": "Aturan status pengajuan cuti: siapa boleh ubah dari mana ke mana",
+   "expected_primary": "shadow-domain"
+  },
+  {
+   "id": "reviewer-108",
+   "language": "id",
+   "prompt": "Pisahkan bounded context antara penagihan dan pengiriman",
+   "expected_primary": "shadow-domain"
+  },
+  {
+   "id": "reviewer-109",
+   "language": "en",
+   "prompt": "We have 60 applications across ministries, decide which to retire or merge",
+   "expected_primary": "shadow-ea"
+  },
+  {
+   "id": "reviewer-110",
+   "language": "en",
+   "prompt": "Map our enterprise capabilities with TOGAF",
+   "expected_primary": "shadow-ea"
+  },
+  {
+   "id": "reviewer-111",
+   "language": "id",
+   "prompt": "Susun arsitektur SPBE untuk pemda",
+   "expected_primary": "shadow-ea"
+  },
+  {
+   "id": "reviewer-112",
+   "language": "id",
+   "prompt": "Petakan portofolio aplikasi seluruh perusahaan",
+   "expected_primary": "shadow-ea"
+  },
+  {
+   "id": "reviewer-113",
+   "language": "en",
+   "prompt": "Our OTP mails land in spam",
+   "expected_primary": "shadow-email"
+  },
+  {
+   "id": "reviewer-114",
+   "language": "en",
+   "prompt": "Set up SPF, DKIM and DMARC for the sending domain",
+   "expected_primary": "shadow-email"
+  },
+  {
+   "id": "reviewer-115",
+   "language": "id",
+   "prompt": "Email reset password tidak sampai ke pengguna",
+   "expected_primary": "shadow-email"
+  },
+  {
+   "id": "reviewer-116",
+   "language": "id",
+   "prompt": "Atur unsubscribe satu klik untuk newsletter",
+   "expected_primary": "shadow-email"
+  },
+  {
+   "id": "reviewer-117",
+   "language": "en",
+   "prompt": "Measure whether our RAG bot's answers are faithful to its citations",
+   "expected_primary": "shadow-eval"
+  },
+  {
+   "id": "reviewer-118",
+   "language": "en",
+   "prompt": "Calibrate an LLM judge against human labels",
+   "expected_primary": "shadow-eval"
+  },
+  {
+   "id": "reviewer-119",
+   "language": "id",
+   "prompt": "Nilai jawaban chatbot kami mengarang atau tidak",
+   "expected_primary": "shadow-eval"
+  },
+  {
+   "id": "reviewer-120",
+   "language": "id",
+   "prompt": "Uji keamanan prompt injection pada agen AI kami sebelum rilis",
+   "expected_primary": "shadow-eval"
+  },
+  {
+   "id": "reviewer-121",
+   "language": "en",
+   "prompt": "Our AWS bill doubled, find where the money goes",
+   "expected_primary": "shadow-finops"
+  },
+  {
+   "id": "reviewer-122",
+   "language": "en",
+   "prompt": "Cut LLM token spend without hurting quality",
+   "expected_primary": "shadow-finops"
+  },
+  {
+   "id": "reviewer-123",
+   "language": "id",
+   "prompt": "Biaya cloud membengkak, hemat di mana?",
+   "expected_primary": "shadow-finops"
+  },
+  {
+   "id": "reviewer-124",
+   "language": "id",
+   "prompt": "Hitung biaya token per pelanggan",
+   "expected_primary": "shadow-finops"
+  },
+  {
+   "id": "reviewer-125",
+   "language": "en",
+   "prompt": "Will my branch conflict with main? check before merging",
+   "expected_primary": "shadow-git"
+  },
+  {
+   "id": "reviewer-126",
+   "language": "en",
+   "prompt": "Set up worktrees so two agents work in parallel",
+   "expected_primary": "shadow-git"
+  },
+  {
+   "id": "reviewer-127",
+   "language": "id",
+   "prompt": "Tarik perubahan rekan tim tanpa merusak kerjaan saya",
+   "expected_primary": "shadow-git"
+  },
+  {
+   "id": "reviewer-128",
+   "language": "id",
+   "prompt": "Selesaikan konflik merge di dua file ini",
+   "expected_primary": "shadow-git"
+  },
+  {
+   "id": "reviewer-129",
+   "language": "en",
+   "prompt": "Prepare our ISO 27001 statement of applicability",
+   "expected_primary": "shadow-grc"
+  },
+  {
+   "id": "reviewer-130",
+   "language": "en",
+   "prompt": "Assess COBIT capability levels for change management",
+   "expected_primary": "shadow-grc"
+  },
+  {
+   "id": "reviewer-131",
+   "language": "id",
+   "prompt": "Audit kontrol TI bank sesuai aturan OJK",
+   "expected_primary": "shadow-grc"
+  },
+  {
+   "id": "reviewer-132",
+   "language": "id",
+   "prompt": "Susun temuan audit tata kelola TI",
+   "expected_primary": "shadow-grc"
+  },
+  {
+   "id": "reviewer-133",
+   "language": "en",
+   "prompt": "Put together the final client delivery package and admin manual",
+   "expected_primary": "shadow-handover"
+  },
+  {
+   "id": "reviewer-134",
+   "language": "en",
+   "prompt": "Transfer all production credentials to the customer's IT team",
+   "expected_primary": "shadow-handover"
+  },
+  {
+   "id": "reviewer-135",
+   "language": "id",
+   "prompt": "Siapkan BAST dan buku panduan admin",
+   "expected_primary": "shadow-handover"
+  },
+  {
+   "id": "reviewer-136",
+   "language": "id",
+   "prompt": "Susun materi pelatihan operator untuk serah terima",
+   "expected_primary": "shadow-handover"
+  },
+  {
+   "id": "reviewer-137",
+   "language": "en",
+   "prompt": "Draw an SVG mascot for our app",
+   "expected_primary": "shadow-illustration"
+  },
+  {
+   "id": "reviewer-138",
+   "language": "en",
+   "prompt": "Trace this PNG logo to vector",
+   "expected_primary": "shadow-illustration"
+  },
+  {
+   "id": "reviewer-139",
+   "language": "id",
+   "prompt": "Buat ikon set dan gambar OG",
+   "expected_primary": "shadow-illustration"
+  },
+  {
+   "id": "reviewer-140",
+   "language": "id",
+   "prompt": "Bikin ilustrasi untuk halaman kosong",
+   "expected_primary": "shadow-illustration"
+  },
+  {
+   "id": "reviewer-141",
+   "language": "en",
+   "prompt": "Verify Midtrans webhook signatures",
+   "expected_primary": "shadow-integrate"
+  },
+  {
+   "id": "reviewer-142",
+   "language": "en",
+   "prompt": "The payment call timed out and we don't know whether the customer was charged",
+   "expected_primary": "shadow-integrate"
+  },
+  {
+   "id": "reviewer-143",
+   "language": "id",
+   "prompt": "Hubungkan aplikasi ke Xendit",
+   "expected_primary": "shadow-integrate"
+  },
+  {
+   "id": "reviewer-144",
+   "language": "id",
+   "prompt": "Status transaksi di bank dan sistem kami beda, rekonsiliasi",
+   "expected_primary": "shadow-integrate"
+  },
+  {
+   "id": "reviewer-145",
+   "language": "en",
+   "prompt": "Production is down right now, customers cannot log in",
+   "expected_primary": "shadow-maintain"
+  },
+  {
+   "id": "reviewer-146",
+   "language": "en",
+   "prompt": "Write a blameless postmortem for yesterday's outage",
+   "expected_primary": "shadow-maintain"
+  },
+  {
+   "id": "reviewer-147",
+   "language": "id",
+   "prompt": "Server produksi mati, langkah darurat apa?",
+   "expected_primary": "shadow-maintain"
+  },
+  {
+   "id": "reviewer-148",
+   "language": "id",
+   "prompt": "Susun laporan harwat bulanan dan SLA",
+   "expected_primary": "shadow-maintain"
+  },
+  {
+   "id": "reviewer-149",
+   "language": "en",
+   "prompt": "Google Play rejected our build because of target SDK",
+   "expected_primary": "shadow-mobile"
+  },
+  {
+   "id": "reviewer-150",
+   "language": "en",
+   "prompt": "Sign and release the iOS app with a privacy manifest",
+   "expected_primary": "shadow-mobile"
+  },
+  {
+   "id": "reviewer-151",
+   "language": "id",
+   "prompt": "Rilis aplikasi Android ke Play Store",
+   "expected_primary": "shadow-mobile"
+  },
+  {
+   "id": "reviewer-152",
+   "language": "id",
+   "prompt": "App link tidak membuka aplikasi kami",
+   "expected_primary": "shadow-mobile"
+  },
+  {
+   "id": "reviewer-153",
+   "language": "en",
+   "prompt": "Assess this 15-year-old system: rewrite or migrate gradually?",
+   "expected_primary": "shadow-modernize"
+  },
+  {
+   "id": "reviewer-154",
+   "language": "en",
+   "prompt": "Dig the hidden business rules out of our legacy stored procedures",
+   "expected_primary": "shadow-modernize"
+  },
+  {
+   "id": "reviewer-155",
+   "language": "id",
+   "prompt": "Sistem lama VB6, mending ditulis ulang atau bertahap?",
+   "expected_primary": "shadow-modernize"
+  },
+  {
+   "id": "reviewer-156",
+   "language": "id",
+   "prompt": "Due diligence teknis aplikasi warisan vendor",
+   "expected_primary": "shadow-modernize"
+  },
+  {
+   "id": "reviewer-157",
+   "language": "en",
+   "prompt": "This project needs security, database, and release people at once, coordinate who owns what",
+   "expected_primary": "shadow-monarch"
+  },
+  {
+   "id": "reviewer-158",
+   "language": "en",
+   "prompt": "Which of the specialist skills should lead this work, and what approvals do we need?",
+   "expected_primary": "shadow-monarch"
+  },
+  {
+   "id": "reviewer-159",
+   "language": "id",
+   "prompt": "Koordinasikan beberapa spesialis untuk satu program besar",
+   "expected_primary": "shadow-monarch"
+  },
+  {
+   "id": "reviewer-160",
+   "language": "id",
+   "prompt": "Tentukan siapa pemilik tugas lintas bidang ini",
+   "expected_primary": "shadow-monarch"
+  },
+  {
+   "id": "reviewer-161",
+   "language": "en",
+   "prompt": "Define SLOs and burn-rate alerts for the API",
+   "expected_primary": "shadow-observe"
+  },
+  {
+   "id": "reviewer-162",
+   "language": "en",
+   "prompt": "Add OpenTelemetry tracing across services",
+   "expected_primary": "shadow-observe"
+  },
+  {
+   "id": "reviewer-163",
+   "language": "id",
+   "prompt": "Pasang log terstruktur dan alert",
+   "expected_primary": "shadow-observe"
+  },
+  {
+   "id": "reviewer-164",
+   "language": "id",
+   "prompt": "Metrik Prometheus kami labelnya terlalu banyak",
+   "expected_primary": "shadow-observe"
+  },
+  {
+   "id": "reviewer-165",
+   "language": "en",
+   "prompt": "Harden our docker-compose for production",
+   "expected_primary": "shadow-ops"
+  },
+  {
+   "id": "reviewer-166",
+   "language": "en",
+   "prompt": "Configure nginx with TLS for the VPS",
+   "expected_primary": "shadow-ops"
+  },
+  {
+   "id": "reviewer-167",
+   "language": "id",
+   "prompt": "Siapkan pipeline CI/CD ke server",
+   "expected_primary": "shadow-ops"
+  },
+  {
+   "id": "reviewer-168",
+   "language": "id",
+   "prompt": "Deploy ke Kubernetes dengan Terraform",
+   "expected_primary": "shadow-ops"
+  },
+  {
+   "id": "reviewer-169",
+   "language": "en",
+   "prompt": "Run a k6 load test before UAT",
+   "expected_primary": "shadow-perf"
+  },
+  {
+   "id": "reviewer-170",
+   "language": "en",
+   "prompt": "Benchmark p95 latency under 500 users",
+   "expected_primary": "shadow-perf"
+  },
+  {
+   "id": "reviewer-171",
+   "language": "id",
+   "prompt": "Uji beban sistem sebelum UAT",
+   "expected_primary": "shadow-perf"
+  },
+  {
+   "id": "reviewer-172",
+   "language": "id",
+   "prompt": "Profil CPU layanan saat ramai",
+   "expected_primary": "shadow-perf"
+  },
+  {
+   "id": "reviewer-173",
+   "language": "en",
+   "prompt": "Break the approved SRS into sprint stories",
+   "expected_primary": "shadow-plan"
+  },
+  {
+   "id": "reviewer-174",
+   "language": "en",
+   "prompt": "Order the backlog by dependencies and define done criteria",
+   "expected_primary": "shadow-plan"
+  },
+  {
+   "id": "reviewer-175",
+   "language": "id",
+   "prompt": "Pecah kebutuhan yang sudah disetujui jadi backlog sprint",
+   "expected_primary": "shadow-plan"
+  },
+  {
+   "id": "reviewer-176",
+   "language": "id",
+   "prompt": "Susun epic dan user story",
+   "expected_primary": "shadow-plan"
+  },
+  {
+   "id": "reviewer-177",
+   "language": "en",
+   "prompt": "Client says this is a bug but it isn't in the contract, who pays?",
+   "expected_primary": "shadow-pmo"
+  },
+  {
+   "id": "reviewer-178",
+   "language": "en",
+   "prompt": "Forecast the finish date with Monte Carlo",
+   "expected_primary": "shadow-pmo"
+  },
+  {
+   "id": "reviewer-179",
+   "language": "id",
+   "prompt": "Hitung earned value proyek",
+   "expected_primary": "shadow-pmo"
+  },
+  {
+   "id": "reviewer-180",
+   "language": "id",
+   "prompt": "Permintaan klien ini termasuk CR berbayar atau garansi?",
+   "expected_primary": "shadow-pmo"
+  },
+  {
+   "id": "reviewer-181",
+   "language": "en",
+   "prompt": "Should we bid on this government tender?",
+   "expected_primary": "shadow-presales"
+  },
+  {
+   "id": "reviewer-182",
+   "language": "en",
+   "prompt": "Estimate a 3-year TCO for the proposal",
+   "expected_primary": "shadow-presales"
+  },
+  {
+   "id": "reviewer-183",
+   "language": "id",
+   "prompt": "Susun RAB untuk menjawab KAK",
+   "expected_primary": "shadow-presales"
+  },
+  {
+   "id": "reviewer-184",
+   "language": "id",
+   "prompt": "Analisa dokumen lelang ini layak diikuti atau tidak",
+   "expected_primary": "shadow-presales"
+  },
+  {
+   "id": "reviewer-185",
+   "language": "en",
+   "prompt": "A customer wants all their personal data deleted",
+   "expected_primary": "shadow-privacy"
+  },
+  {
+   "id": "reviewer-186",
+   "language": "en",
+   "prompt": "Do we need a DPIA for this feature?",
+   "expected_primary": "shadow-privacy"
+  },
+  {
+   "id": "reviewer-187",
+   "language": "id",
+   "prompt": "Data pribadi bocor, kewajiban UU PDP apa?",
+   "expected_primary": "shadow-privacy"
+  },
+  {
+   "id": "reviewer-188",
+   "language": "id",
+   "prompt": "Susun persetujuan pengguna untuk pemrosesan data",
+   "expected_primary": "shadow-privacy"
+  },
+  {
+   "id": "reviewer-189",
+   "language": "en",
+   "prompt": "Run lint and typecheck and review code quality of this PR",
+   "expected_primary": "shadow-quality"
+  },
+  {
+   "id": "reviewer-190",
+   "language": "en",
+   "prompt": "Find overly complex functions and layer violations",
+   "expected_primary": "shadow-quality"
+  },
+  {
+   "id": "reviewer-191",
+   "language": "id",
+   "prompt": "Review kode PR ini",
+   "expected_primary": "shadow-quality"
+  },
+  {
+   "id": "reviewer-192",
+   "language": "id",
+   "prompt": "Cek kualitas kode sebelum merge",
+   "expected_primary": "shadow-quality"
+  },
+  {
+   "id": "reviewer-193",
+   "language": "en",
+   "prompt": "Chat messages are lost when the socket reconnects",
+   "expected_primary": "shadow-realtime"
+  },
+  {
+   "id": "reviewer-194",
+   "language": "en",
+   "prompt": "WebSocket or SSE for live order status?",
+   "expected_primary": "shadow-realtime"
+  },
+  {
+   "id": "reviewer-195",
+   "language": "id",
+   "prompt": "Notifikasi live harus muncul tanpa refresh",
+   "expected_primary": "shadow-realtime"
+  },
+  {
+   "id": "reviewer-196",
+   "language": "id",
+   "prompt": "Indikator online pengguna sering salah",
+   "expected_primary": "shadow-realtime"
+  },
+  {
+   "id": "reviewer-197",
+   "language": "en",
+   "prompt": "Clean up this 900-line service without changing behavior",
+   "expected_primary": "shadow-refactor"
+  },
+  {
+   "id": "reviewer-198",
+   "language": "en",
+   "prompt": "Extract a seam so this class can be tested",
+   "expected_primary": "shadow-refactor"
+  },
+  {
+   "id": "reviewer-199",
+   "language": "id",
+   "prompt": "Rapikan controller ini tanpa mengubah perilaku",
+   "expected_primary": "shadow-refactor"
+  },
+  {
+   "id": "reviewer-200",
+   "language": "id",
+   "prompt": "Pecah fungsi raksasa ini dengan aman",
+   "expected_primary": "shadow-refactor"
+  },
+  {
+   "id": "reviewer-201",
+   "language": "en",
+   "prompt": "Plan a canary rollout with a kill switch",
+   "expected_primary": "shadow-release"
+  },
+  {
+   "id": "reviewer-202",
+   "language": "en",
+   "prompt": "What version number should this release get?",
+   "expected_primary": "shadow-release"
+  },
+  {
+   "id": "reviewer-203",
+   "language": "id",
+   "prompt": "Checklist sebelum go-live dan rencana rollback",
+   "expected_primary": "shadow-release"
+  },
+  {
+   "id": "reviewer-204",
+   "language": "id",
+   "prompt": "Susun changelog rilis",
+   "expected_primary": "shadow-release"
+  },
+  {
+   "id": "reviewer-205",
+   "language": "en",
+   "prompt": "Prove our backups can actually be restored",
+   "expected_primary": "shadow-resilience"
+  },
+  {
+   "id": "reviewer-206",
+   "language": "en",
+   "prompt": "Plan a disaster recovery drill with RPO and RTO",
+   "expected_primary": "shadow-resilience"
+  },
+  {
+   "id": "reviewer-207",
+   "language": "id",
+   "prompt": "Uji pulihkan cadangan database",
+   "expected_primary": "shadow-resilience"
+  },
+  {
+   "id": "reviewer-208",
+   "language": "id",
+   "prompt": "Kalau Redis mati aplikasi harus tetap jalan",
+   "expected_primary": "shadow-resilience"
+  },
+  {
+   "id": "reviewer-209",
+   "language": "en",
+   "prompt": "Search results are irrelevant for Indonesian queries",
+   "expected_primary": "shadow-search"
+  },
+  {
+   "id": "reviewer-210",
+   "language": "en",
+   "prompt": "Combine keyword and vector search with RRF",
+   "expected_primary": "shadow-search"
+  },
+  {
+   "id": "reviewer-211",
+   "language": "id",
+   "prompt": "Hasil pencarian produk tidak relevan",
+   "expected_primary": "shadow-search"
+  },
+  {
+   "id": "reviewer-212",
+   "language": "id",
+   "prompt": "Reindex pencarian tanpa downtime",
+   "expected_primary": "shadow-search"
+  },
+  {
+   "id": "reviewer-213",
+   "language": "en",
+   "prompt": "Threat model this upload feature",
+   "expected_primary": "shadow-sec"
+  },
+  {
+   "id": "reviewer-214",
+   "language": "en",
+   "prompt": "Is this third-party MCP server safe to install?",
+   "expected_primary": "shadow-sec"
+  },
+  {
+   "id": "reviewer-215",
+   "language": "id",
+   "prompt": "Cek celah keamanan aplikasi kami",
+   "expected_primary": "shadow-sec"
+  },
+  {
+   "id": "reviewer-216",
+   "language": "id",
+   "prompt": "Ada API key bocor di repo, periksa",
+   "expected_primary": "shadow-sec"
+  },
+  {
+   "id": "reviewer-217",
+   "language": "en",
+   "prompt": "Google is not indexing our product pages",
+   "expected_primary": "shadow-seo"
+  },
+  {
+   "id": "reviewer-218",
+   "language": "en",
+   "prompt": "Set up hreflang and sitemaps",
+   "expected_primary": "shadow-seo"
+  },
+  {
+   "id": "reviewer-219",
+   "language": "id",
+   "prompt": "Situs tidak muncul di Google",
+   "expected_primary": "shadow-seo"
+  },
+  {
+   "id": "reviewer-220",
+   "language": "id",
+   "prompt": "Tambahkan data terstruktur produk",
+   "expected_primary": "shadow-seo"
+  },
+  {
+   "id": "reviewer-221",
+   "language": "en",
+   "prompt": "Generate an SBOM and verify it matches the lockfile",
+   "expected_primary": "shadow-supplychain"
+  },
+  {
+   "id": "reviewer-222",
+   "language": "en",
+   "prompt": "Pin our GitHub Actions to commit SHAs",
+   "expected_primary": "shadow-supplychain"
+  },
+  {
+   "id": "reviewer-223",
+   "language": "id",
+   "prompt": "Cek paket npm palsu di dependensi kami",
+   "expected_primary": "shadow-supplychain"
+  },
+  {
+   "id": "reviewer-224",
+   "language": "id",
+   "prompt": "Verifikasi provenance artefak build",
+   "expected_primary": "shadow-supplychain"
+  },
+  {
+   "id": "reviewer-225",
+   "language": "en",
+   "prompt": "Write unit tests for the tax calculator",
+   "expected_primary": "shadow-test"
+  },
+  {
+   "id": "reviewer-226",
+   "language": "en",
+   "prompt": "This test fails one time in ten in CI",
+   "expected_primary": "shadow-test"
+  },
+  {
+   "id": "reviewer-227",
+   "language": "id",
+   "prompt": "Buat tes integrasi untuk endpoint ini",
+   "expected_primary": "shadow-test"
+  },
+  {
+   "id": "reviewer-228",
+   "language": "id",
+   "prompt": "Tambahkan property-based test",
+   "expected_primary": "shadow-test"
+  },
+  {
+   "id": "reviewer-229",
+   "language": "en",
+   "prompt": "Prepare client acceptance scenarios and a traceability matrix",
+   "expected_primary": "shadow-uat"
+  },
+  {
+   "id": "reviewer-230",
+   "language": "en",
+   "prompt": "Log defects from staging acceptance and get sign-off",
+   "expected_primary": "shadow-uat"
+  },
+  {
+   "id": "reviewer-231",
+   "language": "id",
+   "prompt": "Susun skenario UAT untuk klien",
+   "expected_primary": "shadow-uat"
+  },
+  {
+   "id": "reviewer-232",
+   "language": "id",
+   "prompt": "Siapkan berita acara UAT",
+   "expected_primary": "shadow-uat"
+  },
+  {
+   "id": "reviewer-233",
+   "language": "en",
+   "prompt": "Record a narrated walkthrough of the app",
+   "expected_primary": "shadow-video"
+  },
+  {
+   "id": "reviewer-234",
+   "language": "en",
+   "prompt": "Make an MP4 demo with subtitles",
+   "expected_primary": "shadow-video"
+  },
+  {
+   "id": "reviewer-235",
+   "language": "id",
+   "prompt": "Bikin video tutorial pakai suara",
+   "expected_primary": "shadow-video"
+  },
+  {
+   "id": "reviewer-236",
+   "language": "id",
+   "prompt": "Rekam layar demo aplikasi",
+   "expected_primary": "shadow-video"
+  }
+ ],
+ "no_specialist": [
+  {
+   "prompt": "Hi there",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "good morning, how are you",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Terima kasih banyak",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "ok lanjut",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "What is the capital of Australia?",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Ceritakan lelucon singkat",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Rekomendasi film akhir pekan",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Translate \"good night\" to Japanese",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Apa arti kata serendipity",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Buatkan puisi tentang hujan",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Siapa presiden pertama Indonesia?",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "What should I cook with eggs and rice",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Hitung 15% dari 240000",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Rename this variable from x to total",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Tambahkan titik di akhir kalimat ini",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Explain what HTTP means",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "apa itu json",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Summarize this paragraph for me",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "How do I say thank you politely in an email to my boss",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Pilihkan nama kucing lucu",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "hello",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "makasih ya",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "yes please continue",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "What time is it in Tokyo?",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Give me a motivational quote",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Resep nasi goreng sederhana",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Terjemahkan kalimat ini ke bahasa Inggris",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Who wrote Pride and Prejudice?",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Buat ucapan ulang tahun untuk ibu",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Convert 10 miles to kilometers",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "What does the word ephemeral mean",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Saran tempat liburan di Bali",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Berapa umur bumi",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Sort these names alphabetically",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Can you shorten this sentence",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Apa bedanya let dan const",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Write a haiku about autumn",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Tolong jelaskan maksud pesan ini",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "What day is Christmas this year",
+   "expected_source": "fallback"
+  },
+  {
+   "prompt": "Siapa penemu lampu",
+   "expected_source": "fallback"
+  }
+ ]
+}

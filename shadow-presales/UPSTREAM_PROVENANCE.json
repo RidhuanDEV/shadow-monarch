@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-presales-upstream-bundle",
+  "target_skill": "shadow-presales",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:33.656648+00:00",
+  "last_synced_at": "2026-12-08T09:01:33.656684+00:00",
+  "safety_gate_passed": true,
+  "total_files": 2,
+  "vendored_packs": {
+    "anthropic-review-contract": {
+      "pack_name": "anthropic-review-contract",
+      "source_location": "https://github.com/anthropics/knowledge-work-plugins",
+      "upstream_url": "https://github.com/anthropics/knowledge-work-plugins",
+      "git_commit": "dd766e19e97d2aec04c83df34fbde08760e13171",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 2,
+      "synced_at": "2026-12-08T09:01:33.656661+00:00",
+      "subdir": "legal/skills/review-contract"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "anthropic-review-contract",
+      "url": "https://github.com/anthropics/knowledge-work-plugins",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "dd766e19e97d2aec04c83df34fbde08760e13171"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "anthropic-review-contract",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/anthropic-review-contract/LICENSE.txt",
+      "sha256": "a6946284993aeec75c7d75906064b66210c46051e562077efb30eb6dcfe72e26",
+      "size_bytes": 11607,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "anthropic-review-contract",
+      "relative_path": "legal/skills/review-contract/SKILL.md",
+      "vendored_path": "references/external-upstreams/anthropic-review-contract/SKILL.md",
+      "sha256": "3a6413475f51adedbff130f4d5aabbeeacfb2abd323e0338bc91c21937fbfb76",
+      "size_bytes": 16708,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

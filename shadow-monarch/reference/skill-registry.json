@@ -1,0 +1,385 @@
+{
+ "schema_version": 1,
+ "description": "Domains group skills for maintenance and docs. They never filter routing. Names and descriptions stay in each SKILL.md.",
+ "domains": ["frontend-ui", "backend", "data", "architecture", "ai-ml", "quality", "devops", "security-governance", "consulting-delivery", "analytics-growth-content", "shared", "orchestrator"],
+ "skills": {
+  "antislop": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": []
+  },
+  "antislop-code": {
+   "home_domain": "quality",
+   "secondary_domains": ["frontend-ui"],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": ["shadow-doc"]
+  },
+  "antislop-copywriting": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": []
+  },
+  "antislop-human": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": ["antislop-layoutmobile", "shadow-accessibility"]
+  },
+  "antislop-layoutmobile": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": ["shadow-mobile"]
+  },
+  "antislop-ui": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "policy"],
+   "contrast_with": ["shadow-design"]
+  },
+  "context7": {
+   "home_domain": "shared",
+   "secondary_domains": [],
+   "roles": ["utility", "primary"],
+   "contrast_with": []
+  },
+  "handoff": {
+   "home_domain": "shared",
+   "secondary_domains": [],
+   "roles": ["utility", "primary"],
+   "contrast_with": ["shadow-handover"]
+  },
+  "modern-web-guidance": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-seo"]
+  },
+  "shadow-accessibility": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["antislop-ui"]
+  },
+  "shadow-ai-eng": {
+   "home_domain": "ai-ml",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-eval"]
+  },
+  "shadow-analytics": {
+   "home_domain": "analytics-growth-content",
+   "secondary_domains": ["data"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-observe"]
+  },
+  "shadow-api": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-integrate"]
+  },
+  "shadow-architect": {
+   "home_domain": "architecture",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-ea"]
+  },
+  "shadow-auth": {
+   "home_domain": "backend",
+   "secondary_domains": ["security-governance"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-bootstrap": {
+   "home_domain": "architecture",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-plan"]
+  },
+  "shadow-browser": {
+   "home_domain": "quality",
+   "secondary_domains": ["frontend-ui"],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": []
+  },
+  "shadow-cache": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-search"]
+  },
+  "shadow-compat": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-concurrency": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-realtime"]
+  },
+  "shadow-data": {
+   "home_domain": "data",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-db"]
+  },
+  "shadow-db": {
+   "home_domain": "data",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-data"]
+  },
+  "shadow-debug": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-test", "shadow-maintain"]
+  },
+  "shadow-design": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": ["consulting-delivery"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["antislop-ui"]
+  },
+  "shadow-discovery": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-plan"]
+  },
+  "shadow-doc": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-domain": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-ea": {
+   "home_domain": "architecture",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-architect"]
+  },
+  "shadow-email": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-integrate"]
+  },
+  "shadow-eval": {
+   "home_domain": "ai-ml",
+   "secondary_domains": ["quality", "security-governance"],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": ["shadow-search"]
+  },
+  "shadow-finops": {
+   "home_domain": "devops",
+   "secondary_domains": ["ai-ml", "consulting-delivery"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-frontend": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-design", "antislop-ui"]
+  },
+  "shadow-git": {
+   "home_domain": "devops",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-grc": {
+   "home_domain": "security-governance",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-sec"]
+  },
+  "shadow-handover": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["handoff"]
+  },
+  "shadow-illustration": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-video"]
+  },
+  "shadow-init": {
+   "home_domain": "shared",
+   "secondary_domains": [],
+   "roles": ["primary", "utility"],
+   "contrast_with": ["shadow-bootstrap"]
+  },
+  "shadow-integrate": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-maintain": {
+   "home_domain": "devops",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-release"]
+  },
+  "shadow-marketing": {
+   "home_domain": "analytics-growth-content",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["antislop-copywriting", "shadow-seo"]
+  },
+  "shadow-mobile": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": ["devops", "security-governance"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-modernize": {
+   "home_domain": "architecture",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-refactor"]
+  },
+  "shadow-monarch": {
+   "home_domain": "orchestrator",
+   "secondary_domains": [],
+   "roles": ["primary"],
+   "contrast_with": []
+  },
+  "shadow-observe": {
+   "home_domain": "devops",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-perf"]
+  },
+  "shadow-ops": {
+   "home_domain": "devops",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-release"]
+  },
+  "shadow-pentest": {
+   "home_domain": "security-governance",
+   "secondary_domains": [],
+   "roles": ["primary"],
+   "contrast_with": ["shadow-sec"]
+  },
+  "shadow-perf": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": []
+  },
+  "shadow-plan": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-discovery"]
+  },
+  "shadow-pmo": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-presales": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-discovery"]
+  },
+  "shadow-privacy": {
+   "home_domain": "security-governance",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-quality": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": []
+  },
+  "shadow-realtime": {
+   "home_domain": "backend",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-concurrency"]
+  },
+  "shadow-refactor": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-release": {
+   "home_domain": "devops",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-ops"]
+  },
+  "shadow-resilience": {
+   "home_domain": "devops",
+   "secondary_domains": ["data"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-ops"]
+  },
+  "shadow-search": {
+   "home_domain": "data",
+   "secondary_domains": ["ai-ml", "backend"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["shadow-eval"]
+  },
+  "shadow-sec": {
+   "home_domain": "security-governance",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-seo": {
+   "home_domain": "analytics-growth-content",
+   "secondary_domains": ["frontend-ui"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-supplychain": {
+   "home_domain": "devops",
+   "secondary_domains": ["security-governance"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-test": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": []
+  },
+  "shadow-uat": {
+   "home_domain": "quality",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting", "verification"],
+   "contrast_with": ["shadow-test", "shadow-perf"]
+  },
+  "shadow-video": {
+   "home_domain": "analytics-growth-content",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  }
+ }
+}

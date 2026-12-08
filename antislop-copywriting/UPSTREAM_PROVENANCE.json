@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "antislop-copywriting-upstream-bundle",
+  "target_skill": "antislop-copywriting",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:39.185738+00:00",
+  "last_synced_at": "2026-12-08T09:01:39.185773+00:00",
+  "safety_gate_passed": true,
+  "total_files": 2,
+  "vendored_packs": {
+    "blader-humanizer": {
+      "pack_name": "blader-humanizer",
+      "source_location": "https://github.com/blader/humanizer",
+      "upstream_url": "https://github.com/blader/humanizer",
+      "git_commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "license_summary": "MIT License | Copyright (c) 2025 Siqi Chen | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 2,
+      "synced_at": "2026-12-08T09:01:39.185750+00:00",
+      "subdir": ""
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "blader-humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "license": "MIT License | Copyright (c) 2025 Siqi Chen | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "a32f24407364c74c812b43c15926d638bee1e072"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "blader-humanizer",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/blader-humanizer/LICENSE.txt",
+      "sha256": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+      "size_bytes": 1066,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "blader-humanizer",
+      "relative_path": "SKILL.md",
+      "vendored_path": "references/external-upstreams/blader-humanizer/SKILL.md",
+      "sha256": "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc",
+      "size_bytes": 33628,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

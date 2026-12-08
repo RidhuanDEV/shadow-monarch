@@ -1,0 +1,22 @@
+[
+ {"prompt": "ini ui nya kok berantakan ya, tolong rapiin dong", "expect_any": ["shadow-design", "shadow-frontend", "antislop-ui"]},
+ {"prompt": "tampilan dashboardnya jelek, bikin lebih enak dilihat", "expect_any": ["shadow-design", "shadow-frontend", "antislop-ui"]},
+ {"prompt": "form nya ribet banget, user pada bingung ngisinya", "expect_any": ["shadow-design", "shadow-frontend"]},
+ {"prompt": "dropdownnya masih bawaan browser nih, ganti yang bagus", "expect_any": ["shadow-frontend"]},
+ {"prompt": "kalender pilih tanggalnya jangan pake yang native", "expect_any": ["shadow-frontend"]},
+ {"prompt": "bikinin popup konfirmasi hapus yang proper", "expect_any": ["shadow-frontend"]},
+ {"prompt": "tombolnya pas di hp kepotong", "expect_any": ["antislop-layoutmobile", "shadow-frontend"]},
+ {"prompt": "api nya lemot banget pas buka list transaksi", "expect_any": ["shadow-db", "shadow-debug", "shadow-api"]},
+ {"prompt": "tambahin endpoint buat bayar tagihan dong", "expect_any": ["shadow-api", "shadow-integrate"]},
+ {"prompt": "upload foto profilnya sering gagal kalo gede", "expect_any": ["shadow-api", "shadow-debug"]},
+ {"prompt": "naikin ke server dong kerjaan yang kemarin", "expect_any": ["shadow-release", "shadow-ops"]},
+ {"prompt": "web nya down nih, user ga bisa masuk semua", "expect_any": ["shadow-maintain"]},
+ {"prompt": "setupin docker biar bisa jalan di vps", "expect_any": ["shadow-ops"]},
+ {"prompt": "datanya dobel kalo user klik simpan dua kali", "expect_any": ["shadow-concurrency", "shadow-api", "shadow-debug"]},
+ {"prompt": "login pake akun google dong", "expect_any": ["shadow-auth"]},
+ {"prompt": "tabelnya perlu kolom baru tapi data lama jangan rusak", "expect_any": ["shadow-data", "shadow-db"]},
+ {"prompt": "cek dulu kodenya ada yang bocor ga password nya", "expect_any": ["shadow-sec"]},
+ {"prompt": "bikin halaman profil pake react", "expect_any": ["shadow-frontend"]},
+ {"prompt": "backup database nya gimana biar aman", "expect_any": ["shadow-ops", "shadow-resilience"]},
+ {"prompt": "kerjain fitur komentar dari backend sampe tampilan", "expect_any": ["shadow-api", "shadow-frontend", "shadow-db"]}
+]

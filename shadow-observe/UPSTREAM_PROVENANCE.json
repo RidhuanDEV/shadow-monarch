@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-observe-upstream-bundle",
+  "target_skill": "shadow-observe",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:37.380703+00:00",
+  "last_synced_at": "2026-12-08T09:01:37.831049+00:00",
+  "safety_gate_passed": true,
+  "total_files": 17,
+  "vendored_packs": {
+    "grafana-promql": {
+      "pack_name": "grafana-promql",
+      "source_location": "https://github.com/grafana/skills",
+      "upstream_url": "https://github.com/grafana/skills",
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 3,
+      "synced_at": "2026-12-08T09:01:37.380716+00:00",
+      "subdir": "skills/grafana-core/promql"
+    },
+    "grafana-dashboarding": {
+      "pack_name": "grafana-dashboarding",
+      "source_location": "https://github.com/grafana/skills",
+      "upstream_url": "https://github.com/grafana/skills",
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 3,
+      "synced_at": "2026-12-08T09:01:37.470302+00:00",
+      "subdir": "skills/grafana-core/dashboarding"
+    },
+    "grafana-opentelemetry": {
+      "pack_name": "grafana-opentelemetry",
+      "source_location": "https://github.com/grafana/skills",
+      "upstream_url": "https://github.com/grafana/skills",
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-08T09:01:37.616595+00:00",
+      "subdir": "skills/grafana-core/opentelemetry"
+    },
+    "grafana-alerting-irm": {
+      "pack_name": "grafana-alerting-irm",
+      "source_location": "https://github.com/grafana/skills",
+      "upstream_url": "https://github.com/grafana/skills",
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 5,
+      "synced_at": "2026-12-08T09:01:37.757644+00:00",
+      "subdir": "skills/grafana-core/alerting-irm"
+    },
+    "grafana-loki": {
+      "pack_name": "grafana-loki",
+      "source_location": "https://github.com/grafana/skills",
+      "upstream_url": "https://github.com/grafana/skills",
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 2,
+      "synced_at": "2026-12-08T09:01:37.831018+00:00",
+      "subdir": "skills/grafana-lgtm/loki"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "grafana-promql",
+      "url": "https://github.com/grafana/skills",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "8fb72a527961f05e708f53d2a0500709e12d7970"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "grafana-promql",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/grafana-promql/LICENSE.txt",
+      "sha256": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e",
+      "size_bytes": 11342,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-promql",
+      "relative_path": "skills/grafana-core/promql/references/patterns.md",
+      "vendored_path": "references/external-upstreams/grafana-promql/references/patterns.md",
+      "sha256": "dc1e8712b5c742731ed30fab6dcb7f0ba49096886babb5533747319ea1cd6e17",
+      "size_bytes": 4453,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-promql",
+      "relative_path": "skills/grafana-core/promql/SKILL.md",
+      "vendored_path": "references/external-upstreams/grafana-promql/SKILL.md",
+      "sha256": "c2283cb8e2921d95da9641834c9b9bae8a2d8f287aa0e893f8f5ce31ea79c069",
+      "size_bytes": 4545,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-dashboarding",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/grafana-dashboarding/LICENSE.txt",
+      "sha256": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e",
+      "size_bytes": 11342,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-dashboarding",
+      "relative_path": "skills/grafana-core/dashboarding/references/json-schema.md",
+      "vendored_path": "references/external-upstreams/grafana-dashboarding/references/json-schema.md",
+      "sha256": "fc056e7a202a1fe3bbfe5e8bc62a331c538bcf9a7ab5270b72ff4ef1ccfc90e4",
+      "size_bytes": 4652,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-dashboarding",
+      "relative_path": "skills/grafana-core/dashboarding/SKILL.md",
+      "vendored_path": "references/external-upstreams/grafana-dashboarding/SKILL.md",
+      "sha256": "dca785650631cb087228adf9a720a05d68e49ee6ec9ba151af9897a86d531c84",
+      "size_bytes": 5568,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-opentelemetry",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/grafana-opentelemetry/LICENSE.txt",
+      "sha256": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e",
+      "size_bytes": 11342,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-opentelemetry",
+      "relative_path": "skills/grafana-core/opentelemetry/references/collector-config.md",
+      "vendored_path": "references/external-upstreams/grafana-opentelemetry/references/collector-config.md",
+      "sha256": "0399c9b70c812564f4f10e24ec2328dc2ea9248a8dc8d218f99129dd88f20ed2",
+      "size_bytes": 18531,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-opentelemetry",
+      "relative_path": "skills/grafana-core/opentelemetry/references/instrumentation.md",
+      "vendored_path": "references/external-upstreams/grafana-opentelemetry/references/instrumentation.md",
+      "sha256": "b1eeb422f7633aa4793d71c41a886e340398a5258bb38d1ab0429cc9485bee93",
+      "size_bytes": 21127,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-opentelemetry",
+      "relative_path": "skills/grafana-core/opentelemetry/SKILL.md",
+      "vendored_path": "references/external-upstreams/grafana-opentelemetry/SKILL.md",
+      "sha256": "79c3e457dfe9083ab628eb011abd8d4084fe1cd0b7a59315be32901678796e4d",
+      "size_bytes": 6911,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-alerting-irm",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/grafana-alerting-irm/LICENSE.txt",
+      "sha256": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e",
+      "size_bytes": 11342,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-alerting-irm",
+      "relative_path": "skills/grafana-core/alerting-irm/references/alerting.md",
+      "vendored_path": "references/external-upstreams/grafana-alerting-irm/references/alerting.md",
+      "sha256": "2ed3968ba5138a1323016fa4a87d341bf03b52c5951f1a709fdb286466e5a3bd",
+      "size_bytes": 4705,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-alerting-irm",
+      "relative_path": "skills/grafana-core/alerting-irm/references/irm.md",
+      "vendored_path": "references/external-upstreams/grafana-alerting-irm/references/irm.md",
+      "sha256": "e0be2a94804c343987785a481f13f1b9f53aea804e34e03b9dea03557d546841",
+      "size_bytes": 2234,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-alerting-irm",
+      "relative_path": "skills/grafana-core/alerting-irm/references/slo.md",
+      "vendored_path": "references/external-upstreams/grafana-alerting-irm/references/slo.md",
+      "sha256": "8cd9eb3c11ce395902482f4219610115a5770f16f23e6ac0e167b784932dd624",
+      "size_bytes": 2110,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-alerting-irm",
+      "relative_path": "skills/grafana-core/alerting-irm/SKILL.md",
+      "vendored_path": "references/external-upstreams/grafana-alerting-irm/SKILL.md",
+      "sha256": "e23570f778be7f546f65930539c83bd8f6e6d984e471f9022a9474fca706daf2",
+      "size_bytes": 7763,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-loki",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/grafana-loki/LICENSE.txt",
+      "sha256": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e",
+      "size_bytes": 11342,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "grafana-loki",
+      "relative_path": "skills/grafana-lgtm/loki/SKILL.md",
+      "vendored_path": "references/external-upstreams/grafana-loki/SKILL.md",
+      "sha256": "62e7daecefc73d4392585fff99a5c5d72d2de1aa1472c80c8305b96222982779",
+      "size_bytes": 6409,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

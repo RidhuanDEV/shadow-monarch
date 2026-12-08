@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-browser-upstream-bundle",
+  "target_skill": "shadow-browser",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T08:33:09.787963+00:00",
+  "last_synced_at": "2026-12-08T08:33:09.788039+00:00",
+  "safety_gate_passed": true,
+  "total_files": 12,
+  "vendored_packs": {
+    "microsoft-playwright-cli": {
+      "pack_name": "microsoft-playwright-cli",
+      "source_location": "https://github.com/microsoft/playwright-cli",
+      "upstream_url": "https://github.com/microsoft/playwright-cli",
+      "git_commit": "57a222af808cdabefb76413a8f4f10f8562e4ca2",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 12,
+      "synced_at": "2026-12-08T08:33:09.787994+00:00",
+      "subdir": "skills/playwright-cli"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "microsoft-playwright-cli",
+      "url": "https://github.com/microsoft/playwright-cli",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "57a222af808cdabefb76413a8f4f10f8562e4ca2"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/LICENSE.txt",
+      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b",
+      "size_bytes": 11351,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/element-attributes.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/element-attributes.md",
+      "sha256": "bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2",
+      "size_bytes": 665,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/playwright-tests.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/playwright-tests.md",
+      "sha256": "c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c",
+      "size_bytes": 1690,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/pr-attachments.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/pr-attachments.md",
+      "sha256": "24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a",
+      "size_bytes": 2830,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/request-mocking.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/request-mocking.md",
+      "sha256": "54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c",
+      "size_bytes": 2182,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/running-code.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/running-code.md",
+      "sha256": "eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495",
+      "size_bytes": 5968,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/session-management.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/session-management.md",
+      "sha256": "2f4d953136cbfb998136095c064c38f4223ea049d6e13610e17db078dde8971c",
+      "size_bytes": 7698,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/storage-state.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/storage-state.md",
+      "sha256": "71e90f774b5a7d61367f2336940f30be7c5693d43197b63d1154634b99ae5045",
+      "size_bytes": 5318,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/test-generation.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/test-generation.md",
+      "sha256": "b9c5dda349a469b9abf9f10f3787135e6521f433f5743de399a164e14e76f7ce",
+      "size_bytes": 16072,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/tracing.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/tracing.md",
+      "sha256": "4e397e16e6bd92d8696cb815c4ee6dc4ce0be1da9e760e261a9c30b44c7857c7",
+      "size_bytes": 3608,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/references/video-recording.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/references/video-recording.md",
+      "sha256": "1c800b897824cb54394c34265d8ebffdbb530adfc8d612c5d798b667a1799f48",
+      "size_bytes": 9388,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "microsoft-playwright-cli",
+      "relative_path": "skills/playwright-cli/SKILL.md",
+      "vendored_path": "references/external-upstreams/microsoft-playwright-cli/SKILL.md",
+      "sha256": "1c4c34000f6102ee71fe91bf25351a221f7da37f48f2d556e1756f66e17d356f",
+      "size_bytes": 16122,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# UX flow routing (`ux-flow-skills`)
+
+When designing or implementing any of these 15 core product flows, load the corresponding `T1` reference before writing UI code:
+- **Onboarding & First-Run Activation**: [`skills/flow-onboarding/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-onboarding/SKILL.md)
+- **Authentication, Passkeys, Magic Links, SSO & 2FA**: [`skills/flow-auth/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-auth/SKILL.md)
+- **Empty States, Skeletons & Perceived Speed**: [`skills/flow-empty-states/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-empty-states/SKILL.md)
+- **Permission Priming & Just-in-Time Prompts**: [`skills/flow-permissions/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-permissions/SKILL.md)
+- **Checkout, Cart, Express Pay & Confirmation**: [`skills/flow-checkout/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-checkout/SKILL.md)
+- **Pricing, Trials, Paywalls & Honest Cancellation**: [`skills/flow-paywall/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-paywall/SKILL.md)
+- **Settings IA, Account Management & Danger Zones**: [`skills/flow-settings/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-settings/SKILL.md)
+- **Sharing Links, Invites & Collaboration Cues**: [`skills/flow-sharing/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-sharing/SKILL.md)
+- **Navigation (Tab Bar vs Sidebar vs Command Palette)**: [`skills/flow-navigation/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-navigation/SKILL.md)
+- **App Shell (Sidebar+Main, 3-Pane, Master-Detail Collapse)**: [`skills/flow-app-shell/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-app-shell/SKILL.md)
+- **Enterprise Data Tables, Bulk Actions & Pagination**: [`skills/flow-tables/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-tables/SKILL.md)
+- **Search, Faceted Filters & Zero-Results Recovery**: [`skills/flow-search/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-search/SKILL.md)
+- **Forms, Validation Timing, Wizards & Save-and-Resume**: [`skills/flow-forms/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-forms/SKILL.md)
+- **Error Anatomy, Undo-over-Confirm, Offline & Work Preservation**: [`skills/flow-errors/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-errors/SKILL.md)
+- **AI / Chat UX, Streaming, Tool-Use Display & Human-in-the-Loop**: [`skills/flow-ai-chat/SKILL.md`](external-upstreams/ux-flow-skills/skills/flow-ai-chat/SKILL.md)

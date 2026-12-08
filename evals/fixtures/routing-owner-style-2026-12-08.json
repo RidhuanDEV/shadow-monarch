@@ -1,0 +1,36 @@
+{
+ "owner": [
+  {"prompt": "ada proses aneh jalan di laptop, bs kamu scan kah ? siapa yang menjalankan", "expect_any": ["shadow-sec", "shadow-debug", "shadow-maintain"]},
+  {"prompt": "karantina skill dari luar nya dlu ya", "expect_any": ["shadow-sec", "shadow-supplychain"]},
+  {"prompt": "bs kamu scan semua file mencurigakan atau akses mencurigakan di folder proyek", "expect_any": ["shadow-sec"]},
+  {"prompt": "sekalian di backup ke drive lain ya folder konfigurasi nya trs di zip in", "expect_any": ["shadow-ops", "shadow-resilience", "shadow-sec", "shadow-handover"]},
+  {"prompt": "ok untuk fitur ini udh aman blm ? kalau udah aman semua bisa di push ya", "expect_any": ["shadow-git", "shadow-quality", "shadow-test", "shadow-release"]},
+  {"prompt": "saat saya mau fix ui ux hasilnya cuma desain doang", "expect_any": ["shadow-design", "shadow-frontend", "shadow-debug"]},
+  {"prompt": "utk shadow sec better kita replace pake skill public apa tambahin aja ?", "expect_any": ["shadow-sec", "shadow-supplychain", "shadow-architect"]},
+  {"prompt": "oke enhance ya quality dan juga uji routing dan perbaiki jika masih ada yang kurang", "expect_any": ["shadow-quality", "shadow-test", "shadow-eval"]},
+  {"prompt": "ok approved. silahkan commit push ke main ya", "expect_any": ["shadow-git"]},
+  {"prompt": "push dan lanjutkan", "expect_any": ["shadow-git"]},
+  {"prompt": "di hapus dlu sja build lama di ssh server nya sama cache build docker", "expect_any": ["shadow-ops"]},
+  {"prompt": "oiya batasi pemakaian cpu ke 80% ya krna ada rules nya apa bisa ?", "expect_any": ["shadow-ops", "shadow-observe", "shadow-finops", "shadow-perf"]},
+  {"prompt": "list kan semua enhancement yang done dan belum ya ke .md untuk checklist pengerjaan", "expect_any": ["shadow-plan", "shadow-pmo", "shadow-doc"]},
+  {"prompt": "pastikan sudh di audit ke amanan nya ya supaya tidak ada script jahat", "expect_any": ["shadow-sec", "shadow-supplychain"]},
+  {"prompt": "jika sudah siap terbitkan version 2", "expect_any": ["shadow-release"]},
+  {"prompt": "tambahkan shadow init untuk insialisasi AGENTS.md dan CLAUDE.md pada sebuah proyek", "expect_any": ["shadow-init", "shadow-bootstrap"]},
+  {"prompt": "tlong atur ssh server nya biar lebih gampang diakses tim", "expect_any": ["shadow-ops", "shadow-auth", "shadow-sec"]},
+  {"prompt": "udh diubah tpi masi time out knp", "expect_any": ["shadow-debug", "shadow-ops", "shadow-maintain"]},
+  {"prompt": "udh diganti sandinya ttp ga bisa login gmn ya", "expect_any": ["shadow-auth", "shadow-debug"]},
+  {"prompt": "server brau di upgrade bs pake lebih bnyk core ya jika itu mempercepat", "expect_any": ["shadow-ops", "shadow-perf", "shadow-finops"]},
+  {"prompt": "test clone di dalam server karantina untuk mengecek tiap file sudah PASS", "expect_any": ["shadow-test", "shadow-sec", "shadow-ops", "shadow-quality", "shadow-release"]},
+  {"prompt": "component nya masih boleh native sedangkan senior pakai component customable", "expect_any": ["shadow-frontend", "shadow-design", "antislop-ui"]}
+ ],
+ "no_specialist": [
+  "sip",
+  "oke good approve aja",
+  "sudah semua kah ? lanjutin ya",
+  "ok aman berarti ya",
+  "iya kamu yang atur aja",
+  "udh beres di sisi saya",
+  "ok udh",
+  "iyes, sisa tasks apa lagi"
+ ]
+}

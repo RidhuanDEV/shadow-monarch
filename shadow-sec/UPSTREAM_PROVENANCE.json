@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-sec-upstream-bundle",
+  "target_skill": "shadow-sec",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T08:30:07.525023+00:00",
+  "last_synced_at": "2026-12-08T08:30:07.975896+00:00",
+  "safety_gate_passed": true,
+  "total_files": 25,
+  "vendored_packs": {
+    "cloudflare-security-audit": {
+      "pack_name": "cloudflare-security-audit",
+      "source_location": "https://github.com/cloudflare/security-audit-skill",
+      "upstream_url": "https://github.com/cloudflare/security-audit-skill",
+      "git_commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "license_summary": "MIT License | Copyright (c) 2025-2026 Cloudflare, Inc. | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T2_REVIEWED_SCRIPTS",
+      "non_t1_excluded_count": 2,
+      "vendored_files_count": 19,
+      "synced_at": "2026-12-08T08:30:07.525041+00:00",
+      "subdir": "skills/security-audit"
+    },
+    "sentry-skill-scanner": {
+      "pack_name": "sentry-skill-scanner",
+      "source_location": "https://github.com/getsentry/skills",
+      "upstream_url": "https://github.com/getsentry/skills",
+      "git_commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T2_REVIEWED_SCRIPTS",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 6,
+      "synced_at": "2026-12-08T08:30:07.975842+00:00",
+      "subdir": "skills/skill-scanner"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "cloudflare-security-audit",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "license": "MIT License | Copyright (c) 2025-2026 Cloudflare, Inc. | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+    },
+    {
+      "name": "sentry-skill-scanner",
+      "url": "https://github.com/getsentry/skills",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "a582c51ee29d0f35e6ac321340796f77d43da733"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/LICENSE.txt",
+      "sha256": "e598e694aa506650c7192d5ea3be0e50aca0d356ea00551c53429f0b01eb6391",
+      "size_bytes": 1078,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/AI-AND-LLM.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/AI-AND-LLM.md",
+      "sha256": "7335a95c43554eadefcf03ece639291bb0e038c398a179299e3887ffe06bd2ef",
+      "size_bytes": 10617,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/ATTACK-CLASSES.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/ATTACK-CLASSES.md",
+      "sha256": "3ee4f00c6e8c9dcf6dd02dd5ac2a4ceb322e2085f3e9fbe79cf0c6330bc7ef83",
+      "size_bytes": 15695,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/CLIENT-SIDE.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/CLIENT-SIDE.md",
+      "sha256": "613f6b98f86083e045525c5b60154ffdab122bac35f1e05eb17488e6e453370c",
+      "size_bytes": 8594,
+      "status": "DANGEROUS_FILE_BLOCKED",
+      "reasons": [
+        "Active script/injection pattern detected in text/HTML: javascript: or vbscript: URI"
+      ],
+      "tier": "FLAGGED_REVIEWED"
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/CLOUD-AND-DEPLOYMENT.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/CLOUD-AND-DEPLOYMENT.md",
+      "sha256": "3c80f3088be22345e07b057c056d6ed99fe2b0304f794398964f7ccd5a496ca3",
+      "size_bytes": 8291,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/DATA-ISOLATION-AND-LIFECYCLE.md",
+      "sha256": "307dcb3e24d292715c4a041190e7bb135646a37eb6187619ae01d000a634a4ad",
+      "size_bytes": 7798,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+      "sha256": "58eae8ee0ca6a46611c501ec5a3ab47fdff88dd7db0d8d74789bbf8bb19d8cb2",
+      "size_bytes": 8739,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/HUNTING.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/HUNTING.md",
+      "sha256": "71c121decea1322c47c718f6e110f1a892980bb4266bd7ac55ef043a213ade09",
+      "size_bytes": 22446,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/MEMORY-SAFETY-AND-BINARY.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/MEMORY-SAFETY-AND-BINARY.md",
+      "sha256": "7c8b0dccfb35315cca2455509674d49632b2fe37e1f3aac16c1a496a7e9924a7",
+      "size_bytes": 10513,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/PROTOCOLS-RPC-AND-MESSAGING.md",
+      "sha256": "8b73816fa5b3697c9c40977f0c836b40f01d6e81929ff2720fe83ce089e9a619",
+      "size_bytes": 7483,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/RECONNAISSANCE.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/RECONNAISSANCE.md",
+      "sha256": "02ca887aca84de8ae137f1891bd2f0a54f28d3fa6da92a27f54734382b3381a2",
+      "size_bytes": 15902,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/report-schema.json",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/report-schema.json",
+      "sha256": "6575c9de4a62255699ea052ebf9a49ebfb373a32891bcd89af6f55cc84b35519",
+      "size_bytes": 14494,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+      "sha256": "4326fab5c92a0b4c420a70196254040105cd794026562130b59bf1a6db3e4baa",
+      "size_bytes": 7476,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/SKILL.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/SKILL.md",
+      "sha256": "5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85",
+      "size_bytes": 22026,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
+      "sha256": "f372e919940e335468ba1ae09f99026c3986a345f7fe26f8068f132e199f52a5",
+      "size_bytes": 7258,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/validate-coverage-ledger.cjs",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/validate-coverage-ledger.cjs",
+      "sha256": "2eb280bd2e33c002916f86db9b29f9edfedb6454e5db973c766290465b868ac8",
+      "size_bytes": 33522,
+      "status": "REVIEW_REQUIRED_T2",
+      "reasons": [],
+      "tier": "T2"
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/validate-findings.cjs",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/validate-findings.cjs",
+      "sha256": "e85f232e36bfac0f866f244da50376692d6b45c690beadcb00608b0e6c8b5283",
+      "size_bytes": 28806,
+      "status": "REVIEW_REQUIRED_T2",
+      "reasons": [],
+      "tier": "T2"
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/VALIDATION-AND-REPORTING.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/VALIDATION-AND-REPORTING.md",
+      "sha256": "b892470cb89bb31f33403e050d4bdfbe2cdaef940ade1496fa65e32b2e129449",
+      "size_bytes": 17843,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-security-audit",
+      "relative_path": "skills/security-audit/WEB-PROTOCOL-AND-AUTH.md",
+      "vendored_path": "references/external-upstreams/cloudflare-security-audit/WEB-PROTOCOL-AND-AUTH.md",
+      "sha256": "4f3066dffa23c5635859187be9b96c32f2aff29a688186b91ff0c63e47d62b5c",
+      "size_bytes": 12300,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/LICENSE.txt",
+      "sha256": "96e78a9ce85795b117c8929887bdb78f88bf23f7b85a31f0872cde4dff7e92cd",
+      "size_bytes": 10785,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "skills/skill-scanner/references/dangerous-code-patterns.md",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/references/dangerous-code-patterns.md",
+      "sha256": "9fe3e09ccc9f472271472b3dc8b20337b84e3161f949565102342b056e39a677",
+      "size_bytes": 6487,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "skills/skill-scanner/references/permission-analysis.md",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/references/permission-analysis.md",
+      "sha256": "ed6c1ca37b31313869fa418f7fddf5df9f8213c2dac3d97a9f5a7eadc02833b3",
+      "size_bytes": 4281,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "skills/skill-scanner/references/prompt-injection-patterns.md",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/references/prompt-injection-patterns.md",
+      "sha256": "237e41599d0d4d2d2af99683f77ad3ef6e504dff190b0ff58bbd310f11182228",
+      "size_bytes": 6525,
+      "status": "UNSAFE",
+      "reasons": [
+        "SKILL_HAZARD:PROMPT_INJECTION_OVERRIDE"
+      ],
+      "tier": "FLAGGED_REVIEWED"
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "skills/skill-scanner/scripts/scan_skill.py",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/scripts/scan_skill.py",
+      "sha256": "58f6f3f0164b5d1b96378207f9c717dd26554175df30d1ebbc7128fbf5d593ac",
+      "size_bytes": 29624,
+      "status": "REVIEW_REQUIRED_T2",
+      "reasons": [
+        "SIGNAL:PROCESS",
+        "SIGNAL:NETWORK",
+        "SIGNAL:DYNAMIC_CODE"
+      ],
+      "tier": "T2"
+    },
+    {
+      "pack_name": "sentry-skill-scanner",
+      "relative_path": "skills/skill-scanner/SKILL.md",
+      "vendored_path": "references/external-upstreams/sentry-skill-scanner/SKILL.md",
+      "sha256": "b0fdcbb9cd0d11e0425815fa37bb5483b13e6dce5fe5f3aeb4529dc8f80708bd",
+      "size_bytes": 9927,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

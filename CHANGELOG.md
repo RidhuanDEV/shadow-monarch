@@ -1,0 +1,28 @@
+# Changelog
+
+## 1.0.0 — 2026-12-08
+
+First release of this repository: 63 skills for Claude Code, Codex, Gemini and compatible agents.
+
+### Skills and routing
+- New: `shadow-frontend`, `shadow-marketing`, `shadow-pentest`, `shadow-init`.
+- Delivery chains (design to browser, API, deploy), reviewers for money, stock and uploads.
+- No numeric limit on the skills, references or playbooks an agent loads for a task.
+- Casual Indonesian: slang, abbreviations and everyday work requests are understood better.
+- Component contract: no raw native controls in product UI, with a checker.
+
+### Safety
+- Installers only add or back up and update; no script deletes a tree; a guard rejects recursive deletes.
+- Third-party code is staged on a private remote quarantine host, capped at 80% CPU, and retired after use.
+- Borrowed packs are pinned by commit and SHA-256, audited, and never auto-updated.
+
+### Borrowed upstream material
+Brought to the latest upstream on 2026-12-08, including anti-slop 4.1.0 with `antislop-pixel`.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [the security audit](docs/UPSTREAM-SECURITY-AUDIT.md).
+
+### Known limits
+- Router accuracy on everyday Indonesian is partial: 27 of 40 on a held-out casual set written by the maintainer.
+- `shadow-frontend`, `shadow-marketing`, `shadow-pentest` and `shadow-init` have no held-out routing cases.
+- Agent behavior (whether guides are opened and followed) has not been measured; see `evals/MANUAL-AGENT-EVAL.md`.
+- Whether Codex or Gemini load nested `SKILL.md` files inside borrowed packs is unconfirmed; Claude Code does not.
+- The guard hook is shipped but not enabled automatically.

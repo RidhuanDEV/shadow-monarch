@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "file": "GoldbergYoni_JS_Testing_Best_Practices.md",
+      "source_url": "https://github.com/goldbergyoni/javascript-testing-best-practices",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2019 Yoni Goldberg",
+      "modified": "license notice added",
+      "upstream_revision": "63a2bb07bb718d0a34a9c1249ef0df9b1266dad8",
+      "recorded_on": "2026-12-08",
+      "sha256": "2fb1907b07b927ac5e79dfd877cccfa19242c02cdb34f2c04741207c26df59bf"
+    }
+  ]
+}

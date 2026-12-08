@@ -1,0 +1,3343 @@
+{
+  "schema_version": "1.0.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "ai-product-designer-skill-pack",
+  "source_location": "local:ai-product-designer-skill-pack",
+  "target_skill": "shadow-design",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "Original work of the repository owner (RidhuanDEV), released under the repository MIT License; curated external links in 11-external-projects-and-trust.md are tracked at Tier T0 (read-only citation, not bundled).",
+  "audited_at": "2026-11-12T11:25:04.277410+00:00",
+  "last_synced_at": "2026-12-08T14:40:42.437361+00:00",
+  "safety_gate_passed": true,
+  "total_files": 354,
+  "upstream_citations": [
+    {
+      "name": "ai-product-designer-skill-pack",
+      "url": "local://ai-product-designer-skill-pack",
+      "license": "Original work of the repository owner (RidhuanDEV), MIT License (see LICENSE)",
+      "trust_tier": "T1",
+      "role": "Primary vendored product-design reference & template pack",
+      "bundled": true,
+      "git_commit": "local-pack-v1"
+    },
+    {
+      "name": "Design with Intent",
+      "url": "https://github.com/ghaida/intent",
+      "license": "Creative Commons Legal Code | CC0 1.0 Universal | CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "discovery, experience design, evaluation, hardening, accessibility, handoff. Suggested first design reasoning reference.",
+      "bundled": true,
+      "git_commit": "a789d78284a7406029ece73302be4f358cc1957d"
+    },
+    {
+      "name": "UX Flow Skills",
+      "url": "https://github.com/jpoindexter/ux-flow-skills",
+      "license": "MIT listed",
+      "trust_tier": "T0",
+      "role": "forms, auth, tables, search, error, AI-chat flow patterns; MIT listed.",
+      "bundled": false,
+      "git_commit": ""
+    },
+    {
+      "name": "PM Skills",
+      "url": "https://github.com/phuryn/pm-skills",
+      "license": "MIT listed",
+      "trust_tier": "T0",
+      "role": "product management discovery and strategy; MIT listed.",
+      "bundled": false,
+      "git_commit": ""
+    },
+    {
+      "name": "UI UX Pro Max",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "license": "Verify upstream license before T1/T2 install",
+      "trust_tier": "T0",
+      "role": "visual design conventions; consult *after* flow modeling.",
+      "bundled": false,
+      "git_commit": ""
+    },
+    {
+      "name": "Designer Skills",
+      "url": "https://github.com/Owl-Listener/designer-skills",
+      "license": "MIT License | Copyright (c) 2026 MC Dean | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "modular research, accessibility, interactions, evaluation.",
+      "bundled": true,
+      "git_commit": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43"
+    },
+    {
+      "name": "Penpot MCP",
+      "url": "https://github.com/penpot/penpot/blob/develop/mcp/README.md",
+      "license": "Verify upstream license before T1/T2 install",
+      "trust_tier": "T3",
+      "role": "optional editable canvas; MCP plugin supports script execution in Penpot context: review privileges carefully.",
+      "bundled": false,
+      "git_commit": ""
+    },
+    {
+      "name": "Excalidraw MCP",
+      "url": "https://github.com/excalidraw/excalidraw-mcp",
+      "license": "Verify upstream license before T1/T2 install",
+      "trust_tier": "T3",
+      "role": "optional editable flow diagrams; review local vs remote processing, dependencies and data exposure.",
+      "bundled": false,
+      "git_commit": ""
+    },
+    {
+      "name": "Agent Skills standard",
+      "url": "https://agentskills.io/specification",
+      "license": "Verify upstream license before T1/T2 install",
+      "trust_tier": "T0",
+      "role": "packaging rules.",
+      "bundled": false,
+      "git_commit": ""
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/LICENSE.txt",
+      "sha256": "3bae88792ca83e33ae1777824009cc54737739c26c88a7adcac9ce677658ba66",
+      "size_bytes": 1073,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "README.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/README.md",
+      "sha256": "65b682b450d3d6a0e5ccf7a5b93883b96e6d180e1b9543abaa75dbaf74af83f5",
+      "size_bytes": 5632,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-ai-chat/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-ai-chat/SKILL.md",
+      "sha256": "598a37d21e6245982f6af89d649b1b030a43c42dd8f5fd4f791c258299c5d7b8",
+      "size_bytes": 16799,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-app-shell/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-app-shell/SKILL.md",
+      "sha256": "9842ea14a73ef7eb6f7355f3b1c48641b098cdd4ae4e422aaed876ddb3e5a6a7",
+      "size_bytes": 13277,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-auth/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-auth/SKILL.md",
+      "sha256": "9a061235d9887641811c2af8d269c2c632e58d0411f678282ab28457e166061e",
+      "size_bytes": 12071,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-checkout/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-checkout/SKILL.md",
+      "sha256": "2df1e0c63b9b2d5c63ad1e936780204bdfe0fd089df9fa3fa79c08a7237e22d3",
+      "size_bytes": 14354,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-empty-states/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-empty-states/SKILL.md",
+      "sha256": "51bfa7463c760d26784d0cc76a95c4d7d1d48c30115f6396ae9145e7f59f2137",
+      "size_bytes": 13888,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-errors/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-errors/SKILL.md",
+      "sha256": "271b6ed9ffec6f6ecd7210f0a0c716b251a8b24ab44260ebd028a1aa613fca13",
+      "size_bytes": 13960,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-forms/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-forms/SKILL.md",
+      "sha256": "649486396dab2f4c3fdec9126e0530baeefdd34638b7769c70643fb28fbbf00e",
+      "size_bytes": 19367,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-navigation/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-navigation/SKILL.md",
+      "sha256": "5b7e3db929311b1de7979d872978a9944985779a8d0fbd5f3366a92f94eab6bf",
+      "size_bytes": 14387,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-onboarding/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-onboarding/SKILL.md",
+      "sha256": "b567ddd36a5571e5611e876a07c5107905dd3e82ca3c7dcc64bcf0e01f9ab3fb",
+      "size_bytes": 12150,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-paywall/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-paywall/SKILL.md",
+      "sha256": "34c00a79ad6118567383ee149af9883bf5c47d9b8d2e218c4c6d73f0282e379f",
+      "size_bytes": 16398,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-permissions/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-permissions/SKILL.md",
+      "sha256": "d73ea50db7022f7b4adb18a0efbc755558825efaca226d16fc82621969122aec",
+      "size_bytes": 15076,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-search/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-search/SKILL.md",
+      "sha256": "edab82164a0f282eb018b52d51925d5fc104c6c9bfa002969ef44d868fc7fe45",
+      "size_bytes": 14243,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-settings/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-settings/SKILL.md",
+      "sha256": "e9dce8f3f6994f941798851580cf1127d7b19b1f3f4911d21b30014bbdc62f78",
+      "size_bytes": 14171,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-sharing/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-sharing/SKILL.md",
+      "sha256": "9e7534334cb89c6872c0bef88902a445734edf2641f2a713d8f7568475a513d0",
+      "size_bytes": 15657,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/flow-tables/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/flow-tables/SKILL.md",
+      "sha256": "be2a15ce5d154d3619bd297d12a87ac7620b2b3cce99a1cb1345141d6ae37744",
+      "size_bytes": 13777,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ux-flow-skills",
+      "relative_path": "skills/userflow/SKILL.md",
+      "vendored_path": "references/external-upstreams/ux-flow-skills/skills/userflow/SKILL.md",
+      "sha256": "d8d85b4eddab4794d56d269a6bab41db7b02acbc7829ed3ed28e78cbbefc3c5c",
+      "size_bytes": 6158,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/pm-skills/LICENSE.txt",
+      "sha256": "a2c922f9b81b4f40347ddfa79c38eda0f1278b5a6d108bd4099b4da254c774ee",
+      "size_bytes": 1068,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/commands/derive-tests.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/commands/derive-tests.md",
+      "sha256": "69fa3865f6dca20f3bad820ca81ed89c139ca90bf745538c840e789a8647a891",
+      "size_bytes": 1185,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/commands/document-app.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/commands/document-app.md",
+      "sha256": "0e4c858c40fad546e35db4c687d10960fe704fea343bc9b552f32191269fb35c",
+      "size_bytes": 1161,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/commands/performance-audit-static.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/commands/performance-audit-static.md",
+      "sha256": "cf975657f6a6c26f1c431281811d52a554607801581f7fcd6caa6f8ed9c41eb6",
+      "size_bytes": 1250,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/commands/security-audit-static.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/commands/security-audit-static.md",
+      "sha256": "580532da439980cff9c6554d89c9ae086d9e93e0867635d015117ae1be0e0b4a",
+      "size_bytes": 1229,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/commands/ship-check.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/commands/ship-check.md",
+      "sha256": "8566a3ced7854cb2123ed7d900816cc467737cf85298c3e72ad9b660136ace5b",
+      "size_bytes": 1166,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/README.md",
+      "sha256": "d322e8e672f806bef2a6e6ba811b4d39458da33a88b304114af614d24ee8b769",
+      "size_bytes": 1845,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/skills/code-review/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/skills/code-review/SKILL.md",
+      "sha256": "4641474748e578f0950695488f4cdc4e3e916adac25adfbf97d506f2c4314231",
+      "size_bytes": 1120,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/skills/intended-vs-implemented/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/skills/intended-vs-implemented/SKILL.md",
+      "sha256": "4e3246da4d8e53794a627601a3d94897bfa58bc66144a4872b250cea701dd206",
+      "size_bytes": 1175,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-ai-shipping/skills/shipping-artifacts/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-ai-shipping/skills/shipping-artifacts/SKILL.md",
+      "sha256": "6a6198fb8bcfae98e49258248e0dbfd14d9b96ba944c0757580ad8509c14d6f8",
+      "size_bytes": 1149,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/commands/analyze-cohorts.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/commands/analyze-cohorts.md",
+      "sha256": "33ef1cef6d6d7f31864b9b7e2ccf2d6f957df39fe506dd952002bb620cf65085",
+      "size_bytes": 3415,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/commands/analyze-test.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/commands/analyze-test.md",
+      "sha256": "562c6aa10b191c7322bb91e5eba2a5c4b9e9fbc32374c462943255a07039a322",
+      "size_bytes": 3942,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/commands/write-query.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/commands/write-query.md",
+      "sha256": "ba8fb8e96238a001f2c6c315a5e589b55ecc5045d8f25aebbdc1163956ecaa24",
+      "size_bytes": 2817,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/README.md",
+      "sha256": "057bec42baf0e6e33660c7b9093a6a4f5fa6f1445d2ed745745d3dfaf13274e8",
+      "size_bytes": 1057,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/skills/ab-test-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/skills/ab-test-analysis/SKILL.md",
+      "sha256": "9956966671d6d19d42acb6150307fd7954d16d1d150e8fd8277f99eec9a949e0",
+      "size_bytes": 3587,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/skills/cohort-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/skills/cohort-analysis/SKILL.md",
+      "sha256": "bd721a429e58c71a1a488ac1e89ba2bcbb9e179cb9c0b5eac44a3c3b3e9fdb15",
+      "size_bytes": 5026,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-data-analytics/skills/sql-queries/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-data-analytics/skills/sql-queries/SKILL.md",
+      "sha256": "18da062d5171607dcaa31eb277be420560e061bdcb0c960201e86c7067e2e59a",
+      "size_bytes": 3628,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/generate-data.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/generate-data.md",
+      "sha256": "48c10a51b38f0c41f6442689bb1e65350034699d3a7b1edef3417980b2cfef10",
+      "size_bytes": 2810,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/meeting-notes.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/meeting-notes.md",
+      "sha256": "46b84ae8e45047226f5683ece27345d626ef7d1951dc4a2c83d408cb969ae0ca",
+      "size_bytes": 2882,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/plan-okrs.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/plan-okrs.md",
+      "sha256": "64fa936f4d2c1049da8b2cb838da6b36afd559ca0c99dfc3035c2664c07cead5",
+      "size_bytes": 3629,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/pre-mortem.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/pre-mortem.md",
+      "sha256": "48bd6de2d7c47cf396b3d2abc112528a584c60c1f4dad75f6158570086dfda16",
+      "size_bytes": 3733,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/red-team-prd.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/red-team-prd.md",
+      "sha256": "016600f198a7be275e03a3690af2b2b9c0f73d4065307bdfd5324b708318a061",
+      "size_bytes": 2748,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/sprint.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/sprint.md",
+      "sha256": "411d61287f6911394f7ebf49165aea2d0361c56d89f1effb67bba99c739d0fca",
+      "size_bytes": 5164,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/stakeholder-map.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/stakeholder-map.md",
+      "sha256": "7db95fcb143de1542266b303d16b1e913180914ff20fbbea479608ea5bc90865",
+      "size_bytes": 3854,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/test-scenarios.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/test-scenarios.md",
+      "sha256": "4267597889476a95e300dfe99c2ef00847aff9dd318af930d12a11d9ad5906f8",
+      "size_bytes": 2868,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/transform-roadmap.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/transform-roadmap.md",
+      "sha256": "2ab9171928c849efc7cf46130805dfddb1552cf81fe7e84f7186a6d83408c26b",
+      "size_bytes": 3433,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/write-prd.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/write-prd.md",
+      "sha256": "52951d61e2d80e41c43bfdec9d432e68342c484e2fda37d55cbd2e373675f099",
+      "size_bytes": 3505,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/commands/write-stories.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/commands/write-stories.md",
+      "sha256": "63c0947a6849837f73eae3696d3b47a68d2998b1f42c81ab99398ebf12fb2940",
+      "size_bytes": 3916,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/README.md",
+      "sha256": "42bda58fdadc2de0243d6ea894e2c21ebf420c08e385a3f9038d36da9dcc7fcf",
+      "size_bytes": 4511,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/brainstorm-okrs/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/brainstorm-okrs/SKILL.md",
+      "sha256": "9d4fcbc779aad7bcf4b4793148be31bec4bfe70e08f5885cf34635ecd08c47ee",
+      "size_bytes": 4341,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/create-prd/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/create-prd/SKILL.md",
+      "sha256": "e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13",
+      "size_bytes": 7301,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/dummy-dataset/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/dummy-dataset/SKILL.md",
+      "sha256": "35ca70a479f3c9cbdbee2d59c56d777886a8788aa79bd4bf3258b2cf557937aa",
+      "size_bytes": 3930,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/job-stories/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/job-stories/SKILL.md",
+      "sha256": "69f75264b311418a1ebaf06c9872ed1271203cfc6316466fcb99cc948ade800b",
+      "size_bytes": 2969,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/live-polls/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/live-polls/SKILL.md",
+      "sha256": "0dc9c92f2c47feaefeda64579b0d81df537e363d0ddad551b36c40089db49da4",
+      "size_bytes": 7071,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/live-qa/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/live-qa/SKILL.md",
+      "sha256": "a31392a5cef106e8662751268336c88a0a1209829f7de8fb408c3dc588eacfc7",
+      "size_bytes": 9705,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/outcome-roadmap/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/outcome-roadmap/SKILL.md",
+      "sha256": "3d2da8f82f4cbe4c8d06593765e2fbb94913676e9a65663b7da9e53c9a0082c8",
+      "size_bytes": 3601,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/pre-mortem/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/pre-mortem/SKILL.md",
+      "sha256": "0e5d92bdcf0e955be4c819d539b4de5054695b86ad465f4cdb03d4c8f7a0a3b9",
+      "size_bytes": 4355,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/prioritization-frameworks/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/prioritization-frameworks/SKILL.md",
+      "sha256": "a5a5aa5235ea2e9381aafaefc799aa84a9ce27a4f14575c4f1c0cf835db9e7d8",
+      "size_bytes": 4455,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/retro/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/retro/SKILL.md",
+      "sha256": "1559eafbaf7a7c1a0d3a736968b7fd9f2bb21489656661f5f70a61e6730c0c1e",
+      "size_bytes": 3106,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/sprint-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/sprint-plan/SKILL.md",
+      "sha256": "54ac27165fd7d57fe3f598f1ef66087d03fbf56d9f583adf7608ccaca9ce3382",
+      "size_bytes": 2365,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/stakeholder-map/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/stakeholder-map/SKILL.md",
+      "sha256": "f407f3a350c10d5c1674013b5903048e16357a50d49f6daa24a0ad475d40a3ed",
+      "size_bytes": 2665,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/strategy-red-team/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/strategy-red-team/SKILL.md",
+      "sha256": "3758fcf6f2f2653721c9d58586f7816e17d47d4723b54a5d3457a6641d2663fc",
+      "size_bytes": 4515,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/summarize-meeting/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/summarize-meeting/SKILL.md",
+      "sha256": "4deabdd7f99c692ee800a80a4eaf6a688fb8873cdaaaea44b7f472499205f8e7",
+      "size_bytes": 2997,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/test-scenarios/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/test-scenarios/SKILL.md",
+      "sha256": "2dc10ebb6359604275f26234d3c66c9ccc952e501ad5b685c23a5c0f34f634d4",
+      "size_bytes": 3472,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/user-stories/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/user-stories/SKILL.md",
+      "sha256": "8ce89cd81de5a3df7d504380d18c54cec6c59ccdb7fd18cbcb62b6b6183d0a55",
+      "size_bytes": 2991,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-execution/skills/wwas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-execution/skills/wwas/SKILL.md",
+      "sha256": "7fad2bed16046679a9eb2941573f978c692db425e5e5b7a7c31a8be2e4dd10a4",
+      "size_bytes": 3086,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/commands/battlecard.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/commands/battlecard.md",
+      "sha256": "de907ff1ccc258cf4bc99c47381246c7a1734ee8797155be0c3b19ce88c08374",
+      "size_bytes": 3797,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/commands/growth-strategy.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/commands/growth-strategy.md",
+      "sha256": "1b847aa29573f7d2d2ea86a63406d501c0a28579656b5a5060640688b99e0f0b",
+      "size_bytes": 4110,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/commands/plan-launch.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/commands/plan-launch.md",
+      "sha256": "51efe35bf4db4eb7709bc9d2dd89b2a8e5a8319f75e9b54c29fa15a1017d8815",
+      "size_bytes": 4542,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/README.md",
+      "sha256": "b389ffdbbf98ef420eb142eb277c6ec328b98c00490c7fe242c18c79bfefda90",
+      "size_bytes": 1391,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/beachhead-segment/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/beachhead-segment/SKILL.md",
+      "sha256": "a3f94e98c05315938ad80d5e2103eab70096abfa40881dfb2c22a731d923ea5f",
+      "size_bytes": 5876,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/competitive-battlecard/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/competitive-battlecard/SKILL.md",
+      "sha256": "89a82a58675d7c82f9d9d2efc7ab81ca0597264804d4ab722ae354d767ebac21",
+      "size_bytes": 2886,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/growth-loops/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/growth-loops/SKILL.md",
+      "sha256": "ce93f8c3f3a5db135aff02c5859bc153b9bd376b93f97a1c68e5ca498cf53557",
+      "size_bytes": 5788,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/gtm-motions/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/gtm-motions/SKILL.md",
+      "sha256": "b26db17f9eee4f04aa3d53bf3c393da0574a3fa54d59eb7427e0cf5edf2377c3",
+      "size_bytes": 7556,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/gtm-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/gtm-strategy/SKILL.md",
+      "sha256": "4b12597b63de4794c04faf226d996857370843681ab07f4b28d64a9d431a0ff7",
+      "size_bytes": 4224,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-go-to-market/skills/ideal-customer-profile/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-go-to-market/skills/ideal-customer-profile/SKILL.md",
+      "sha256": "8d434df786db2290efb575f1d219c7e19650e7a7e3df9a5f4b82b0bd0d2ce298",
+      "size_bytes": 6002,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/commands/analyze-feedback.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/commands/analyze-feedback.md",
+      "sha256": "23f85c49ee23be85e3011e2b29bc4b2aedc44430fa587025d7b97abcceb7f575",
+      "size_bytes": 3640,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/commands/competitive-analysis.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/commands/competitive-analysis.md",
+      "sha256": "115f596c577482aef6f84ecf908062713ad50a73af3051a2cde6887efed5b604",
+      "size_bytes": 3537,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/commands/research-users.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/commands/research-users.md",
+      "sha256": "2de91d82408534cadeba9a35c4f7d6d1f85808cd7fde627a8b826fd8fc1e0c0f",
+      "size_bytes": 4282,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/README.md",
+      "sha256": "6794f8055bbe41578a2100739dec28b9230cc243e1e5cbcf8871f4fc3b2024de",
+      "size_bytes": 1746,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/competitor-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/competitor-analysis/SKILL.md",
+      "sha256": "8e627fc7fba96f223ad9f8fd23c6033a429cc28f9e9ce2d672854c6851810c2b",
+      "size_bytes": 4814,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/customer-journey-map/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/customer-journey-map/SKILL.md",
+      "sha256": "656c0e16318b3b24870065a8eabb8a116b72e47c167472836ce76ea97ec5c75e",
+      "size_bytes": 3268,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/market-segments/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/market-segments/SKILL.md",
+      "sha256": "f8425da0486d844a661fe18f809de1e055d7125c74ed423ee750cf2be74a2319",
+      "size_bytes": 3623,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/market-sizing/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/market-sizing/SKILL.md",
+      "sha256": "96d1250ba0ab7e5b64c9be8278f63f9661b510237e423b42ef70ab914184faf8",
+      "size_bytes": 4424,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/sentiment-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/sentiment-analysis/SKILL.md",
+      "sha256": "516357ba8366845d13c4ee17acf96884571ad0fc8d3d48a2809c5cb84c95a01c",
+      "size_bytes": 3500,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/survey-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/survey-design/SKILL.md",
+      "sha256": "4ec88470d25b1d07d73ef14f677ea60a3c4082c28393413eeb8021fb483dd07c",
+      "size_bytes": 8527,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/user-personas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/user-personas/SKILL.md",
+      "sha256": "012eb8ea4a6ec51bb72ddf41f48d8520f26c7f4e43ff82d69d1074e3503087ca",
+      "size_bytes": 3047,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-market-research/skills/user-segmentation/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-market-research/skills/user-segmentation/SKILL.md",
+      "sha256": "d91f745c9520e6a31c07e37c14bfa01e7982570e30a398be71cf324ac93be9c8",
+      "size_bytes": 4102,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/commands/market-product.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/commands/market-product.md",
+      "sha256": "b332b3ad5253ec5f57557173bbc178d414e1087180c04097a6e9aacf02709c94",
+      "size_bytes": 3459,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/commands/north-star.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/commands/north-star.md",
+      "sha256": "d0acb35732dae3550b4073fa1263c48f6ebf8596a4052ca97071c203324fe805",
+      "size_bytes": 4017,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/README.md",
+      "sha256": "2e64be47f639d6af0a94680237df7fa40d7d9af0d9ebc62451c470d0b4152c14",
+      "size_bytes": 1206,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/skills/marketing-ideas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/skills/marketing-ideas/SKILL.md",
+      "sha256": "83242a3a8f5feae768820fee5ae8f4b6b4f7eaf12c8a450c49b134995bd76a89",
+      "size_bytes": 2178,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/skills/north-star-metric/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/skills/north-star-metric/SKILL.md",
+      "sha256": "00242397486a88bb7e91a1d6c99e29fd51bdc9a1cd5def9771988fb40c195fb8",
+      "size_bytes": 4152,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/skills/positioning-ideas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/skills/positioning-ideas/SKILL.md",
+      "sha256": "8864f284e66c8bb106c46dc5e51656a47ae4792e39091eb3a49f63cde00c3850",
+      "size_bytes": 3002,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/skills/product-name/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/skills/product-name/SKILL.md",
+      "sha256": "16d715bbe6ab07b024a63a1a38f3616a3d9602bf4ca9425e1bb33496becce0b3",
+      "size_bytes": 2196,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-marketing-growth/skills/value-prop-statements/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-marketing-growth/skills/value-prop-statements/SKILL.md",
+      "sha256": "5f4e89542439b16d18af608d91d0a319c0e66a6d89257da38d6652a655aae5bc",
+      "size_bytes": 3032,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/commands/brainstorm.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/commands/brainstorm.md",
+      "sha256": "b3b7b0bc41446f6a6f1c4810ec22fc560574033b8166aeab554b759dd97e14b7",
+      "size_bytes": 4971,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/commands/discover.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/commands/discover.md",
+      "sha256": "d5173f02b61c74ee88d4af4aaaf9d99de443890e98419368b9f4bdf454dd6a52",
+      "size_bytes": 4921,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/commands/interview.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/commands/interview.md",
+      "sha256": "977fe1c79179e6461b9fb5d30d3a9eb17fb931b0f8d133178ecd8a8a526af405",
+      "size_bytes": 5301,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/commands/setup-metrics.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/commands/setup-metrics.md",
+      "sha256": "f427356ee43af1f98a367fb25e3d818d6a6695dc9509e3aa14f953e3e0472728",
+      "size_bytes": 4448,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/commands/triage-requests.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/commands/triage-requests.md",
+      "sha256": "553e498023033d7093c1db6c2cccab3e4e106b7052c7569eda27598a44ab7983",
+      "size_bytes": 4483,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/README.md",
+      "sha256": "50421b33f9c00f7e8823b0b9a2482a435b45e5a55fa449d8b03fb6b9bdb12bc7",
+      "size_bytes": 2822,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/analyze-feature-requests/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/analyze-feature-requests/SKILL.md",
+      "sha256": "7615db7687a668a99e015664295f849bfab696a8dd7b3c02b0200a512c6ad3c2",
+      "size_bytes": 2274,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/brainstorm-experiments-existing/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-experiments-existing/SKILL.md",
+      "sha256": "d72da1f4f08d5514662d7bad37dfc3ed4ef11fcc5b5ddec6ca5a8ac0e47f45c5",
+      "size_bytes": 2408,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/brainstorm-experiments-new/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-experiments-new/SKILL.md",
+      "sha256": "fe66d9ba76cf6b0e156298c88f752d8e1e62549fe77a7c01c0a74d8679da9334",
+      "size_bytes": 2538,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/brainstorm-ideas-existing/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-ideas-existing/SKILL.md",
+      "sha256": "cf950494541bd9b47e60054f1a917cef02094fe8c769d5feca86603282e2bd5b",
+      "size_bytes": 2951,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/brainstorm-ideas-new/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-ideas-new/SKILL.md",
+      "sha256": "400e5e0760d6dc52bfe34953d90db6223df532ce720d7e85568696ab5c3d34d2",
+      "size_bytes": 2437,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/identify-assumptions-existing/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/identify-assumptions-existing/SKILL.md",
+      "sha256": "59d788213014552ac64f589c71ce82b135f9ef4b84fec457446ad90795fd439f",
+      "size_bytes": 2102,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/identify-assumptions-new/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/identify-assumptions-new/SKILL.md",
+      "sha256": "962b1e0c01e45ceb930e4d806c0ffb05e36cf25dcfef5497e7828d89d6ae474b",
+      "size_bytes": 3227,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/interview-script/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/interview-script/SKILL.md",
+      "sha256": "892ca53da9852d4e6516d2305f0c0eb2db370bf39693c6c6797154b44bec9b4c",
+      "size_bytes": 4817,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/metrics-dashboard/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/metrics-dashboard/SKILL.md",
+      "sha256": "fa74abf49be9f034ae43110528028402e5e63809540302b95567018d478ef4e9",
+      "size_bytes": 5754,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/opportunity-solution-tree/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/opportunity-solution-tree/SKILL.md",
+      "sha256": "6b23e44a5ace86aa20d64cc130322265ace6a53a29831cc403b974098a379bcc",
+      "size_bytes": 4281,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/prioritize-assumptions/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/prioritize-assumptions/SKILL.md",
+      "sha256": "18160a0138c788790c9dd22995ffdcfac485c1f0599c170d8668678e59766073",
+      "size_bytes": 2311,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/prioritize-features/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/prioritize-features/SKILL.md",
+      "sha256": "d05c001ea9d71ccf6aca975e0530a2a85545192b1eec9e06cc6d1339156c0f87",
+      "size_bytes": 2497,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-discovery/skills/summarize-interview/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-discovery/skills/summarize-interview/SKILL.md",
+      "sha256": "5a2a0c8257f5e2f7ef098d4531acbbcd3087bb07bb87d4cabfe1a97ef1ad037c",
+      "size_bytes": 2036,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/commands/business-model.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/commands/business-model.md",
+      "sha256": "18c89b59fcdde52c3a95a0f89dc0958d955950a7413d4159632e2537fb6bf565",
+      "size_bytes": 6001,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/commands/market-scan.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/commands/market-scan.md",
+      "sha256": "5220534f8b98bb0a72a60cdd893abfe7af5973d7e33655d327047e0f4de13ecb",
+      "size_bytes": 4583,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/commands/pricing.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/commands/pricing.md",
+      "sha256": "84b744adc2ee57d7ecb76bf8f06fa2e7967e30d304b212b14b7edf3ae92db972",
+      "size_bytes": 4577,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/commands/strategy.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/commands/strategy.md",
+      "sha256": "1e1c2dbe602815845edb95bdcbe92f2573068cb0da6d998650c4987b7850d294",
+      "size_bytes": 4214,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/commands/value-proposition.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/commands/value-proposition.md",
+      "sha256": "1cc49a83cbc6419142a11d0e5b6330fef08e16f604abd406484e6efb0adcdd09",
+      "size_bytes": 2836,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/README.md",
+      "sha256": "1985dd5b334804a6d9e9e689e2ccb1ecafa7a8d98094dc82711ad745a9924a2f",
+      "size_bytes": 3133,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/ansoff-matrix/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/ansoff-matrix/SKILL.md",
+      "sha256": "2f2ffa5bc380d8df5d217334ef7b9f19941beaa2602fd2e7ac4f321f447a4153",
+      "size_bytes": 5684,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/business-model/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/business-model/SKILL.md",
+      "sha256": "515621fd8a41ecba5b7234d0d9e1e50185ba33805c4dd170b66364281f84acc8",
+      "size_bytes": 5784,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/lean-canvas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/lean-canvas/SKILL.md",
+      "sha256": "5bafe7a33cf57631937fa863ebc6c3d3b0679808a6e5b5fa04b70be615fbc240",
+      "size_bytes": 4860,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/monetization-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/monetization-strategy/SKILL.md",
+      "sha256": "2306d3c987e9572258fa1327a864049965dda3e4e873093482c6b671d686eea5",
+      "size_bytes": 6660,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/pestle-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/pestle-analysis/SKILL.md",
+      "sha256": "6b264055b74a8632ad41edf51766a56c4f20c7e90a4d16603915f4e17194c857",
+      "size_bytes": 4647,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/porters-five-forces/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/porters-five-forces/SKILL.md",
+      "sha256": "a010cd7e52e29456f5a11f1d40eb0342fde738e8cf685e81b4dd50a0ebb81309",
+      "size_bytes": 8185,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/pricing-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/pricing-strategy/SKILL.md",
+      "sha256": "09321c5984f3654077bd58921ec4b7235f47e00caf44445bd2e5a5ed13bcb895",
+      "size_bytes": 3666,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/product-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/product-strategy/SKILL.md",
+      "sha256": "50d4bfe62ae71a321271a491148e8dca4715a6a7550f82ffba2ded06f036d5b8",
+      "size_bytes": 4833,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/product-vision/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/product-vision/SKILL.md",
+      "sha256": "1414332e0f7893963a3308b8bea0d3ac05f5d704ad344f1c0013f7d7804a12fe",
+      "size_bytes": 2518,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/startup-canvas/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/startup-canvas/SKILL.md",
+      "sha256": "356f02faf7bc60a71de658dbb6469e1e10bc4a7907b34c2096dc617a99616495",
+      "size_bytes": 6346,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/swot-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/swot-analysis/SKILL.md",
+      "sha256": "ef5efbc2d4b84237469808cc9ce90016d926c0b3d65977f7edf21c60e3d5f85b",
+      "size_bytes": 3813,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-product-strategy/skills/value-proposition/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-product-strategy/skills/value-proposition/SKILL.md",
+      "sha256": "b07cc0399582fc178be31b513b313d2420c7941dd568b52a0bf6cfb0ab6c4ec7",
+      "size_bytes": 5836,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/commands/draft-nda.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/commands/draft-nda.md",
+      "sha256": "6a2e445e5d6ca64d7dda6d49dbbc23348ea9e281feb2b7cd165d5dcd6ddfbe79",
+      "size_bytes": 2058,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/commands/privacy-policy.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/commands/privacy-policy.md",
+      "sha256": "cbf350ef69f064ce86683c4cddd1bd823aa1a23d7c48081d5815a8b4603fdde2",
+      "size_bytes": 2178,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/commands/proofread.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/commands/proofread.md",
+      "sha256": "bb62a6851c811ab14155a00a31253e40c4a52f4ed4f9bfb2c1d9f8acf6111fde",
+      "size_bytes": 1806,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/commands/review-resume.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/commands/review-resume.md",
+      "sha256": "11c91be1303c1e527d51f01bc8d449673ba6104983b99d2e0b065bdbc8f7d09e",
+      "size_bytes": 3157,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/commands/tailor-resume.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/commands/tailor-resume.md",
+      "sha256": "26d470d5e81dc2fd8ac0a7124d9705602c28fe51266f4792b0494e4e7d76bb20",
+      "size_bytes": 2514,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/README.md",
+      "sha256": "203798f50a0fd8f2d5ec381e08016bacc670f85b6c04d72daabf49fd0e4599e3",
+      "size_bytes": 1566,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/skills/draft-nda/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/skills/draft-nda/SKILL.md",
+      "sha256": "e37a613bae8038220aac1e45f73596a419920015abe28d4a012d339a0e018247",
+      "size_bytes": 7484,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/skills/grammar-check/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/skills/grammar-check/SKILL.md",
+      "sha256": "67e4721b25541cea2f2b72e27dca0099cad66ac9a1a6fdc49d63adbae6450e02",
+      "size_bytes": 9673,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/skills/privacy-policy/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/skills/privacy-policy/SKILL.md",
+      "sha256": "4388e746dbde28b3eb04bbd88f8a8fe526545fce68a6e5a058d2f70ecadf364f",
+      "size_bytes": 10699,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "pm-toolkit/skills/review-resume/SKILL.md",
+      "vendored_path": "references/external-upstreams/pm-skills/pm-toolkit/skills/review-resume/SKILL.md",
+      "sha256": "cec1de0916b608a559844c5f39a3b18e65f88d6694d3bb9c1ff04bde9e062c2f",
+      "size_bytes": 11301,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "pm-skills",
+      "relative_path": "README.md",
+      "vendored_path": "references/external-upstreams/pm-skills/README.md",
+      "sha256": "cd430e39e903b37250766787ad4f998c3154497c6afdb64239d9e81201ec2fec",
+      "size_bytes": 26258,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/01-discovery-and-evidence.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/01-discovery-and-evidence.md",
+      "sha256": "6239b3fe2b10d791bd3141190db8ad7224b7c9e15db6944abc524b992cdbeff2",
+      "size_bytes": 1543,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/02-story-to-flow.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/02-story-to-flow.md",
+      "sha256": "611a57beb45874610c49eccc84d58973c248a7fa96f58b6f33b360435d6e55b4",
+      "size_bytes": 1631,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/03-state-machine-and-edge-cases.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/03-state-machine-and-edge-cases.md",
+      "sha256": "cafa68a752e9eac72335ddfea3f0db9f2cd1b3ccec83c078633c34ed460e6d2f",
+      "size_bytes": 2680,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/04-information-architecture-and-patterns.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/04-information-architecture-and-patterns.md",
+      "sha256": "472dceabe17a55b9bc8231932d36afba98e9bae56c036d2bea0b3cd7423ca9b6",
+      "size_bytes": 1593,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/05-existing-system-guardian.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/05-existing-system-guardian.md",
+      "sha256": "79b394dc64c052de19d0493b10e5370da487ebf012fa0d81c733c3064fa8a35a",
+      "size_bytes": 1267,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/06-accessibility-responsive-content.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/06-accessibility-responsive-content.md",
+      "sha256": "ae3c87f7f4ebbc0be1debb855d7b530c2558f3e1a77c4c246d7d0cd8f4149cde",
+      "size_bytes": 1351,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/07-privacy-security-and-ethics.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/07-privacy-security-and-ethics.md",
+      "sha256": "6f5b4c737765ba8537eeab53ca355496daf14444ef6f8c579d2efb850edd3853",
+      "size_bytes": 1685,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/08-async-and-ai-ux.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/08-async-and-ai-ux.md",
+      "sha256": "8a0c51ddc22b435e9206709b0d3da48554b5338e1620d3eb253bbe335883e768",
+      "size_bytes": 1410,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/09-ux-evaluation-and-gates.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/09-ux-evaluation-and-gates.md",
+      "sha256": "1d32c73fc6370d397f379e59c99861f1eb064e567ed30a17dbbb8b7d8169cdae",
+      "size_bytes": 1381,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/10-handoff-and-measurement.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/10-handoff-and-measurement.md",
+      "sha256": "1a612a533e0af7c50bf1841476e85310616fa45d3fe4b14afb3af534ab7250a5",
+      "size_bytes": 1407,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/references/11-external-projects-and-trust.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/11-external-projects-and-trust.md",
+      "sha256": "41b011e44a255bc564a47aa42f00bca0e1fcae5562289df681211bb3f17fa2d9",
+      "size_bytes": 2029,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/SKILL.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/SKILL.md",
+      "sha256": "5052b25210b32cfb40a9d96a6b7e4cd4193375b2d65537fc969edf306133f26f",
+      "size_bytes": 5130,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/templates/FEATURE-DESIGN.md",
+      "vendored_path": "templates/FEATURE-DESIGN.md",
+      "sha256": "4e4105d98ac297336b53b2eae7dd49f5a5d13d2ab0848e295f8c13b7b158c081",
+      "size_bytes": 1221,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "ai-product-designer/templates/UX-REVIEW.md",
+      "vendored_path": "templates/UX-REVIEW.md",
+      "sha256": "e1106486e5883e6d83a0ac3da5b2a5b1bbba4d64477f8261113f6b52d549988e",
+      "size_bytes": 771,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "MASTER-PROMPT.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/MASTER-PROMPT.md",
+      "sha256": "b25aa02b77a0856da4dabb42c04534210c448c8a5700085fc300c65308362e75",
+      "size_bytes": 2657,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ai-product-designer-skill-pack",
+      "relative_path": "README.md",
+      "vendored_path": "references/ai-product-designer-skill-pack/README.md",
+      "sha256": "aa5367ed7bbe0118c042920d7099f993276d53450eba0e6419132085bcd193f7",
+      "size_bytes": 2478,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/commands/handoff.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/commands/handoff.md",
+      "sha256": "6686488410c868cc5160191d24a0cf3dcea4160723fe176d336fc9350d1ee782",
+      "size_bytes": 995,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/commands/plan-sprint.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/commands/plan-sprint.md",
+      "sha256": "299e58c538c8ce475c1bedb19f096022a5d4897efba5db681c5fbbe99bcd8c22",
+      "size_bytes": 1000,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/commands/setup-workflow.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/commands/setup-workflow.md",
+      "sha256": "091465af8b0bf927cb16959b070a3ebd2ad9847ae25da18b4d143ca059af0e69",
+      "size_bytes": 1077,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/README.md",
+      "sha256": "f3c66366db1a3ce6bda82822e0fcaefa3987a57eb052ca9c9bef779471b01c4f",
+      "size_bytes": 2706,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-critique/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-critique/SKILL.md",
+      "sha256": "c5252b8218195c2d72f93ea27cef49f18fa2fddda3dbb2823b0814778ef819da",
+      "size_bytes": 2062,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-debt-audit/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-debt-audit/SKILL.md",
+      "sha256": "b60f34ff9b88299fa7dee5a7c8df91bee08c31e414a75148cdfabcd0ad90ce6e",
+      "size_bytes": 4644,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-impact-reporting/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-impact-reporting/SKILL.md",
+      "sha256": "cfd0887d7da431e928653e0e043cfcac66c9061c94c8dfb0e7f6f559b196fd54",
+      "size_bytes": 4801,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-qa-checklist/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-qa-checklist/SKILL.md",
+      "sha256": "85fc1fab7e88abe4328a4de5a3d2ab07ccf1039385c3cce0976f5ca7107d08b4",
+      "size_bytes": 2135,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-review-process/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-review-process/SKILL.md",
+      "sha256": "f66bf227b107f1d435b8afbea7fd42d8974682b798147ba8daeb0d039ac14d26",
+      "size_bytes": 1822,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/design-sprint-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/design-sprint-plan/SKILL.md",
+      "sha256": "96f7fec35420d2557803d748642a14352ab56bbfb8b0705b8040e0682364792f",
+      "size_bytes": 1886,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/handoff-spec/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/handoff-spec/SKILL.md",
+      "sha256": "d42d68a1c0ef083d2da659d0e95df6265b276382c81eb6e712ae911c0623fc42",
+      "size_bytes": 1987,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/team-workflow/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/team-workflow/SKILL.md",
+      "sha256": "4abd1f2d4fe047dc57c1887387125720351b2f83fbb871ce14bef7a959ad425c",
+      "size_bytes": 2213,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-ops/skills/version-control-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-ops/skills/version-control-strategy/SKILL.md",
+      "sha256": "a650eee66ac1febb8e13892936660915a5df2d31b9bc2ecfc945140751f80b9a",
+      "size_bytes": 1868,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/commands/discover.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/commands/discover.md",
+      "sha256": "95e2bdbcf831985faaa9050f099cbdd54c5739326a50afe20b9b8f9128d8ab91",
+      "size_bytes": 762,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/commands/interview.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/commands/interview.md",
+      "sha256": "6d7a4ae4b4e27aeb671581ab19908abff97f012a0e9fc841a56e325b5f297e31",
+      "size_bytes": 720,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/commands/synthesize.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/commands/synthesize.md",
+      "sha256": "47182d9335b9bb6eb8ad508631ed2776bc9a2cfede95e4b480be6918b53e51b5",
+      "size_bytes": 700,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/commands/test-plan.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/commands/test-plan.md",
+      "sha256": "869bbe49918fe0f0fe76abd1517d986d14413ea1b1f4fe92575928f045d3730a",
+      "size_bytes": 694,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/README.md",
+      "sha256": "97251b0f7bf412e62c446671955bd6069c0f4055178232a8c08128a853c37192",
+      "size_bytes": 4366,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/affinity-diagram/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/affinity-diagram/SKILL.md",
+      "sha256": "607026b92553a8132ff22436f0b97b40a7e8378bdbbdd27f23210fe45bf24b03",
+      "size_bytes": 2079,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/behavioural-analytics/EVALS.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/behavioural-analytics/EVALS.md",
+      "sha256": "9ec48ee7375d43be4a1cda764c022c189b5bda3d50a9f35be43b2f9f74e71c99",
+      "size_bytes": 3606,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/behavioural-analytics/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/behavioural-analytics/SKILL.md",
+      "sha256": "fe675689031efec6cdd8ad1c138b869efa703453a248bb3addd5a257eed9dc71",
+      "size_bytes": 3845,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/card-sort-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/card-sort-analysis/SKILL.md",
+      "sha256": "682c14a597e9656344155bf0d7d7d60476e96a45ada77e59cbf219d7216464b5",
+      "size_bytes": 1145,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/diary-study-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/diary-study-plan/SKILL.md",
+      "sha256": "0a4af4301aee6a74b4b634e2477eadd87dac8beffc42044c5d1d881636e7a4b5",
+      "size_bytes": 1255,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/empathy-map/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/empathy-map/SKILL.md",
+      "sha256": "5ff067f1988d8a75992fbae3b20bc37007756a8bd2b62072b2f9991c427a94c6",
+      "size_bytes": 1955,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/interview-script/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/interview-script/SKILL.md",
+      "sha256": "497533f333caf462509a19fe53d0b46f0d49c41b61fabca592a3fc6698db8cc8",
+      "size_bytes": 2644,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/jobs-to-be-done/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/jobs-to-be-done/SKILL.md",
+      "sha256": "f8c11b3c9a311060f72ccb26e5b822942694a49a15930699aae3cf1dc92cd653",
+      "size_bytes": 1605,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/journey-map/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/journey-map/SKILL.md",
+      "sha256": "8462a826ddc0ae73cc43e7dbcfe8f9e243a37158ae9e0804b587a1b6eb85d43f",
+      "size_bytes": 2074,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/qual-quant-triangulation/EVALS.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/qual-quant-triangulation/EVALS.md",
+      "sha256": "d9e9a42adf743a12ae729c889b234807f076aff383d993fe970df128da58da89",
+      "size_bytes": 3672,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/qual-quant-triangulation/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/qual-quant-triangulation/SKILL.md",
+      "sha256": "5a46dbc020d25526acc7ad62c300b47fa2f64d83f6efa11281eb1731e892768a",
+      "size_bytes": 3656,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/research-repository/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/research-repository/SKILL.md",
+      "sha256": "340e7ac3d5c2dbd7ef661d8a7da1dcce229000bffc3aeb227eedacaaf9070bf6",
+      "size_bytes": 5546,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/summarize-interview/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/summarize-interview/SKILL.md",
+      "sha256": "1c4fb45ba5315973b5b4fc439fbe4b15c9505a622b77b97c882020c392b1e083",
+      "size_bytes": 1408,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/survey-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/survey-design/SKILL.md",
+      "sha256": "bbcaa4e8fb989fa4261a3c04b82fdb4f851c0bed8a6df9a1899fa88a8e91a6d1",
+      "size_bytes": 5570,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/usability-test-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/usability-test-plan/SKILL.md",
+      "sha256": "df2dfa5a4508d5c6e1b1c220fc4edb324f05d6c0ff8c3c6071ccfb5eccf4fc5b",
+      "size_bytes": 1645,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-research/skills/user-persona/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-research/skills/user-persona/SKILL.md",
+      "sha256": "00ab090f93d7480d511e7fb09b990e28f09987e9aaba17a9dae8c7b19c49a507",
+      "size_bytes": 2409,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/commands/audit-system.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/commands/audit-system.md",
+      "sha256": "9293529bb3f41489eb40415f432583e5f37ff51a17a2af9811c2159bd262d302",
+      "size_bytes": 1021,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/commands/create-component.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/commands/create-component.md",
+      "sha256": "4802709f2c93af71800c3c07fabfa47d6329d177451a3e5fb044b074a72ff864",
+      "size_bytes": 1025,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/commands/tokenize.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/commands/tokenize.md",
+      "sha256": "4a8662fb5ab7aaac6d607ba760e0808556ed3444a276b41e963d3961eb0fa738",
+      "size_bytes": 900,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/README.md",
+      "sha256": "92b76b04aed89b0379ad1dabf027d888c4ace773695566abaebbda31cc0230d3",
+      "size_bytes": 3461,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/accessibility-audit/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/accessibility-audit/SKILL.md",
+      "sha256": "ad2523e066a1a78dd966f3528f619143b16181bb8032cc67c356e93b5c625cff",
+      "size_bytes": 1389,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/component-spec/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/component-spec/SKILL.md",
+      "sha256": "a761dc070c0dded27a66098401d47fec5a9e2fde9afeadea03279635d9ac3698",
+      "size_bytes": 1344,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/design-system-governance/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/design-system-governance/SKILL.md",
+      "sha256": "2e2eb92a3ec28e47632e2b13bcce7ab3187a61c258c07151925ed20289bd4bf5",
+      "size_bytes": 5073,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/design-token/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/design-token/SKILL.md",
+      "sha256": "65eb18a241ba7d1ab1fbe224c2b74ebc6f66997e80991e3db08dd217baecdedc",
+      "size_bytes": 1554,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/documentation-template/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/documentation-template/SKILL.md",
+      "sha256": "26bd66ca6006569f9c662fbb5cffeb46c38568a373a039eba8a4f864da9e1673",
+      "size_bytes": 1168,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/icon-system/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/icon-system/SKILL.md",
+      "sha256": "1ba5772bb6612b6b1f8625cd31382af9f9eb33d075cccb6eba30a68ee2f0aee6",
+      "size_bytes": 1130,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/localization-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/localization-design/SKILL.md",
+      "sha256": "befd50c5516714921d965575f32f2d82d0b0bbb4fb4da59dce1d2eb686935a1a",
+      "size_bytes": 5309,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/motion-system/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/motion-system/SKILL.md",
+      "sha256": "fda71131019ef7bac3a009c754a8283677b94362fc85f46bc2e1a5ce9a63d51e",
+      "size_bytes": 4515,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/naming-convention/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/naming-convention/SKILL.md",
+      "sha256": "a1f46acc104289e08bacde8b62ca173d0bca112259ea256def258ec2b581a521",
+      "size_bytes": 1233,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/pattern-library/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/pattern-library/SKILL.md",
+      "sha256": "917b59cfb6b78044cf4c89d273ed384f0e500b78d29c2cf6beefcbd0c85b4bf9",
+      "size_bytes": 1329,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "design-systems/skills/theming-system/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/design-systems/skills/theming-system/SKILL.md",
+      "sha256": "d929a769ec7f967e4ce55484fa28ca57a2128ba1ee5bdf7bd62d67480b50d350",
+      "size_bytes": 1419,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/commands/build-presentation.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/commands/build-presentation.md",
+      "sha256": "e47d95130ef5b468e4b5aea6bbe22bf312bf50092b3a655ed107169da75fcf8d",
+      "size_bytes": 944,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/commands/start-here.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/commands/start-here.md",
+      "sha256": "4da5f543a8f70ed22495c617ddda5b9a5ebaf8712ff32e74b1ebcd6ad9fb0c4e",
+      "size_bytes": 5562,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/commands/write-case-study.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/commands/write-case-study.md",
+      "sha256": "a9cfbdc0eee9412e3c743bf8456d4e9ac679d9ac5d0a8f377f2fdc545657baae",
+      "size_bytes": 892,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/commands/write-rationale.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/commands/write-rationale.md",
+      "sha256": "35e8f12d0ebb5d5e9211dbc0cf495a2929433c4885d215393210453af4296a17",
+      "size_bytes": 1032,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/README.md",
+      "sha256": "42023997b42ccc52502c07cc26aa8bdc652eaa7fdceee307acbea0fdcecf0fdf",
+      "size_bytes": 2368,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/case-study/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/case-study/SKILL.md",
+      "sha256": "bcf066c31c35634153984c083ecbb53ae300e976aa351c1331e2b2d0b1f9614c",
+      "size_bytes": 2094,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/design-negotiation/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/design-negotiation/SKILL.md",
+      "sha256": "babd5f3ecc46b436fa6496cbfbdc66a6480905ebf04e158a9bf0fa81f0e5db5f",
+      "size_bytes": 5595,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/design-rationale/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/design-rationale/SKILL.md",
+      "sha256": "d451c85c38687c5f7289c42fd6a09e9ac6e43671468b9a313017f1959d7c76f0",
+      "size_bytes": 1858,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/design-system-adoption/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/design-system-adoption/SKILL.md",
+      "sha256": "b3d02041af933bd3941bdb408d2b467375f8a44efdcc718aa59a4a76f11fe4cb",
+      "size_bytes": 2186,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/design-token-audit/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/design-token-audit/SKILL.md",
+      "sha256": "1cd6dd80d6ba771adde34bbf6e1d6e82e7abebb62c69ae2430b28a0dba12bbd7",
+      "size_bytes": 1944,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/presentation-deck/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/presentation-deck/SKILL.md",
+      "sha256": "713c46b14d1a2c6715a3bf5640b594f198ea6785b40abb938e8c83c1a1415c1e",
+      "size_bytes": 2196,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "designer-toolkit/skills/ux-writing/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/designer-toolkit/skills/ux-writing/SKILL.md",
+      "sha256": "39e98af795ef8def20fe6a8f4d216e349f3ddcd20662d0f160cefc99d50262c1",
+      "size_bytes": 2039,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "INDEX.md",
+      "vendored_path": "references/external-upstreams/designer-skills/INDEX.md",
+      "sha256": "a39bcbfeac545699c99dec590b5ebb6f5a0ad4827d24b92d01ca0ea55961cd96",
+      "size_bytes": 16761,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/commands/design-form.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/commands/design-form.md",
+      "sha256": "b160cf9e3f79e2dab7992eed590e0cb5e0422cf0e20a1c835b00cc9796e8f61d",
+      "size_bytes": 1240,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/commands/design-interaction.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/commands/design-interaction.md",
+      "sha256": "747bbce7a796d6d46a6470dd666771a35aa62ff8f86328d9b283500ff1067fec",
+      "size_bytes": 1080,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/commands/design-onboarding.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/commands/design-onboarding.md",
+      "sha256": "6b66684c2f5e1193ab6aeb81ad90538fc444f7fd3efe43a073edd6fcc64e0158",
+      "size_bytes": 1152,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/commands/error-flow.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/commands/error-flow.md",
+      "sha256": "e6568bb320c695ab14388538864e0892d7238373bcce4ef9c614b38964055f13",
+      "size_bytes": 970,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/commands/map-states.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/commands/map-states.md",
+      "sha256": "d9b0f2be8be8467d31a35669fbc4133e3a2f8939c59dfb2bbcbbcb9e0670e3f9",
+      "size_bytes": 989,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/README.md",
+      "sha256": "0c6cc607662c7980f160d7819f60970f459b7d009837d43584249ece4b039c86",
+      "size_bytes": 6192,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/animation-principles/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/animation-principles/SKILL.md",
+      "sha256": "124067f00b84ee7ab936d117af36c1ce2d1df66b1ab3f92134fdc64dd47e74e0",
+      "size_bytes": 1969,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/conversational-ux/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/conversational-ux/SKILL.md",
+      "sha256": "ed9a628fc16cbfeffcfcff04e49ff8028388133af2a5b34b5646c190c728f939",
+      "size_bytes": 7144,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/doherty-threshold/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/doherty-threshold/SKILL.md",
+      "sha256": "873404019ba748efe8e9705fb7e29228e31fd3e0270a8a313296a0731f525933",
+      "size_bytes": 3792,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/error-handling-ux/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/error-handling-ux/SKILL.md",
+      "sha256": "b0bc3af42aa16f23a342de2c885d178c4f5c1102b30d9f95f2cddaa0b43ad14b",
+      "size_bytes": 1950,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/feedback-patterns/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/feedback-patterns/SKILL.md",
+      "sha256": "1dda7d6b99901661dd43c8ebdc5937921aa08a71e58e381b3caab04cb3175dbc",
+      "size_bytes": 2118,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/fitts-law/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/fitts-law/SKILL.md",
+      "sha256": "d2ea6c96401b9777af59a83f6f670a8317e7d399e8df5f8e8e60d0debb348a5f",
+      "size_bytes": 3535,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/form-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/form-design/SKILL.md",
+      "sha256": "54ae95f42a2b700ec5d7fcacfbe7ef6b35780a39fe34387751c784a96e2750b5",
+      "size_bytes": 3992,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/gesture-patterns/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/gesture-patterns/SKILL.md",
+      "sha256": "85adb2597de5394fbde2097d5c360272b11b9180c503deb1d500a9a9171a7ee7",
+      "size_bytes": 2003,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/hicks-law/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/hicks-law/SKILL.md",
+      "sha256": "d347504426ec51b83036358e0852eed3af3d7399b29ff4cd4f14e7345ad66af1",
+      "size_bytes": 2672,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/interfaces-that-feel/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/interfaces-that-feel/SKILL.md",
+      "sha256": "f6fd338422e89dec88c23b81d0d9f1df250470e8a58f2a63f853188e87b995bf",
+      "size_bytes": 3945,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/jakobs-law/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/jakobs-law/SKILL.md",
+      "sha256": "d94744d98dc9d9d85dc6022c06d75c7f8e94bcd9ed44db2a9ce1fd90010a35e5",
+      "size_bytes": 4016,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/loading-states/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "size_bytes": 1918,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/micro-interaction-spec/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/micro-interaction-spec/SKILL.md",
+      "sha256": "999cbf4bff7cc4aecfda13a3e33b1ffd1e053d16738c499035cececcf1907d0f",
+      "size_bytes": 1867,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/millers-law/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/millers-law/SKILL.md",
+      "sha256": "4245b9110c04aeb19ca22b6224a6baf96dddcfb9a0bf4af2e0dbcdee7d7d853f",
+      "size_bytes": 2721,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/navigation-patterns/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/navigation-patterns/SKILL.md",
+      "sha256": "1c20e5f7b63947a5cf30744105aaefbfcad2cb2adf3b7a81916f54c106262a32",
+      "size_bytes": 4165,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/onboarding-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/onboarding-design/SKILL.md",
+      "sha256": "95eaadfcf61e21471d53823b2473a41b690e479e73815921f4589fae72f06095",
+      "size_bytes": 4482,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/peak-end-rule/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/peak-end-rule/SKILL.md",
+      "sha256": "99096926d48d80c4c37c97fa931c82285482c6123737dc9e65289a01fa2d55bb",
+      "size_bytes": 4017,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/search-ux/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/search-ux/SKILL.md",
+      "sha256": "d9b29df18fb354db4e89a74cf45aacef1da2b392a8f142e2ac9a685042bfa354",
+      "size_bytes": 4341,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/serial-position-effect/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/serial-position-effect/SKILL.md",
+      "sha256": "59cee33d94b46a2231db85f318eb951a9c0b784d4af43f2b39ec788514f652ea",
+      "size_bytes": 3970,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/state-machine/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/state-machine/SKILL.md",
+      "sha256": "b1c4217492e78668439eb8484571c98f0f8a6118d3a248f78edb40baee617bc4",
+      "size_bytes": 1952,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/teslers-law/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/teslers-law/SKILL.md",
+      "sha256": "70e64bf9fbd68d7603a64fa68b166f274653ae3244799a2a2cfebe97b16dd250",
+      "size_bytes": 3965,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "interaction-design/skills/zeigarnik-effect/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/interaction-design/skills/zeigarnik-effect/SKILL.md",
+      "sha256": "f26437141c436d1f58108d59eef9589ac2f211a8e4c4b934f48640de7a7e9862",
+      "size_bytes": 3598,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/designer-skills/LICENSE.txt",
+      "sha256": "1400d572fb60897f7970a763fb73d1aa7804b71bad41bf6e45061de7b7a09ac1",
+      "size_bytes": 1064,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/commands/evaluate.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/commands/evaluate.md",
+      "sha256": "ad217cb6b35ce57440d4374a0d3216b132089ae6170f26c82a5160547e42fa16",
+      "size_bytes": 932,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/commands/experiment.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/commands/experiment.md",
+      "sha256": "43cdecbe8f950766e5dd1781ea72e4ca2d70d5ddb090a3e3e2dc4acaabd18c61",
+      "size_bytes": 960,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/commands/explore-options.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/commands/explore-options.md",
+      "sha256": "3b6988aa4cad3cc4910052a737bac2814360676618b3a35528023b632d478332",
+      "size_bytes": 2089,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/commands/prototype-plan.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/commands/prototype-plan.md",
+      "sha256": "f76e893104f7b3636e212e026e448fc54f5e5c49524fc08306460bb0acc29af9",
+      "size_bytes": 917,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/commands/test-plan.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/commands/test-plan.md",
+      "sha256": "239115150d4d06732c045874d7cb0da9d54a5eb521d26de29db0502a887a3a56",
+      "size_bytes": 944,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/README.md",
+      "sha256": "c2b7defefeb7586acd44e0b7bb8d2afe0601d8c1dfccf3ab707f47a8d0149546",
+      "size_bytes": 3371,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/a-b-test-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/a-b-test-design/SKILL.md",
+      "sha256": "2ca225aaae67d1dd00f245302a655c08fce4d098604c9895e6f7c4d3e4d8b937",
+      "size_bytes": 1892,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/accessibility-test-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/accessibility-test-plan/SKILL.md",
+      "sha256": "3124c56e250ae4bc7535af798e462bc7c93bae4ace8e45a513475734e5c9fdbc",
+      "size_bytes": 1914,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/click-test-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/click-test-plan/SKILL.md",
+      "sha256": "39ae7fedc7d9cb8cf0ea390403345639c05bdd1e4f64175def3e42464f3939ef",
+      "size_bytes": 1703,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/concept-selection/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/concept-selection/SKILL.md",
+      "sha256": "ae29edc8d905a313e9c806fbdaf2c94406522bae72fcfd01f747ea770fdc8afd",
+      "size_bytes": 3434,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/heuristic-evaluation/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/heuristic-evaluation/SKILL.md",
+      "sha256": "6bdacce0f15dd02ada0682d6743a4a0a4c00bd89825a0287c8d1e4b96f77b7c6",
+      "size_bytes": 1983,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/parallel-concepts/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/parallel-concepts/SKILL.md",
+      "sha256": "6e6350577164b59ae88ad22a21a26a45076cf4584634c71b696bfdc6d9277fee",
+      "size_bytes": 3714,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/prototype-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/prototype-strategy/SKILL.md",
+      "sha256": "c31fe297c4dfa3d4ef027ef28823c7299a981811ee4c62c76349f5e5bcde9bc2",
+      "size_bytes": 1862,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/test-scenario/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/test-scenario/SKILL.md",
+      "sha256": "7edd991b38eac9d06d5b8b0bddd97a1cf4b468dc60fbc772f2c81bb47f9a2c80",
+      "size_bytes": 1735,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/user-flow-diagram/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/user-flow-diagram/SKILL.md",
+      "sha256": "8615b5e64647148b01161f736c9c5f44c2f7484d1b2ff5fe328d07ccdf538449",
+      "size_bytes": 1792,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "prototyping-testing/skills/wireframe-spec/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/prototyping-testing/skills/wireframe-spec/SKILL.md",
+      "sha256": "2c7ac5463c7bedff0c3f94807718bf1bd02585a62d49d49941ac70e9e6b0c616",
+      "size_bytes": 1727,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/README.md",
+      "sha256": "37c64e067825fa8b05d3bb5ffc6ac741cd937a10b7954bcd0dfeacc0416ffb69",
+      "size_bytes": 17374,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "SKILL_TEMPLATE.md",
+      "vendored_path": "references/external-upstreams/designer-skills/SKILL_TEMPLATE.md",
+      "sha256": "b86417215a2e3a972275d4e918b1222512ed0ee00c2892e313c1eed7a48dd92b",
+      "size_bytes": 2361,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/commands/color-palette.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/commands/color-palette.md",
+      "sha256": "1d2a431c6553110d7cb0847bbeb029f8c2b12571dba8e21ae8993aa4c387b3b4",
+      "size_bytes": 1076,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/commands/design-screen.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/commands/design-screen.md",
+      "sha256": "60106d3f42b530635a83539920d84e9211b843f38ea63d1a6d3683603300c9e4",
+      "size_bytes": 998,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/commands/platform-audit.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/commands/platform-audit.md",
+      "sha256": "af88c12d543358d1f8dc48529b3f473d48c55b048c64fdd33c23b65270090109",
+      "size_bytes": 1353,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/commands/responsive-audit.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/commands/responsive-audit.md",
+      "sha256": "e2def7ff16ce1ee90cef80c9f94d99a46e2698c2937971d9860e58c3faa0c83b",
+      "size_bytes": 980,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/commands/type-system.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/commands/type-system.md",
+      "sha256": "49f71d7ec0c4bc0d5aa83ee2b1d36fce673b541f61c86ba1ba6fb01a3db45cf5",
+      "size_bytes": 934,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/README.md",
+      "sha256": "81b6cec88e1c0488669fff11deafd1a14d905308a3cb832e550e5c035d164d63",
+      "size_bytes": 5778,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/aesthetic-usability/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/aesthetic-usability/SKILL.md",
+      "sha256": "d0b6b6c392b527905a2925c82047c7d757d91bf71ecbcc0db5f06f82c936d8ee",
+      "size_bytes": 2729,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/color-system/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/color-system/SKILL.md",
+      "sha256": "f2ccf30567be1bb7743134d7f54578da18b560db613ba7781a7314ccfab04890",
+      "size_bytes": 1682,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/dark-mode-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/dark-mode-design/SKILL.md",
+      "sha256": "19b2c71b0b462be7601f84b8795ab66b5e7c7635cc71c5f8420c1c58ae1197a8",
+      "size_bytes": 1718,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/data-visualization/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/data-visualization/SKILL.md",
+      "sha256": "e361a4211fe37ba5f472a14c45db7c6ec4cf8f4a8f5fedb2c0b0feddb66b726f",
+      "size_bytes": 2055,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/illustration-style/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/illustration-style/SKILL.md",
+      "sha256": "1105d24867f264220ae213bdc852ee353c010b45018313a07469f51d017158f0",
+      "size_bytes": 1874,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-closure/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-closure/SKILL.md",
+      "sha256": "81bc41f72236d14443fd109e4641c3f64d51690f8fecb68a15179d593deba6c1",
+      "size_bytes": 4638,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-common-region/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-common-region/SKILL.md",
+      "sha256": "ccd98110b770f33f10fb76d2cfedde122cc0775663e781c5113239f7c8b7fdd7",
+      "size_bytes": 2987,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-continuity/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-continuity/SKILL.md",
+      "sha256": "acb896947e408f6f2983cf8503b3517e6af8d679dc884646cd76fb523b175291",
+      "size_bytes": 4395,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-figure-ground/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-figure-ground/SKILL.md",
+      "sha256": "6f5c2229114085f6b1d5ebe8c7ad54730f104f3d4c951023d55cc0540d3f03f4",
+      "size_bytes": 4978,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-proximity/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-proximity/SKILL.md",
+      "sha256": "1aa0145463d8cbb0db62e60fc604e53f8df5d05981fec7b6d9b5d73f040d8dda",
+      "size_bytes": 2673,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/law-of-similarity/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/law-of-similarity/SKILL.md",
+      "sha256": "06db562ff83eeba0bf70c37a4f07c9ad76f15411d4d6c8fe6577a0b7908129be",
+      "size_bytes": 4667,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/layout-grid/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/layout-grid/SKILL.md",
+      "sha256": "66ba3ab495a320e6ee3098f29bd1fdf5e25054768d0ee00f7bfb71b31dd38b91",
+      "size_bytes": 1616,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/platform-conventions/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/platform-conventions/SKILL.md",
+      "sha256": "fc88ea94890e2b03e3bd579cb954418c0e02f048c1c275aa27a997b8cbac976f",
+      "size_bytes": 6631,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/readable-measure/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/readable-measure/SKILL.md",
+      "sha256": "0245edd9211310b5498d52a0e63fc0bbca1f952f61ecc765bdbc7fff4629ae28",
+      "size_bytes": 2246,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/responsive-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/responsive-design/SKILL.md",
+      "sha256": "bd96a78c9f5c5f2d30735bf383a0e4d7456f4292e0cdf3ee5ef6802a655f498c",
+      "size_bytes": 1732,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/spacing-system/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/spacing-system/SKILL.md",
+      "sha256": "c18ff00c3b6fbb7c79b24fdeea0c40efe29cc52f16d90120f2923be7ac889bf3",
+      "size_bytes": 1416,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/typography-scale/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/typography-scale/SKILL.md",
+      "sha256": "85c9d1aced667b6ef84643bf857c564d996484421e4c027dedd6d160d9f09ed1",
+      "size_bytes": 1542,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/visual-hierarchy/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/visual-hierarchy/SKILL.md",
+      "sha256": "ac1d1d993f4ea681a09a158d65f935acc4b0ffe41fef1e358c3952c524725205",
+      "size_bytes": 1876,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ui-design/skills/von-restorff-effect/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ui-design/skills/von-restorff-effect/SKILL.md",
+      "sha256": "2393f218a637c32aefa46051d313f49f6323100e8685c5f5534ea4197d3893ae",
+      "size_bytes": 2391,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/commands/benchmark.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/commands/benchmark.md",
+      "sha256": "4ecbc9d7059b8f834868d4271a6fa8b2552cc63850311afc23ae17e96f91de02",
+      "size_bytes": 958,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/commands/frame-problem.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/commands/frame-problem.md",
+      "sha256": "c25066724baff15878495da5dd504bfa8f8e7c08e9e73a37c2690ed78c49a665",
+      "size_bytes": 1046,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/commands/strategize.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/commands/strategize.md",
+      "sha256": "99e5501e20ce5e792a79408a770e3e8647fde5138bd39eb1d1fb70a12115daf4",
+      "size_bytes": 954,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/README.md",
+      "sha256": "8bceda77dd1d8b2a56182a1a48912857a8e2f1846e59645d69c1b8bcbbe59162",
+      "size_bytes": 3447,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/business-design/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/business-design/SKILL.md",
+      "sha256": "8a06a8efc87111096a1a99336954fbce369e0b4784bdcec144e2348826332cf4",
+      "size_bytes": 4354,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/competitive-analysis/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/competitive-analysis/SKILL.md",
+      "sha256": "ebbcaf0e4f2b8003dbc239c4368c8ac5c764f044f58692fc7bdf7b629fd0631f",
+      "size_bytes": 1466,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/content-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/content-strategy/SKILL.md",
+      "sha256": "72b35831ce12c190d1f4dbd9154c8c3981d167ad4965a8dbaad2d31c77f00cfe",
+      "size_bytes": 3416,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/design-brief/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/design-brief/SKILL.md",
+      "sha256": "8ed94650b47e7e9ea96d681d34661e2820561817f5b5210244c03504661bce93",
+      "size_bytes": 1233,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/design-principles/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/design-principles/SKILL.md",
+      "sha256": "45c42584a04ca039effb5b29aea9a9928f281fd56864164cf67afd673f63848d",
+      "size_bytes": 1209,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/experience-map/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/experience-map/SKILL.md",
+      "sha256": "82eaefeace2ad5e5da0848dc25a4d0de3955e72b9e632a48bf2f1609938e7049",
+      "size_bytes": 1415,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/information-architecture/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/information-architecture/SKILL.md",
+      "sha256": "219217bf6426b9baa4e13fff4113457c9fd11b784d7aaa3a947e7cdef22bc345",
+      "size_bytes": 3373,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/metrics-definition/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/metrics-definition/SKILL.md",
+      "sha256": "f0b0a99e204ff06d7f58ec19e3a6268c58b3a84024853e8508279bada52b784f",
+      "size_bytes": 1242,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/north-star-vision/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/north-star-vision/SKILL.md",
+      "sha256": "d93ca2d4e32bfd0a2d4e1560a29c94f6e5ff3ef51b54da1c13d1fe63dce0fa98",
+      "size_bytes": 1221,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/opportunity-framework/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/opportunity-framework/SKILL.md",
+      "sha256": "326df857c2af3746b573674526fe0c7de5054b7543c890712c57068e8c760d74",
+      "size_bytes": 1125,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/service-blueprint/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/service-blueprint/SKILL.md",
+      "sha256": "0ff91dc3f44de5c24ce453e46eb651732bead5c17f488bb36cf61dfbfb547c3c",
+      "size_bytes": 4093,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "ux-strategy/skills/stakeholder-alignment/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/ux-strategy/skills/stakeholder-alignment/SKILL.md",
+      "sha256": "5449a7f361bf808e933aaac4ec927fc553ba2bf81623de7bf8d11dd5cd32befa",
+      "size_bytes": 1276,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/commands/critique-screen.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/commands/critique-screen.md",
+      "sha256": "d15d47a9ab0261e37e35a16e71344e47f2846fd2c4f94fef6cdd2ee669c91efd",
+      "size_bytes": 1996,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/commands/critique-ux.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/commands/critique-ux.md",
+      "sha256": "f6d32c14a7c0725006b0dc6572743022430e4454e280576ea833b09fc7b396d1",
+      "size_bytes": 1676,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/README.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/README.md",
+      "sha256": "5872f16829bd1161365674ed03129d3aa38a40523505b42832ecdeda60c7a08f",
+      "size_bytes": 2673,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-affordance/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-affordance/SKILL.md",
+      "sha256": "8ba4f17b694eff6f25f0025cf7f75459d4f92e2130d60ffc369cf4a94b6375cb",
+      "size_bytes": 3243,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-brand-consistency/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-brand-consistency/SKILL.md",
+      "sha256": "3e0babf21656878969d02a3f147d4e958770023e7768ac2084cb4d2b5f1cc7c0",
+      "size_bytes": 2914,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-color/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-color/SKILL.md",
+      "sha256": "ffa4652b75236dd1dced9636e532a102ba416e4253251cb74370c824d540bb88",
+      "size_bytes": 3178,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-composition/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-composition/SKILL.md",
+      "sha256": "ab3f4b50153a1e7fe0deebf8e7e68c0643c2fdbaad1c7a0e7b8223e137182b83",
+      "size_bytes": 3107,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-information-density/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-information-density/SKILL.md",
+      "sha256": "e992bfbdef6a3919a24e5c91d0e9518395d16cabd4b308c3e3bbe34ee3ac0443",
+      "size_bytes": 3412,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-typography/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-typography/SKILL.md",
+      "sha256": "eb15ce57ba98186ed30fc3ce8df6167fc73668a24160e4d3e23b9925f7beae63",
+      "size_bytes": 3335,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "designer-skills",
+      "relative_path": "visual-critique/skills/critique-visual-hierarchy/SKILL.md",
+      "vendored_path": "references/external-upstreams/designer-skills/visual-critique/skills/critique-visual-hierarchy/SKILL.md",
+      "sha256": "e9c210156b5cd6c049922c0ca2ab65dbed96bc3c2d2bfaa0b4b1ea47c89ec4b1",
+      "size_bytes": 2453,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/ember.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/ember.md",
+      "sha256": "689dd93fd9a5f340ec86f170a4013128f5c7e65986b5e15e299801b94d4401a1",
+      "size_bytes": 18905,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/noor.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/noor.md",
+      "sha256": "44149bfce46e8f030c2ce5346cfc8d52059f2176b19c45378e15b40a789181e2",
+      "size_bytes": 38095,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/rune.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/rune.md",
+      "sha256": "6c63c9350384d7e11a9fdb01d8c6ed49ead46c44e7f9a7b64aa34c256c3f9439",
+      "size_bytes": 13459,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/sage.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/sage.md",
+      "sha256": "cc6c04736a71adb2e6903b009e07752ce2899d463e465782c5a5b5909980e660",
+      "size_bytes": 16302,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/vigil.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/vigil.md",
+      "sha256": "6aef05a3043d56c39e6fdd276e1ce3bb9eba41ffae194f664ee00e701c59189d",
+      "size_bytes": 30101,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "agents/wren.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/agents/wren.md",
+      "sha256": "3afb2e9f487e52938e4651d656328dfe175fd8fa2138c560cbbf0c2e77f57b68",
+      "size_bytes": 40073,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "HOW-TO-USE.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/HOW-TO-USE.md",
+      "sha256": "17982ef7dd00608cf9a41f3f882380715a56221089bf8d2e47e0b2ccef70ec9f",
+      "size_bytes": 10658,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/ghaida-intent/LICENSE.txt",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "size_bytes": 7048,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "README.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/README.md",
+      "sha256": "daf0c670647552026dff9c389bb9ea9d81e9e57fba8e14ef6d7facc1ba7607f5",
+      "size_bytes": 9560,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/articulate/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/articulate/SKILL.md",
+      "sha256": "d95d5d291d78869b9176ae68cc9e300fefd1d3a21b0bc2b31c560429e1b80400",
+      "size_bytes": 27845,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/blueprint/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/blueprint/SKILL.md",
+      "sha256": "a7ba22987cc1308383b5bd6cea4b0f248427989cd9b1bad7da2302f21d671ae7",
+      "size_bytes": 30895,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/evaluate/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/evaluate/SKILL.md",
+      "sha256": "7ebd3b2e97d16f3cfac41995a4a7742e701d2489f90912649a30a4f339a7dffc",
+      "size_bytes": 27686,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/fortify/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/fortify/SKILL.md",
+      "sha256": "19e27b4d5cdb7242f921b3f1f9f2abbf9826c07da8d735cbaa80621c9ce0f684",
+      "size_bytes": 23231,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/include/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/include/SKILL.md",
+      "sha256": "c3082327337dca32dee4738ffd29989c01d26f95ebc18cefb1b2570607f2ed61",
+      "size_bytes": 32397,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/accessibility-foundations.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/accessibility-foundations.md",
+      "sha256": "a47c31d24f24948a6bb993680b274e4ff4c17db5b695707cc3d3066dda7e6e54",
+      "size_bytes": 16702,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/content-strategy.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/content-strategy.md",
+      "sha256": "2b6565811de28c30b6931062d6ac4fc7185fa401a06255a7b3eaf75b64350414",
+      "size_bytes": 15127,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/ethical-design.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/ethical-design.md",
+      "sha256": "4ff7def1891d70dd4889e9fc84153d0c072c1874cd8f83e476c80954e83b5449",
+      "size_bytes": 16224,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/information-architecture.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/information-architecture.md",
+      "sha256": "829a4e95a6fce3ef4dcaee0892e8d64d86a3149494b6f5aeb8507da4c6a83d78",
+      "size_bytes": 15598,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/interaction-patterns.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/interaction-patterns.md",
+      "sha256": "64e1abf9d5eb252452c2b6f6913c217d50d92deb7100c9bd06033e1f5d623cdb",
+      "size_bytes": 16196,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/measurement-frameworks.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/measurement-frameworks.md",
+      "sha256": "088f19e5cb1c75bb4fd833579485076aba432eefe766ca3c5236ab895f886a9e",
+      "size_bytes": 17004,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/research-methods.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/research-methods.md",
+      "sha256": "0eb187494d21078af1bad2bc89ca83eb7cff50e08c627120ac77ed6921e8eb9d",
+      "size_bytes": 16233,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/references/service-design.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/references/service-design.md",
+      "sha256": "721d4b0ee5dbc6ac65eff724258cbbff268c0949c29fa3199c8cf57ba3b68196",
+      "size_bytes": 15063,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/intent/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/intent/SKILL.md",
+      "sha256": "45ed841a3d4cb5e41953c371356994d5e17ede5c9b62dceb4a425b70a5e92a84",
+      "size_bytes": 54068,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/investigate/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/investigate/SKILL.md",
+      "sha256": "0c2a6e1f5fd7f162f19fe126e4c8c84dd2f30c27a11f3aaa62bea3a918ecc376",
+      "size_bytes": 29766,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/journey/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/journey/SKILL.md",
+      "sha256": "c56a09f6b5dd3527aa5469246b90899384b23cc7301aee3ca759a7c8832e3651",
+      "size_bytes": 33077,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/localize/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/localize/SKILL.md",
+      "sha256": "fc8913536a6c33fbc175d828887a00e001d0dc9abdcd13cc03618953869ea0f2",
+      "size_bytes": 18970,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/measure/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/measure/SKILL.md",
+      "sha256": "ca5a18b5dd31ecc85f8d3d1419659d60a8ea81f915c7d388158d1cfd295a9065",
+      "size_bytes": 21112,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/organize/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/organize/SKILL.md",
+      "sha256": "7f1b85f1af728d94d5d26cb50a18dc1a3dc4a5f246bc2fe1d73a45a79d43d667",
+      "size_bytes": 34991,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/philosopher/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/philosopher/SKILL.md",
+      "sha256": "12584900455bf0faeb8c63b21804a5e83b3d8d29d2ae188e872fcc477978fcfa",
+      "size_bytes": 24958,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/present/references/deck-theme.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/present/references/deck-theme.md",
+      "sha256": "f97b2479684b71f53029e8e64f613eded66d4691b0dc7cab4694defac53769f1",
+      "size_bytes": 3809,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/present/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/present/SKILL.md",
+      "sha256": "01fb98f64dc19ad2b205b443fca2f16a9932e6869858ba832ba5784f72f21bea",
+      "size_bytes": 25493,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/specify/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/specify/SKILL.md",
+      "sha256": "c3c807c6f775d80a42ffa73067f8ef9bf7cb0d486d9bc27b05ffe7467aeccd64",
+      "size_bytes": 12643,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/storytelling/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/storytelling/SKILL.md",
+      "sha256": "124744dfb03670daa2f78a76dc5d1de7e9f9eb12e1bf7541ae0d75559c954b48",
+      "size_bytes": 13796,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/strategize/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/strategize/SKILL.md",
+      "sha256": "05bc16301a814d734b96a919c979ba6555e7057c06112bb15ba89e7547f7fb91",
+      "size_bytes": 26018,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/transpose/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/transpose/SKILL.md",
+      "sha256": "37301b1a80e6ba6c44cbf0f58f197747ab3aee6bb0757c1e5aa66aae84764bc8",
+      "size_bytes": 16767,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ghaida-intent",
+      "relative_path": "skills/wireframe/SKILL.md",
+      "vendored_path": "references/external-upstreams/ghaida-intent/skills/wireframe/SKILL.md",
+      "sha256": "cce1ee0422846051099417a41d079bde407605d9c36616d63caac6c4a8bc9e51",
+      "size_bytes": 49297,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ],
+  "vendored_packs": {
+    "ai-product-designer-skill-pack": {
+      "pack_name": "ai-product-designer-skill-pack",
+      "source_location": "local:ai-product-designer-skill-pack",
+      "upstream_url": "local://ai-product-designer-skill-pack",
+      "git_commit": "local-pack-v1",
+      "license_summary": "Original work of the repository owner (RidhuanDEV), MIT License (see LICENSE)",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 16,
+      "synced_at": "2026-11-12T11:46:51.562051+00:00"
+    },
+    "ux-flow-skills": {
+      "pack_name": "ux-flow-skills",
+      "source_location": "https://github.com/jpoindexter/ux-flow-skills.git",
+      "upstream_url": "https://github.com/jpoindexter/ux-flow-skills.git",
+      "git_commit": "fc7f4a4b913dc5b1a2029af16fb8ec363331c821",
+      "license_summary": "MIT License | Copyright (c) 2026 Jason Poindexter | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 30,
+      "vendored_files_count": 18,
+      "synced_at": "2026-11-12T11:44:54.777946+00:00"
+    },
+    "pm-skills": {
+      "pack_name": "pm-skills",
+      "source_location": "https://github.com/phuryn/pm-skills.git",
+      "upstream_url": "https://github.com/phuryn/pm-skills.git",
+      "git_commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "license_summary": "MIT License | Copyright (c) 2026 Pawel Huryn | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 67,
+      "vendored_files_count": 124,
+      "synced_at": "2026-11-12T11:44:57.338213+00:00"
+    },
+    "designer-skills": {
+      "pack_name": "designer-skills",
+      "source_location": "https://github.com/Owl-Listener/designer-skills.git",
+      "upstream_url": "https://github.com/Owl-Listener/designer-skills.git",
+      "git_commit": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
+      "license_summary": "MIT License | Copyright (c) 2026 MC Dean | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 16,
+      "vendored_files_count": 160,
+      "synced_at": "2026-12-08T14:40:36.617898+00:00",
+      "subdir": ""
+    },
+    "ghaida-intent": {
+      "pack_name": "ghaida-intent",
+      "source_location": "https://github.com/ghaida/intent.git",
+      "upstream_url": "https://github.com/ghaida/intent.git",
+      "git_commit": "a789d78284a7406029ece73302be4f358cc1957d",
+      "license_summary": "Creative Commons Legal Code | CC0 1.0 Universal | CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 27,
+      "vendored_files_count": 36,
+      "synced_at": "2026-12-08T14:40:42.437327+00:00",
+      "subdir": ""
+    }
+  }
+}

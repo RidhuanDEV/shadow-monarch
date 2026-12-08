@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-ops-upstream-bundle",
+  "target_skill": "shadow-ops",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:36.735594+00:00",
+  "last_synced_at": "2026-12-08T14:41:32.960144+00:00",
+  "safety_gate_passed": true,
+  "total_files": 22,
+  "vendored_packs": {
+    "cloudflare-workers-best-practices": {
+      "pack_name": "cloudflare-workers-best-practices",
+      "source_location": "https://github.com/cloudflare/skills",
+      "upstream_url": "https://github.com/cloudflare/skills",
+      "git_commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 6,
+      "synced_at": "2026-12-08T14:41:31.979489+00:00",
+      "subdir": "skills/workers-best-practices"
+    },
+    "cloudflare-wrangler": {
+      "pack_name": "cloudflare-wrangler",
+      "source_location": "https://github.com/cloudflare/skills",
+      "upstream_url": "https://github.com/cloudflare/skills",
+      "git_commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 3,
+      "synced_at": "2026-12-08T14:41:32.960100+00:00",
+      "subdir": "skills/wrangler"
+    },
+    "google-cicd-release-orchestration": {
+      "pack_name": "google-cicd-release-orchestration",
+      "source_location": "https://github.com/google/skills",
+      "upstream_url": "https://github.com/google/skills",
+      "git_commit": "7ed844c6ea4113a9a845657bf83078254a5de22f",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 13,
+      "synced_at": "2026-12-08T12:50:37.937305+00:00",
+      "subdir": "skills/cloud/google-cicd-release-orchestration"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "cloudflare-workers-best-practices",
+      "url": "https://github.com/cloudflare/skills",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "a1a43d22585ad23bc4e51dc45dd70be030315939"
+    },
+    {
+      "name": "google-cicd-release-orchestration",
+      "url": "https://github.com/google/skills",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "7ed844c6ea4113a9a845657bf83078254a5de22f"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/attribution.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/attribution.md",
+      "sha256": "376862733912cb944ce074bc8b36d3dd24d7d802a4c97165f08675af6281461e",
+      "size_bytes": 1943,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/basic-cloudrun-alerts.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/basic-cloudrun-alerts.md",
+      "sha256": "ebf0e3ac1cbfc5e7f783534af9552d07b12de8c1488ae1c521f690efaa99aa7b",
+      "size_bytes": 3490,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/basic-cloudrun-manifests.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/basic-cloudrun-manifests.md",
+      "sha256": "9cf595e42d1af041a2a842aa7a283fee66b4ff9fcc187dc3fdc96425d90ac98b",
+      "size_bytes": 2250,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/basic-k8s-manifests.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/basic-k8s-manifests.md",
+      "sha256": "6a4378c1043c27a5e07072e185b4992cd7d50f7b862e58a4c98de720a44c796e",
+      "size_bytes": 2206,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/configure-automations.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/configure-automations.md",
+      "sha256": "757650252228acfddaa977ef1d56d9adb983f3ec98deba3e1b064d16bb03a9c2",
+      "size_bytes": 5161,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/configure-pipelines.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/configure-pipelines.md",
+      "sha256": "9def09ff82a7c73f348c54a72d142587b5a77e8bfc75cb61fb26ba9d3cca5970",
+      "size_bytes": 5850,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/configure-skaffold.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/configure-skaffold.md",
+      "sha256": "224090352b386cce3bbac1dc30372e33a90da7ab4cf8a30daa6be8dbf9c73f46",
+      "size_bytes": 3026,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/configure-targets.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/configure-targets.md",
+      "sha256": "3822dbcce0d5c69ec15d2a44665515a78e002b1bc7e53959cc7254ff160d8aff",
+      "size_bytes": 1569,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/how_to_load_deployment_config.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/how_to_load_deployment_config.md",
+      "sha256": "7378a2374ca5eea3b7a2059d5aeae445ec19f7e5a8ebba5ee45b05f8111bd20b",
+      "size_bytes": 24488,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/iam-permissions.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/iam-permissions.md",
+      "sha256": "d3dc4bf7bd0d03d124abf25a1f8e46e5eb52be0d2713c1f522bc361c54246f71",
+      "size_bytes": 3108,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/references/sample-deployment-config.json",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/references/sample-deployment-config.json",
+      "sha256": "bc83050cd724da5a649c0265548c83ed5a77e01d6adfc422459ae34a83593180",
+      "size_bytes": 2095,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "google-cicd-release-orchestration",
+      "relative_path": "skills/cloud/google-cicd-release-orchestration/SKILL.md",
+      "vendored_path": "references/external-upstreams/google-cicd-release-orchestration/SKILL.md",
+      "sha256": "9bb2d6d8f0532bfb65d1fbd541ebe71d1e6fb5dfd0db61c705d77ed15fa443a5",
+      "size_bytes": 16688,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/LICENSE.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "size_bytes": 11357,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "skills/workers-best-practices/references/configuration.md",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/references/configuration.md",
+      "sha256": "d6153120cb3b5301652ca3dcafe5f729be1723a7d8b099c866e66be314c78de0",
+      "size_bytes": 6722,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "skills/workers-best-practices/references/platform-apis.md",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/references/platform-apis.md",
+      "sha256": "9ca9f5a7a82f92de45d310f5e2ee05aa464ddb7a63a737529caa17fff3660f28",
+      "size_bytes": 3876,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "skills/workers-best-practices/references/runtime-patterns.md",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/references/runtime-patterns.md",
+      "sha256": "455e270a6a2cb6aaf8db7c7690e6963688ea73602993edd9eb97293de0e36c14",
+      "size_bytes": 14071,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "skills/workers-best-practices/references/skill-feedback.md",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/references/skill-feedback.md",
+      "sha256": "7bc7ac3c0ba025e3d89d4672c734d5359f748cdfc70628028e27e626422a0655",
+      "size_bytes": 2823,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-workers-best-practices",
+      "relative_path": "skills/workers-best-practices/SKILL.md",
+      "vendored_path": "references/external-upstreams/cloudflare-workers-best-practices/SKILL.md",
+      "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+      "size_bytes": 6237,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-wrangler",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/cloudflare-wrangler/LICENSE.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "size_bytes": 11357,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-wrangler",
+      "relative_path": "skills/wrangler/references/skill-feedback.md",
+      "vendored_path": "references/external-upstreams/cloudflare-wrangler/references/skill-feedback.md",
+      "sha256": "f24d02c8beebbc7484c7c9d42e957e7b58c92bcf80798e8b86111b850913a57a",
+      "size_bytes": 2781,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "cloudflare-wrangler",
+      "relative_path": "skills/wrangler/SKILL.md",
+      "vendored_path": "references/external-upstreams/cloudflare-wrangler/SKILL.md",
+      "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+      "size_bytes": 11813,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

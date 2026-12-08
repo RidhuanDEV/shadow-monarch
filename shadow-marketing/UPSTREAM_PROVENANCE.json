@@ -1,0 +1,798 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-marketing-upstream-bundle",
+  "target_skill": "shadow-marketing",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:30.659532+00:00",
+  "last_synced_at": "2026-12-08T09:01:32.837973+00:00",
+  "safety_gate_passed": true,
+  "total_files": 71,
+  "vendored_packs": {
+    "marketing-copywriting": {
+      "pack_name": "marketing-copywriting",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 5,
+      "synced_at": "2026-12-08T09:01:30.659552+00:00",
+      "subdir": "skills/copywriting"
+    },
+    "marketing-copy-editing": {
+      "pack_name": "marketing-copy-editing",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 5,
+      "synced_at": "2026-12-08T09:01:30.805691+00:00",
+      "subdir": "skills/copy-editing"
+    },
+    "marketing-cro": {
+      "pack_name": "marketing-cro",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-08T09:01:30.922646+00:00",
+      "subdir": "skills/cro"
+    },
+    "marketing-emails": {
+      "pack_name": "marketing-emails",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 6,
+      "synced_at": "2026-12-08T09:01:31.140031+00:00",
+      "subdir": "skills/emails"
+    },
+    "marketing-pricing": {
+      "pack_name": "marketing-pricing",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 6,
+      "synced_at": "2026-12-08T09:01:31.315955+00:00",
+      "subdir": "skills/pricing"
+    },
+    "marketing-launch": {
+      "pack_name": "marketing-launch",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 5,
+      "synced_at": "2026-12-08T09:01:31.473804+00:00",
+      "subdir": "skills/launch"
+    },
+    "marketing-social": {
+      "pack_name": "marketing-social",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 13,
+      "synced_at": "2026-12-08T09:01:31.860933+00:00",
+      "subdir": "skills/social"
+    },
+    "marketing-content-strategy": {
+      "pack_name": "marketing-content-strategy",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-08T09:01:31.983786+00:00",
+      "subdir": "skills/content-strategy"
+    },
+    "marketing-marketing-plan": {
+      "pack_name": "marketing-marketing-plan",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 16,
+      "synced_at": "2026-12-08T09:01:32.601855+00:00",
+      "subdir": "skills/marketing-plan"
+    },
+    "marketing-product-marketing": {
+      "pack_name": "marketing-product-marketing",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 3,
+      "synced_at": "2026-12-08T09:01:32.704338+00:00",
+      "subdir": "skills/product-marketing"
+    },
+    "marketing-customer-research": {
+      "pack_name": "marketing-customer-research",
+      "source_location": "https://github.com/coreyhaines31/marketingskills",
+      "upstream_url": "https://github.com/coreyhaines31/marketingskills",
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
+      "license_summary": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-08T09:01:32.837942+00:00",
+      "subdir": "skills/customer-research"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "marketing-copywriting",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "license": "MIT License | Copyright (c) 2025 Corey Haines | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "marketing-copywriting",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-copywriting/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copywriting",
+      "relative_path": "skills/copywriting/references/ai-tells.md",
+      "vendored_path": "references/external-upstreams/marketing-copywriting/references/ai-tells.md",
+      "sha256": "b98c3a19b3a75c714d69e80a0076e4c07244b0e833c2ce81ff2631224fb7f7b2",
+      "size_bytes": 20804,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copywriting",
+      "relative_path": "skills/copywriting/references/copy-frameworks.md",
+      "vendored_path": "references/external-upstreams/marketing-copywriting/references/copy-frameworks.md",
+      "sha256": "4db06c481a904be3e4571ad8f671532c97ec186ddf0fb8aee3e3a56ef8e3d441",
+      "size_bytes": 14409,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copywriting",
+      "relative_path": "skills/copywriting/references/natural-transitions.md",
+      "vendored_path": "references/external-upstreams/marketing-copywriting/references/natural-transitions.md",
+      "sha256": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683",
+      "size_bytes": 5561,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copywriting",
+      "relative_path": "skills/copywriting/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-copywriting/SKILL.md",
+      "sha256": "86dc0466493e8ac59ab17a8f28fd1403e2a322921ed2a8f96b2d0c442ad99d01",
+      "size_bytes": 15238,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copy-editing",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-copy-editing/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copy-editing",
+      "relative_path": "skills/copy-editing/references/checklist.md",
+      "vendored_path": "references/external-upstreams/marketing-copy-editing/references/checklist.md",
+      "sha256": "4cf94c922286223681fc53721fcc65ae7299f1e36e797e7397d369d674580c60",
+      "size_bytes": 4505,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copy-editing",
+      "relative_path": "skills/copy-editing/references/content-refresh.md",
+      "vendored_path": "references/external-upstreams/marketing-copy-editing/references/content-refresh.md",
+      "sha256": "ba73cdf278fe6b552eee27eb1452494f11f9d17ef67d720657e0982f76fb961b",
+      "size_bytes": 4662,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copy-editing",
+      "relative_path": "skills/copy-editing/references/plain-english-alternatives.md",
+      "vendored_path": "references/external-upstreams/marketing-copy-editing/references/plain-english-alternatives.md",
+      "sha256": "df4f820d4c63ae8a517c64a243c101658352cd07d002355bf3c97de0a00f3775",
+      "size_bytes": 8258,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-copy-editing",
+      "relative_path": "skills/copy-editing/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-copy-editing/SKILL.md",
+      "sha256": "ef6bf9e792edac9ff524576a7eea6980fd13e605e5561736b045136341cde63e",
+      "size_bytes": 17963,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-cro",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-cro/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-cro",
+      "relative_path": "skills/cro/references/experiments.md",
+      "vendored_path": "references/external-upstreams/marketing-cro/references/experiments.md",
+      "sha256": "bbcc356c0af36cfaa4556bf9e929deac30c65cafb37f909d7c51d4777fe254ca",
+      "size_bytes": 7850,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-cro",
+      "relative_path": "skills/cro/references/form.md",
+      "vendored_path": "references/external-upstreams/marketing-cro/references/form.md",
+      "sha256": "49b8f29b3da1ae6510572288cad3eb1f3d43a969373443be98b38639746587e6",
+      "size_bytes": 10332,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-cro",
+      "relative_path": "skills/cro/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-cro/SKILL.md",
+      "sha256": "0f8588aba125de102498ca3bbaa0151c8ebffa0a7ad85c14d992ef16db02fb2d",
+      "size_bytes": 6815,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-emails/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "skills/emails/references/copy-guidelines.md",
+      "vendored_path": "references/external-upstreams/marketing-emails/references/copy-guidelines.md",
+      "sha256": "c0295eead3210e7ffb214f545a960ffcc126b211732f1b468776fbb84cf720e5",
+      "size_bytes": 2429,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "skills/emails/references/email-types.md",
+      "vendored_path": "references/external-upstreams/marketing-emails/references/email-types.md",
+      "sha256": "a5dd4f0555a7b21d2ff426948d15657825b9d16265652563f5e272d2e1879bfd",
+      "size_bytes": 14250,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "skills/emails/references/price-change-sequence.md",
+      "vendored_path": "references/external-upstreams/marketing-emails/references/price-change-sequence.md",
+      "sha256": "d8c761814d0664467b9e3332441e8c9a155fcf6030c4148bd0c130cb39562357",
+      "size_bytes": 5072,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "skills/emails/references/sequence-templates.md",
+      "vendored_path": "references/external-upstreams/marketing-emails/references/sequence-templates.md",
+      "sha256": "f8f318f10e29abcd009cbee29e2bd178981d96c973099b508d30af6c10ab8d79",
+      "size_bytes": 3909,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-emails",
+      "relative_path": "skills/emails/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-emails/SKILL.md",
+      "sha256": "c2caa93eccd9007458161989498b73d8e02173ad5e4e65d30f40ec0a31933c12",
+      "size_bytes": 12913,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-pricing/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "skills/pricing/references/pricing-models.md",
+      "vendored_path": "references/external-upstreams/marketing-pricing/references/pricing-models.md",
+      "sha256": "2cdb900b74f56a796c0331725e73eff4ecd84f8021b42efbb0a5b4903d1d9b16",
+      "size_bytes": 4681,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "skills/pricing/references/pricing-page-teardown.md",
+      "vendored_path": "references/external-upstreams/marketing-pricing/references/pricing-page-teardown.md",
+      "sha256": "b58a3bffa58ae7c3a475aba33887daaa98e0dc0de57ea948314256b08aa306ad",
+      "size_bytes": 7283,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "skills/pricing/references/research-methods.md",
+      "vendored_path": "references/external-upstreams/marketing-pricing/references/research-methods.md",
+      "sha256": "90337058da40c2fcf858bfee9ee8905ad1dc3a5f90d1878f9a8e9ab79193631b",
+      "size_bytes": 6677,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "skills/pricing/references/tier-structure.md",
+      "vendored_path": "references/external-upstreams/marketing-pricing/references/tier-structure.md",
+      "sha256": "b59910d37cceb74484f28b065963daa60f5c4fb1ffc36a0584d0f3cad11f3e30",
+      "size_bytes": 7199,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-pricing",
+      "relative_path": "skills/pricing/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-pricing/SKILL.md",
+      "sha256": "769d242b8337968c7dfaaae09406eb495669ad9931d37f11daeba9b763e102a0",
+      "size_bytes": 13272,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-launch",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-launch/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-launch",
+      "relative_path": "skills/launch/references/launch-week.md",
+      "vendored_path": "references/external-upstreams/marketing-launch/references/launch-week.md",
+      "sha256": "b7377a7f83f01571e64538094db4e142adf9f95b650ed26294b0eb84d091d3a1",
+      "size_bytes": 4735,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-launch",
+      "relative_path": "skills/launch/references/shipped-changes.md",
+      "vendored_path": "references/external-upstreams/marketing-launch/references/shipped-changes.md",
+      "sha256": "873c79d17d3f428147348a9cc2a5e3d6bb8282cf13fc8a143d539840e8abaa96",
+      "size_bytes": 4703,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-launch",
+      "relative_path": "skills/launch/references/site-launch-qa.md",
+      "vendored_path": "references/external-upstreams/marketing-launch/references/site-launch-qa.md",
+      "sha256": "aac0447d0d518468e86e971f4e781b61ee05e81dada402e2edcef709cc6418ab",
+      "size_bytes": 3793,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-launch",
+      "relative_path": "skills/launch/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-launch/SKILL.md",
+      "sha256": "217d9920634cefd4c1bcec9a39ad3bf9a3940563215fed714c21a67d69f312d3",
+      "size_bytes": 15537,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-social/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/carousel-frameworks.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/carousel-frameworks.md",
+      "sha256": "e703aa530ec9f68cdf5b58e8e0d4d1a5cc3f22b9e2d3e3222f16a9763d423247",
+      "size_bytes": 11124,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/chinese-platforms.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/chinese-platforms.md",
+      "sha256": "71e814cd2af184350f626b547ee852774f74e07e91a68f019ad7b6567770865c",
+      "size_bytes": 14886,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/listening-sources-template.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/listening-sources-template.md",
+      "sha256": "c68bc6f57b0a48c432b1ce72c9324d41a04d0e7784d0bab91afb4a6065a43e38",
+      "size_bytes": 3479,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/listening.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/listening.md",
+      "sha256": "f0101e9401fec8a60177f922b35453ffbedc1c04c97c0ab196c7777e811fb2a8",
+      "size_bytes": 14476,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/platform-limits.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/platform-limits.md",
+      "sha256": "6ecc6b40ff82b95c48906341f7d3c58337671d4d94f624c858764f1ed5a77c3c",
+      "size_bytes": 2830,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/platforms.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/platforms.md",
+      "sha256": "bb8c2f466184518a1290edbea99eef6b7dcad8e1f8091453d4dc5a21831b66b9",
+      "size_bytes": 8434,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/post-templates.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/post-templates.md",
+      "sha256": "9cca4680c95801daedfd8acadf9089d0083784c2567784888807569896f71d9b",
+      "size_bytes": 4016,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/reverse-engineering.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/reverse-engineering.md",
+      "sha256": "c27bef59d463b3b11331c1770f4a23e9e6bbce7d7c8db1e7f7f4f14ba206243f",
+      "size_bytes": 5551,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/ship-post.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/ship-post.md",
+      "sha256": "b9c60b300bc72d2540aef367bb1588b0e955dc1423303c5265b27a3dfb75f9b6",
+      "size_bytes": 6355,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/short-form-video.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/short-form-video.md",
+      "sha256": "04b567900eaac90833f3abf370a3e1c4d650f83a0672108e07a7f01bde3a64ad",
+      "size_bytes": 10546,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/references/x-algorithm.md",
+      "vendored_path": "references/external-upstreams/marketing-social/references/x-algorithm.md",
+      "sha256": "943b2c5a819aad53ebf62a1652adc47956d6fdf738e18cd98eeb609819a66180",
+      "size_bytes": 7113,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-social",
+      "relative_path": "skills/social/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-social/SKILL.md",
+      "sha256": "54076c3594c4fc11b4c317a0f92dfd1abf2657fbcd58d45dfb7eeb50a7478a42",
+      "size_bytes": 21125,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-content-strategy",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-content-strategy/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-content-strategy",
+      "relative_path": "skills/content-strategy/references/content-distribution.md",
+      "vendored_path": "references/external-upstreams/marketing-content-strategy/references/content-distribution.md",
+      "sha256": "1861a1aab0627ab29c279000879a9889242da1ba85e677acdc759c66a6241778",
+      "size_bytes": 5576,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-content-strategy",
+      "relative_path": "skills/content-strategy/references/headless-cms.md",
+      "vendored_path": "references/external-upstreams/marketing-content-strategy/references/headless-cms.md",
+      "sha256": "efc796ae9596d1efcb876683db2d9b7c10c83e76e1cb69e527097907d5b4fc3f",
+      "size_bytes": 8583,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-content-strategy",
+      "relative_path": "skills/content-strategy/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-content-strategy/SKILL.md",
+      "sha256": "6bc1c8df711a6c9466e312dca9c99a895bd76989b7a52d0f39dca340db3bc5f5",
+      "size_bytes": 19040,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/aarrr-framework.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/aarrr-framework.md",
+      "sha256": "5c7bf583c2aa62e193789b6b1a88a978bf3ba9dc0c8c6653b53f7f62c0c1a0e3",
+      "size_bytes": 10766,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/budget-planning.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/budget-planning.md",
+      "sha256": "4351fa1712b66e3e527b71ec9a2e01a68edb43e77b6d310bb424756c6d1a17f7",
+      "size_bytes": 10265,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/client-types.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/client-types.md",
+      "sha256": "06e3d0a6f3e9b7195a8c0b43d5186769d1554d1dfd8b1212aca220f9ce09fc01",
+      "size_bytes": 11386,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/current-state-rubric.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/current-state-rubric.md",
+      "sha256": "8ab1d4a4d16ec01c2bf61d83807c0abd857aadd82f3eeaf4e4842b4bbeff1f03",
+      "size_bytes": 11656,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/example-quietude.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/example-quietude.md",
+      "sha256": "51c1df0675d01dbcd8ebabd5e10b5228f1e7453f6ddea3d3a6cbb91d2286ce50",
+      "size_bytes": 69158,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/funding-stage-unlocks.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/funding-stage-unlocks.md",
+      "sha256": "49f073653ac32dd42b7e5e10c3deabd7adae8120c41baf0cf813ec20164c6488",
+      "size_bytes": 9797,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/growth-patterns.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/growth-patterns.md",
+      "sha256": "fafa84b8c3a62ed9c33c30fc25c7422e0d87b935de990d0acbf91889e1a053de",
+      "size_bytes": 13419,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/idea-cross-reference.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/idea-cross-reference.md",
+      "sha256": "350fa9c6f4cb4cd8f23698adb8479ae94cd6564a06b2b7cfcdf1430448e68d2f",
+      "size_bytes": 13418,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/market-sizing.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/market-sizing.md",
+      "sha256": "e991bf2f38948ea4e829c74fea83f367fbcacb4d6c2ca0f4ca89fc8b9fb2bc0e",
+      "size_bytes": 9820,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/measurement-framework.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/measurement-framework.md",
+      "sha256": "93d9bf9d9e624a6031a27ce61cf1617e3aa5a8fff57e1c6f80194f847234b745",
+      "size_bytes": 10845,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/methodology.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/methodology.md",
+      "sha256": "f9f546fcb7de9b7ba435efbface60761813e2356820d68b44e07308da279aa80",
+      "size_bytes": 17702,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/ops-stack-mapping.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/ops-stack-mapping.md",
+      "sha256": "9a506816d87ed176c0578d13bbf25c5f8398872d9002b3589e2dfa42ad17c907",
+      "size_bytes": 12221,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/plan-template.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/plan-template.md",
+      "sha256": "9180e9bb08588af6c9b982629662185f37e85fc1f6c923dacdbd79063707544f",
+      "size_bytes": 18913,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/references/team-and-agency-model.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/references/team-and-agency-model.md",
+      "sha256": "0c5e55c0992de4d5d24cd299eb46765a8986cb204ebd7c65bce32c868ae0d5f7",
+      "size_bytes": 14537,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-marketing-plan",
+      "relative_path": "skills/marketing-plan/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-marketing-plan/SKILL.md",
+      "sha256": "9f4b07b78d58ea5c5da23e91e05304047df60685485c16c28352c0fb99a80ac0",
+      "size_bytes": 25123,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-product-marketing",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-product-marketing/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-product-marketing",
+      "relative_path": "skills/product-marketing/references/brand-voice.md",
+      "vendored_path": "references/external-upstreams/marketing-product-marketing/references/brand-voice.md",
+      "sha256": "932f3453db2761f03050792e39800150495dab449750b40913a4314ea97e7672",
+      "size_bytes": 8361,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-product-marketing",
+      "relative_path": "skills/product-marketing/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-product-marketing/SKILL.md",
+      "sha256": "8dbccc22998b3cac194c3509fa93d119163b82c9b0a1ce573e6737e5a5ccf555",
+      "size_bytes": 13569,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-customer-research",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/marketing-customer-research/LICENSE.txt",
+      "sha256": "b70d71e24e40fce5da8f4b6f9cd862096a048e433db7f3c8cac5e348e6d34591",
+      "size_bytes": 1069,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-customer-research",
+      "relative_path": "skills/customer-research/references/interviews-and-surveys.md",
+      "vendored_path": "references/external-upstreams/marketing-customer-research/references/interviews-and-surveys.md",
+      "sha256": "56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076",
+      "size_bytes": 8640,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-customer-research",
+      "relative_path": "skills/customer-research/references/source-guides.md",
+      "vendored_path": "references/external-upstreams/marketing-customer-research/references/source-guides.md",
+      "sha256": "be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31",
+      "size_bytes": 17651,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "marketing-customer-research",
+      "relative_path": "skills/customer-research/SKILL.md",
+      "vendored_path": "references/external-upstreams/marketing-customer-research/SKILL.md",
+      "sha256": "b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06",
+      "size_bytes": 14570,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}

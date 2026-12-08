@@ -1,0 +1,8 @@
+[
+ {"expected_primary": "shadow-init", "prompt": "shadow init repo ini supaya agen paham konteksnya"},
+ {"expected_primary": "shadow-init", "prompt": "Inisialisasi AGENTS.md dan CLAUDE.md untuk proyek ini"},
+ {"expected_primary": "shadow-init", "prompt": "Siapkan CLAUDE.md di repositori sesuai framework yang dipakai"},
+ {"expected_primary": "shadow-init", "prompt": "Run shadow init on this repository"},
+ {"expected_primary": "shadow-init", "prompt": "Initialize AGENTS.md with the skills that match this stack"},
+ {"expected_primary": "shadow-init", "prompt": "Tambahkan konteks skill ke AGENTS.md tanpa menimpa aturan tim"}
+]

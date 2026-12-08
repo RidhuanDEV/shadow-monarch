@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.1.0",
+  "hash_policy": "sha256-text-lf-v1",
+  "pack_name": "shadow-email-upstream-bundle",
+  "target_skill": "shadow-email",
+  "trust_tier": "T1_AUDITED_MARKDOWN",
+  "license_note": "All bundled third-party skill files are strictly filtered to Tier T1 pure Markdown + LICENSE.txt, verified by the 7-point file safety gate and prompt-injection scanner.",
+  "audited_at": "2026-12-08T09:01:38.195665+00:00",
+  "last_synced_at": "2026-12-08T09:01:38.463181+00:00",
+  "safety_gate_passed": true,
+  "total_files": 21,
+  "vendored_packs": {
+    "resend-email-best-practices": {
+      "pack_name": "resend-email-best-practices",
+      "source_location": "https://github.com/resend/resend-skills",
+      "upstream_url": "https://github.com/resend/resend-skills",
+      "git_commit": "7135798c12daeed1ac05b0f3be6377188b2f24bd",
+      "license_summary": "MIT License | Copyright (c) 2026 Resend | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 13,
+      "synced_at": "2026-12-08T09:01:38.195679+00:00",
+      "subdir": "skills/email-best-practices"
+    },
+    "resend-react-email": {
+      "pack_name": "resend-react-email",
+      "source_location": "https://github.com/resend/resend-skills",
+      "upstream_url": "https://github.com/resend/resend-skills",
+      "git_commit": "7135798c12daeed1ac05b0f3be6377188b2f24bd",
+      "license_summary": "MIT License | Copyright (c) 2026 Resend | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 8,
+      "synced_at": "2026-12-08T09:01:38.463144+00:00",
+      "subdir": "skills/react-email"
+    }
+  },
+  "upstream_citations": [
+    {
+      "name": "resend-email-best-practices",
+      "url": "https://github.com/resend/resend-skills",
+      "license": "MIT License | Copyright (c) 2026 Resend | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "7135798c12daeed1ac05b0f3be6377188b2f24bd"
+    }
+  ],
+  "files": [
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/LICENSE.txt",
+      "sha256": "f71cc2b0a8199ff748415642e1006c760f017d8defbc29237ce43ae1e8fa8197",
+      "size_bytes": 1063,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/accessibility.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/accessibility.md",
+      "sha256": "bda4563062562f60acaddae95d422e533f894b453eb2d41c5ce370e202e3bc47",
+      "size_bytes": 9546,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/compliance.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/compliance.md",
+      "sha256": "8e4e695118713593c0ddbf4ebeeebae1f5c1362d98e7884ea03930749f17ff42",
+      "size_bytes": 4236,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/deliverability.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/deliverability.md",
+      "sha256": "f98bc3072c780deccf15fd128dcbd134663811264a3cec5c9fbb9c7d7ab7e503",
+      "size_bytes": 3420,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/email-capture.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/email-capture.md",
+      "sha256": "231644ab8e24464aae1455a934b77ecfdffeaad2a17ef4ee1c84b80f118eb9f0",
+      "size_bytes": 3468,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/email-types.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/email-types.md",
+      "sha256": "f73a80274bfab6f356de35703c23e946941bf97f8d261a13f1bf3e2c3e71f3fc",
+      "size_bytes": 5815,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/list-management.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/list-management.md",
+      "sha256": "2578129410450a562e9f0ec3f26e69da24e8eb75255f63737b3c251ca58bd77b",
+      "size_bytes": 4608,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/marketing-emails.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/marketing-emails.md",
+      "sha256": "6b05077c614f419b51e792638303ecd184c8c2ec7411b5c0667c3e7234869a05",
+      "size_bytes": 3313,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/sending-reliability.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/sending-reliability.md",
+      "sha256": "732fe1d380c76411b70b4eb913d95d289c05bd25a7724897222ae7ae1e50962a",
+      "size_bytes": 4617,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/transactional-email-catalog.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/transactional-email-catalog.md",
+      "sha256": "31e8f776dadf2f0cf4a915752fd168b6d7be36b5d1cdc16f2d0efae74e21f9ee",
+      "size_bytes": 10338,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/transactional-emails.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/transactional-emails.md",
+      "sha256": "c9b94a17aac6e11ad4d9209228f911e294abe65906ef35f409ffba5727ee7a47",
+      "size_bytes": 2489,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/references/webhooks-events.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/references/webhooks-events.md",
+      "sha256": "fb135c1801dd3fd1b5a13c193ff54b0d4bc147226e3e70cddee779c17ed8086d",
+      "size_bytes": 4351,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-email-best-practices",
+      "relative_path": "skills/email-best-practices/SKILL.md",
+      "vendored_path": "references/external-upstreams/resend-email-best-practices/SKILL.md",
+      "sha256": "f1b957138619784e2c22f7ae689bde6e903a8134ee52d626d8846809382ef0c8",
+      "size_bytes": 4025,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/resend-react-email/LICENSE.txt",
+      "sha256": "f71cc2b0a8199ff748415642e1006c760f017d8defbc29237ce43ae1e8fa8197",
+      "size_bytes": 1063,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/COMPONENTS.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/COMPONENTS.md",
+      "sha256": "c70a474382ec0a32711d9c56e28681adf8f1bad5bdb1d2f04b89c968a2c5fd21",
+      "size_bytes": 11992,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/EDITOR.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/EDITOR.md",
+      "sha256": "d19fec375947b6a7abb749c87bb674e287672718c19c08096f2dd549ae9d1973",
+      "size_bytes": 12854,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/I18N.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/I18N.md",
+      "sha256": "28fb07aac6c1dd6133cb2c2dfd59f74452f5e3d81de862da19631bffe9cee721",
+      "size_bytes": 14698,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/PATTERNS.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/PATTERNS.md",
+      "sha256": "b84e5f80daa412257ee526d225008907ed4b47397b40a75739e1a81ad32f6268",
+      "size_bytes": 22633,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/SENDING.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/SENDING.md",
+      "sha256": "868bca6cece17c500344a4b9ad81b78bc2dea90984a133d8cc1cdb9ef0e1ad45",
+      "size_bytes": 3798,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/references/STYLING.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/references/STYLING.md",
+      "sha256": "e373032522151ac5887196ce360f196ddd3e120e3fafeb8e7ada6b0fc43412f8",
+      "size_bytes": 7819,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "resend-react-email",
+      "relative_path": "skills/react-email/SKILL.md",
+      "vendored_path": "references/external-upstreams/resend-react-email/SKILL.md",
+      "sha256": "6316bdbe822e49f93a709e81bc011569d1a1ea20f7de78cd33ea8a0501ad79b7",
+      "size_bytes": 14424,
+      "status": "SAFE",
+      "reasons": []
+    }
+  ]
+}
