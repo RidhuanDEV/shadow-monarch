@@ -334,7 +334,13 @@ def compare(
         cases, adjudications = apply_adjudications(original, ADJUDICATIONS, catalog)
     else:
         cases, adjudications = original, []
-    before_router = baseline_router(revision)
+    try:
+        before_router = baseline_router(revision)
+    except subprocess.CalledProcessError:
+        if revision != DEFAULT_BASELINE:
+            raise  # an explicitly requested baseline must exist
+        # A fresh history does not hold the old commit. The gate still judges the candidate; there is no comparison.
+        before_router, revision = skill_router.route_prompt, "unavailable in this history (baseline columns repeat the candidate)"
     baseline = score_route(before_router, cases, catalog)
     deterministic = score_route(skill_router.route_prompt, cases, catalog)
     selections = load_selections(selections_path, cases) if selections_path else None

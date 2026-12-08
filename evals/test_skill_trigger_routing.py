@@ -5,6 +5,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shadow-monarch" / "scripts"))
 import skill_retrieval
 import skill_router
-from compare_skill_trigger_routing import apply_adjudications, pooled_gate, score_route, wilson_lower
+import compare_skill_trigger_routing as gate_module
+from compare_skill_trigger_routing import apply_adjudications,pooled_gate, score_route, wilson_lower
 
 
 class SkillTriggerRoutingTests(unittest.TestCase):
@@ -432,6 +434,15 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         large = self.totals(420, 500, 420, 480, 118, 118)  # the same 84% on ten times the evidence
         self.assertTrue(pooled_gate(large, self.skills({"a": 1.0}))["checks"]["recall_lower_bound"]["met"])
+
+    def test_a_history_without_the_default_baseline_still_judges_the_router(self):
+        missing = subprocess.CalledProcessError(128, "git show")
+        with patch.object(gate_module, "baseline_router", side_effect=missing):
+            report = gate_module.compare(gate_module.DEFAULT_BASELINE, None)
+            self.assertIn("unavailable", report["baseline_revision"])
+            self.assertEqual(report["candidate"]["case_count"], report["baseline"]["case_count"])
+            with self.assertRaises(subprocess.CalledProcessError):
+                gate_module.compare("a" * 40, None)
 
     def test_empty_input_never_passes(self):
         self.assertFalse(pooled_gate(Counter(), {})["passed"])
