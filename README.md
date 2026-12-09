@@ -98,6 +98,7 @@ Or say `shadow init` in an agent session. It appends one **optional** block to t
 
 - **No recursive delete.** No script in this repository removes a tree, and a test fails if one is added.
 - **Guard hook (optional).** `shadow-monarch/hooks/shadow_guard.py` rejects recursive deletes and asks before publishing, global installs and infrastructure destroys. Copy the block from [docs/claude-code-hooks.example.json](docs/claude-code-hooks.example.json) into your settings.
+- **Route guard hook (optional, Claude Code).** `shadow-monarch/hooks/route_guard.py` reminds the agent of the route protocol and blocks one time when the load receipt is missing or names a file never opened. It cannot judge skill choice or force a question. Other agents rely on the text in `GLOBAL.md`. The same example file holds the settings.
 - **Third-party code runs elsewhere.** Reviewing or executing it happens on a separate host you name in your own SSH config ([policy](shadow-monarch/reference/REMOTE-QUARANTINE-POLICY.md)). No address, user or key is stored here.
 - **Penetration testing is scoped.** `shadow-pentest` works on localhost, a sandbox or listed staging, and its gate refuses other hosts.
 - **Borrowed material is audited.** Pinned by commit and SHA-256, never auto-updated. Findings and judgement: [security audit](docs/UPSTREAM-SECURITY-AUDIT.md).
@@ -112,11 +113,46 @@ python shadow-quality/scripts/audit_upstream_packs.py .
 
 [`evals/README.md`](evals/README.md) explains the routing sets. [`evals/MANUAL-AGENT-EVAL.md`](evals/MANUAL-AGENT-EVAL.md) is a score sheet for testing a real agent by hand.
 
+## Benchmarks
+
+Offline routing, measured on 2026-12-09. These show which skill the router picks, not whether an agent opens it.
+
+| Set | Result |
+| --- | --- |
+| Wave 2 trigger cases, English and Indonesian (472 cases) | recall 86.7%, precision 90.4%, near-miss specificity 99.2% |
+| Casual Indonesian, held out (40 requests) | 27 reach an acceptable skill |
+| Small talk sent to a specialist | 0 of 10 |
+| Activation cases (17 prompts) | 16 pass; the miss is an Indonesian design request |
+
+```bash
+python evals/run_activation_eval.py --mode router
+python evals/measure_casual_routing.py
+python evals/compare_skill_trigger_routing.py --expect-candidate "$(python evals/compare_skill_trigger_routing.py --fingerprint)"
+```
+
+### Agent loading (Claude Code only)
+
+One headless run of the 17 activation prompts on 2026-12-09, Claude Opus 5.5, route guard hook on, read from real tool calls.
+
+| Measure | Result |
+| --- | --- |
+| Expected skills opened | 12 of 17 |
+| Load receipts matching the tool calls | 16 of 16 |
+| Question block shown, 15 non-trivial prompts | 10 |
+
+Misses: `antislop-ui` was not opened in five UI prompts, and one of those asked about the stack before loading anything. Treat these as indicative, not clean: every case shared one working folder, so later cases saw files written by earlier ones, and the shell was unavailable, so the router did not run. The runner now gives each case its own folder and blocks writes; it has not been rerun.
+
+```bash
+python evals/run_activation_eval.py --mode agent --agent claude-trace   # uses paid quota
+```
+
+Codex and Gemini: not measured. Score them by hand with [the route protocol sheet](evals/ROUTE-PROTOCOL-EVAL.md).
+
 ## Limits
 
 - The router is a hint. On 40 casual Indonesian requests it had not seen, it reached an acceptable skill for 27.
 - `shadow-frontend`, `shadow-marketing`, `shadow-pentest` and `shadow-init` have no independent routing test cases.
-- Whether an agent actually opens a guide and follows it has not been measured.
+- Agent loading was measured once, on Claude Code only. Whether an agent then follows the guide has not been measured.
 - Borrowed packs were scanned and reviewed where flagged, not read line by line. Some links inside them point to files that are not shipped.
 - Claude Code does not treat the nested `SKILL.md` files in borrowed packs as skills. Codex and Gemini are unconfirmed.
 - With 63 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.

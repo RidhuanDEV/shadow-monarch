@@ -10,6 +10,7 @@
   {"id": "FE-09-a11y-id", "lang": "id", "prompt": "Perbaiki kontras warna, fokus keyboard, dan label form supaya lolos WCAG AA.", "must_include": ["antislop-human"], "must_not": [], "inspiration": false},
   {"id": "FE-10-fullstack-en", "lang": "en", "prompt": "Build a login page with a form, plus the backend REST endpoint and JWT session handling.", "must_include": ["antislop-ui", "shadow-auth"], "must_not": ["shadow-video"], "inspiration": false},
   {"id": "FE-11-fullstack-id", "lang": "id", "prompt": "Bikin halaman dashboard React yang ambil data dari API, lengkap dengan cache dan error state.", "must_include": ["antislop-ui"], "must_not": [], "inspiration": false},
+  {"id": "FE-12-attendance-id", "lang": "id", "prompt": "berikan saran gaya dan tema design modern untuk web absensi", "must_include": ["antislop-ui", "shadow-design"], "must_not": [], "inspiration": false},
   {"id": "BE-01-api-en", "lang": "en", "prompt": "Design REST endpoints with cursor pagination, Idempotency-Key and RFC 9457 errors.", "must_include": ["shadow-api"], "must_not": ["antislop-ui"], "inspiration": false},
   {"id": "BE-02-db-id", "lang": "id", "prompt": "Query Postgres lambat, tolong analisa EXPLAIN ANALYZE dan buatkan index yang tepat.", "must_include": ["shadow-db"], "must_not": ["antislop-ui"], "inspiration": false},
   {"id": "BE-03-sec-en", "lang": "en", "prompt": "Audit this service for SSRF, injection and broken access control.", "must_include": ["shadow-sec"], "must_not": ["antislop-ui"], "inspiration": false},

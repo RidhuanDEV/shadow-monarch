@@ -21,6 +21,8 @@ Full list: [GLOBAL.md](GLOBAL.md). The ones that decide most outcomes:
 
 ## Route in two stages
 
+The [Mandatory Route Protocol](GLOBAL.md) applies to every non-trivial task: route, ask when the next step is open, load, then print the receipt. The optional [route guard hook](hooks/route_guard.py) checks the receipt against the files really opened.
+
 1. Run `python "shadow-monarch/scripts/skill_router.py" --route "<task and current phase>"` and read `routing_decision.owner_candidates`. Scope blocks, explicit denials and execution limits are already applied.
 2. Pick the one owner whose description fits best; prefer a listed candidate, choose `shadow-monarch` only for real multi-specialist orchestration, and `none` when no specialist is needed. Before confirming, read the chosen description's "Not for" clause; if the request matches it, switch to the sibling it names. Then run the same command with `--select-owner <skill>`; a `rejected_*` status means the choice is out of scope, so keep the router's owner.
 

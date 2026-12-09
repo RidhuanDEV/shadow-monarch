@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Mandatory Route Protocol in `GLOBAL.md`: route, ask with a question when the next step is open, load, print a receipt.
+- Optional Claude Code route guard hook that checks the receipt against the files really opened.
+- Activation eval: `claude-trace` agent measured from real tool calls, and one new Indonesian design case.
+- Benchmark results in the README and a manual cross-agent route protocol sheet.
+
 ## 1.0.0 — 2026-12-08
 
 First release of this repository: 63 skills for Claude Code, Codex, Gemini and compatible agents.

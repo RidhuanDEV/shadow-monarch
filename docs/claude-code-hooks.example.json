@@ -1,5 +1,5 @@
 {
-  "_comment": "Example only. Merge into ~/.claude/settings.json (user) or .claude/settings.json (project) to enable the Shadow guard. It asks before git commit/push/merge/rebase/reset --hard/clean, recursive deletes, global installs, infra destroys, destructive SQL and blanket kills, and denies piping downloaded scripts into a shell. Schema: https://code.claude.com/docs/en/hooks",
+  "_comment": "Example only. Merge into ~/.claude/settings.json (user) or .claude/settings.json (project) to enable the Shadow guard. It asks before git commit/push/merge/rebase/reset --hard/clean, recursive deletes, global installs, infra destroys, destructive SQL and blanket kills, and denies piping downloaded scripts into a shell. The UserPromptSubmit and Stop entries add the route guard, which reminds the agent of the Mandatory Route Protocol and blocks one time when the load receipt is missing or false. Schema: https://code.claude.com/docs/en/hooks",
   "hooks": {
     "PreToolUse": [
       {
@@ -9,6 +9,28 @@
             "type": "command",
             "command": "python \"$HOME/.claude/skills/shadow-monarch/hooks/shadow_guard.py\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$HOME/.claude/skills/shadow-monarch/hooks/route_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$HOME/.claude/skills/shadow-monarch/hooks/route_guard.py\"",
+            "timeout": 20
           }
         ]
       }

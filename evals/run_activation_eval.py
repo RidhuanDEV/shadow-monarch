@@ -6,6 +6,8 @@ Modes
   agent           Runs a real agent CLI (claude, codex, gemini or a custom command) per case. The agent is asked
                   to print `SKILLS_USED: a, b` and `INSPIRATION_CONSULTED: yes|no|na`. This is self-reported by
                   the agent, so treat it as a smoke signal, not proof. Cross-check with the agent's own log.
+  claude-trace    Is an agent name for `--mode agent --agent claude-trace`: reads the real Skill and Read tool
+                  calls from Claude Code's stream-json output, so nothing is self-reported.
   export          Write one plain-text prompt file per case, to paste into any agent by hand.
 
 Pass/fail per case: every `must_include` skill is activated, no `must_not` skill is activated.
@@ -22,16 +24,22 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTER = ROOT / "shadow-monarch" / "scripts" / "skill_router.py"
 CASES = Path(__file__).with_name("activation") / "cases.json"
+sys.path.insert(0, str(ROOT / "shadow-monarch" / "hooks"))
+from route_guard import inspect  # noqa: E402
 
 AGENT_COMMANDS = {
     "claude": "claude -p {prompt}",
     "codex": "codex exec {prompt}",
     "gemini": "gemini -p {prompt}",
+    "claude-trace": "claude -p {prompt} --output-format stream-json --verbose "
+                    "--permission-mode dontAsk --allowedTools Skill,Read,Glob,Grep "
+                    "--disallowedTools Edit,Write,NotebookEdit,Bash,PowerShell,Agent",
 }
 
 PROBE = (
@@ -75,15 +83,29 @@ def parse_probe(text: str) -> tuple[set[str] | None, str | None]:
     return skills, (i.group(1).lower() if i else None)
 
 
+def parse_trace(text: str) -> set[str] | None:
+    """Skills actually opened, from stream-json lines. None when the output holds no assistant message."""
+    entries = []
+    for line in text.splitlines():
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(entry, dict) and entry.get("type") == "assistant" and not entry.get("parent_tool_use_id"):
+            entries.append(entry)
+    return inspect(entries)["skills"] if entries else None
+
+
 def judge(case: dict, skills: set[str]) -> tuple[bool, list[str]]:
     problems = [f"missing {s}" for s in case["must_include"] if s not in skills]
     problems += [f"unexpected {s}" for s in case["must_not"] if s in skills]
     return not problems, problems
 
 
-def run_agent(name: str, template: str, prompt: str, timeout: int) -> str:
+def run_agent(template: str, prompt: str, timeout: int, workdir: Path) -> str:
     argv = [p.replace("{prompt}", prompt) for p in shlex.split(template)]
-    out = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+    out = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         stdin=subprocess.DEVNULL, timeout=timeout, cwd=workdir)
     return out.stdout + "\n" + out.stderr
 
 
@@ -97,11 +119,13 @@ def main() -> int:
     ap.add_argument("--only", help="substring filter on case id")
     ap.add_argument("--timeout", type=int, default=300)
     ap.add_argument("--out", type=Path, default=ROOT / "evals" / "activation" / "out")
+    ap.add_argument("--workdir", type=Path, help="parent of the per-case folders. Default: a new empty temp folder")
     ap.add_argument("--json", action="store_true", help="print machine-readable summary")
     args = ap.parse_args()
 
     cases = [c for c in load_cases(args.cases) if not args.only or args.only in c["id"]]
     args.out.mkdir(parents=True, exist_ok=True)
+    workdir = args.workdir or (Path(tempfile.mkdtemp(prefix="route-eval-")) if args.mode == "agent" else ROOT)
 
     if args.mode == "export":
         for c in cases:
@@ -118,7 +142,7 @@ def main() -> int:
         for item in args.cmd:
             k, _, v = item.partition("=")
             targets[k] = v
-        wanted = args.agent or list(AGENT_COMMANDS)
+        wanted = args.agent or [a for a in AGENT_COMMANDS if a != "claude-trace"]
         for a in wanted:
             if a in AGENT_COMMANDS and a not in targets:
                 targets[a] = AGENT_COMMANDS[a]
@@ -136,15 +160,18 @@ def main() -> int:
                 if name == "router":
                     skills, insp = route(c["prompt"]), None
                 else:
-                    raw = run_agent(name, template, c["prompt"] + PROBE, args.timeout)
+                    traced = name == "claude-trace"
+                    casedir = workdir / f"{name}__{c['id']}"
+                    casedir.mkdir(parents=True, exist_ok=True)
+                    raw = run_agent(template, c["prompt"] + ("" if traced else PROBE), args.timeout, casedir)
                     (args.out / f"{name}__{c['id']}.log").write_text(raw, encoding="utf-8")
-                    skills, insp = parse_probe(raw)
+                    skills, insp = (parse_trace(raw), None) if traced else parse_probe(raw)
                     if skills is None:
-                        rows.append((c["id"], "NOPROBE", ["agent did not print SKILLS_USED"]))
+                        rows.append((c["id"], "NOPROBE", ["no trace or SKILLS_USED line"]))
                         failed = True
                         continue
                 ok, problems = judge(c, skills)
-                if c.get("inspiration") and name != "router" and insp != "yes":
+                if c.get("inspiration") and name not in {"router", "claude-trace"} and insp != "yes":
                     problems.append(f"inspiration not consulted (got {insp})")
                     ok = False
                 rows.append((c["id"], "PASS" if ok else "FAIL", problems))

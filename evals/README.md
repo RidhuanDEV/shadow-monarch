@@ -121,7 +121,7 @@ Use the [Wave 2 session settings](../docs/claude-code-wave2.settings.json) for t
 
 ## Skill activation eval (cross-agent)
 
-`activation/cases.json` holds 16 EN/ID prompts with `must_include` / `must_not` skills (frontend, backend, negatives).
+`activation/cases.json` holds 17 EN/ID prompts with `must_include` / `must_not` skills (frontend, backend, negatives).
 
 ```bash
 python evals/run_activation_eval.py --mode router            # offline, deterministic
@@ -129,5 +129,7 @@ python evals/run_activation_eval.py --mode agent             # runs claude / cod
 python evals/run_activation_eval.py --mode agent --agent codex --cmd mine='mycli run {prompt}'
 python evals/run_activation_eval.py --mode export            # one .txt per case to paste into any agent
 ```
+
+`--agent claude-trace` reads the real `Skill` and `Read` calls from Claude Code instead, and runs only when named. [ROUTE-PROTOCOL-EVAL.md](ROUTE-PROTOCOL-EVAL.md) is the manual sheet for the ask, load and receipt steps.
 
 Agent mode appends a probe asking the agent to print `SKILLS_USED:` and `INSPIRATION_CONSULTED:`. Those lines are self-reported, so treat results as a smoke signal and check the per-case logs in `activation/out/`. Exit code is 1 on any failure; missing CLIs are skipped.
