@@ -132,15 +132,15 @@ python evals/compare_skill_trigger_routing.py --expect-candidate "$(python evals
 
 ### Agent loading (Claude Code only)
 
-One headless run of the 17 activation prompts on 2026-12-09, Claude Opus 5.5, route guard hook on, read from real tool calls.
+One headless run of the 17 activation prompts on 2026-12-09, Claude Opus 5.5, route guard hook on, each case in its own empty folder with no write or shell tools, read from real tool calls.
 
 | Measure | Result |
 | --- | --- |
-| Expected skills opened | 12 of 17 |
+| Expected skills opened | 13 of 17 |
 | Load receipts matching the tool calls | 16 of 16 |
 | Question block shown, 15 non-trivial prompts | 10 |
 
-Misses: `antislop-ui` was not opened in five UI prompts, and one of those asked about the stack before loading anything. Treat these as indicative, not clean: every case shared one working folder, so later cases saw files written by earlier ones, and the shell was unavailable, so the router did not run. The runner now gives each case its own folder and blocks writes; it has not been rerun.
+Four misses: three UI or full-stack prompts opened no skill because the agent asked a question first, which the protocol allows but this score counts as a miss, and one accessibility prompt opened none. An earlier run with shared folders scored 12 of 17. This is a single run on one model, so treat it as indicative. The router did not run because the shell was unavailable.
 
 ```bash
 python evals/run_activation_eval.py --mode agent --agent claude-trace   # uses paid quota
