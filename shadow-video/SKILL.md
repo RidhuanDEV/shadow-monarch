@@ -45,6 +45,10 @@ Load only what the task needs:
 | Using scenes as GUI E2E tests | [GUI E2E](references/gui-e2e.md) |
 | A run failed or looks wrong | [Troubleshooting](references/troubleshooting.md) |
 | UI changed after videos exist | [UI change sync](references/ui-change-sync.md) |
+| Defining motion language, tone, easing presets, pacing, and visual restraint | [Motion art direction](references/motion-art-direction.md) |
+| Building deterministic `window.seek()` HTML motion effects or breaking down reference clips | [Motion effects & reference breakdown](references/motion-effects-recipes.md) |
+| Building Remotion React videos with shared world-space camera rigs and QA gates | [Remotion & cinematic camera](references/remotion-and-camera.md) |
+| Frame-accurate local video deconstruction & CSS/SVG visual matching (zero cloud/telemetry) | [Local video deconstruction](references/local-video-deconstruction.md) |
 | Validating this skill itself | [Evaluations](evaluations.md) |
 
 ## Non-negotiables

@@ -17,6 +17,25 @@ The primary `shadow-design` reference pack (`shadow-design/references/ai-product
 
 The `shadow-ops` and `shadow-test` vendor files were refreshed on 2026-12-08; `VENDOR.json` records the upstream commit and SHA-256 of each, and `evals/test_vendor_provenance.py` fails if a file changes without its lock being updated.
 
+## Adapted motion guidance
+
+Rewritten and condensed into `shadow-video/references/` (motion art direction, effect recipes, Remotion and camera, local video deconstruction) and `shadow-illustration/references/motion-design-principles.md`.
+
+| Upstream repository | Commit | Licence | Copyright |
+| --- | --- | --- | --- |
+| [iart-ai/motion-design-skills](https://github.com/iart-ai/motion-design-skills) | `1af52293e1` | MIT | Copyright (c) 2026 iart.ai |
+| [charlie947/motion-graphics-skills](https://github.com/charlie947/motion-graphics-skills) | `229022ebca` | MIT | Copyright (c) 2026 Charlie Hills |
+| [liamrjohnston/remotion-motion-graphics-skill](https://github.com/liamrjohnston/remotion-motion-graphics-skill) | `b860c7921f` | MIT | Copyright (c) 2026 Promptible |
+| [dylantarre/animation-principles](https://github.com/dylantarre/animation-principles) | `8359713485` | MIT | Copyright (c) 2024 Dylan Tarre |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | `69caff68fa` | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | the HyperFrames authors; changed: telemetry, cloud upload and CLI dependence removed |
+| [remotion-dev/skills](https://github.com/remotion-dev/skills) | `95b307d6c8` | no licence file in the repository | Remotion; only short API usage rules are restated |
+
+The MIT sources above are used under this permission notice:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## Borrowed skill packs
 
 Copied as pinned reference material under `<skill>/references/external-upstreams/`, each with its licence file. Commits and file digests are locked in `<skill>/UPSTREAM_PROVENANCE.json`. Copyright stays with the authors.
