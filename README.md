@@ -130,29 +130,33 @@ python evals/measure_casual_routing.py
 python evals/compare_skill_trigger_routing.py --expect-candidate "$(python evals/compare_skill_trigger_routing.py --fingerprint)"
 ```
 
-### Agent loading (Claude Code only)
+### Agent loading
 
-One headless run of the 17 activation prompts on 2026-12-09, Claude Opus 5.5, route guard hook on, each case in its own empty folder with no write or shell tools, read from real tool calls.
+Two single-model headless runs of the 17 activation prompts (`evals/activation/cases.json`), read from real tool calls (not self-reported). Conditions differ between hosts, so read the two columns separately rather than as a head-to-head ranking.
 
-| Measure | Result |
-| --- | --- |
-| Expected skills opened | 13 of 17 |
-| Load receipts matching the tool calls | 16 of 16 |
-| Question block shown, 15 non-trivial prompts | 10 |
+| Measure | Claude Code (Opus 5.5, 2026-12-09) | Antigravity (Gemini 4 Neon High, 2026-12-10) |
+| --- | --- | --- |
+| Expected skills opened | 15 of 17, 2 asked first | 17 of 17 |
+| Load receipts matching the tool calls | 16 of 16 | 15 of 15 (2 trivial skipped receipt) |
+| Question block shown, 15 non-trivial prompts | 10 | 13 |
+| Router (`skill_router.py`) executed | 0 (shell disabled) | 15 of 15 non-trivial |
+| Route guard hook | on | off (`GLOBAL.md` text only) |
 
-Four misses: three UI or full-stack prompts opened no skill because the agent asked a question first, which the protocol allows but this score counts as a miss, and one accessibility prompt opened none. An earlier run with shared folders scored 12 of 17. This is a single run on one model, so treat it as indicative. The router did not run because the shell was unavailable.
+**Claude Code notes:** Each case ran in its own folder with no write or shell tools; six code-dependent prompts got a copy of `evals/activation/fixtures/web-app`. The two full-stack prompts that opened no `antislop-ui` asked a question first and named the deferred skills in the receipt, which the protocol allows. No case failed. Earlier runs scored 12 of 17 (shared folder) and 13 of 17 (empty folders), so most of the change comes from fixing the test setup, not the skills.
+
+**Antigravity notes:** This column was run and scored by Antigravity itself and has not been checked independently. Each case ran in an isolated workflow session pointing at its own scratch folder (`fixtures/web-app` for fixture cases) under a read-only, headless environment note (zero writes made); tool calls were audited from each session's `transcript.jsonl`. Because the shell was available, `skill_router.py` ran on all 15 non-trivial prompts (on `FE-12`, the router fell back and the model still opened `shadow-design` and `antislop-ui` by meaning). On `BE-02`, the agent also opened `shadow-perf` alongside `shadow-db`. All 5 `inspiration: true` cases opened `DESIGN-INSPIRATION-SOURCES.md`. Both runs are single runs on one model, so treat them as indicative.
 
 ```bash
 python evals/run_activation_eval.py --mode agent --agent claude-trace   # uses paid quota
 ```
 
-Codex and Gemini: not measured. Score them by hand with [the route protocol sheet](evals/ROUTE-PROTOCOL-EVAL.md).
+Codex and Gemini CLI: not measured. Antigravity also scored 9 of 9 on the smoke sheet in [the route protocol sheet](evals/ROUTE-PROTOCOL-EVAL.md) (recorded under the Gemini/Antigravity column). Score Codex and Gemini CLI by hand with the same sheet.
 
 ## Limits
 
 - The router is a hint. On 40 casual Indonesian requests it had not seen, it reached an acceptable skill for 27.
 - `shadow-frontend`, `shadow-marketing`, `shadow-pentest` and `shadow-init` have no independent routing test cases.
-- Agent loading was measured once, on Claude Code only. Whether an agent then follows the guide has not been measured.
+- Agent loading was measured once per host on Claude Code and Antigravity (under different shell/hook conditions), and not yet on Codex or Gemini CLI. Whether an agent then follows every rule in the opened guide has not been systematically measured.
 - Borrowed packs were scanned and reviewed where flagged, not read line by line. Some links inside them point to files that are not shipped.
 - Claude Code does not treat the nested `SKILL.md` files in borrowed packs as skills. Codex and Gemini are unconfirmed.
 - With 63 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.

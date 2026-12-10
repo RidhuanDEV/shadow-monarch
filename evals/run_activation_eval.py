@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROUTER = ROOT / "shadow-monarch" / "scripts" / "skill_router.py"
 CASES = Path(__file__).with_name("activation") / "cases.json"
+FIXTURES = Path(__file__).with_name("activation") / "fixtures"
 sys.path.insert(0, str(ROOT / "shadow-monarch" / "hooks"))
 from route_guard import inspect  # noqa: E402
 
@@ -96,6 +97,28 @@ def parse_trace(text: str) -> set[str] | None:
     return inspect(entries)["skills"] if entries else None
 
 
+def parse_result(text: str) -> str:
+    """The agent's final reply from stream-json output, or an empty string."""
+    for line in reversed(text.splitlines()):
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(entry, dict) and entry.get("type") == "result":
+            return str(entry.get("result") or "")
+    return ""
+
+
+def asked_first(case: dict, skills: set[str], result: str) -> bool:
+    """True when expected skills are missing but the agent asked a question and named each one as deferred."""
+    missing = [s for s in case["must_include"] if s not in skills]
+    receipt = [line for line in result.splitlines() if "Loaded:" in line and "Skipped:" in line]
+    if not missing or "<question" not in result or not receipt:
+        return False
+    deferred = receipt[-1].split("Skipped:", 1)[1].lower()
+    return all(s.lower() in deferred for s in missing)
+
+
 def judge(case: dict, skills: set[str]) -> tuple[bool, list[str]]:
     problems = [f"missing {s}" for s in case["must_include"] if s not in skills]
     problems += [f"unexpected {s}" for s in case["must_not"] if s in skills]
@@ -154,15 +177,17 @@ def main() -> int:
             print(f"[{name}] SKIPPED: `{shlex.split(template)[0]}` not installed")
             summary[name] = {"status": "skipped"}
             continue
-        rows, passed = [], 0
+        rows, passed, asked = [], 0, 0
         for c in cases:
+            traced = name == "claude-trace"
             try:
                 if name == "router":
                     skills, insp = route(c["prompt"]), None
                 else:
-                    traced = name == "claude-trace"
                     casedir = workdir / f"{name}__{c['id']}"
                     casedir.mkdir(parents=True, exist_ok=True)
+                    if c.get("fixture"):
+                        shutil.copytree(FIXTURES / c["fixture"], casedir, dirs_exist_ok=True)
                     raw = run_agent(template, c["prompt"] + ("" if traced else PROBE), args.timeout, casedir)
                     (args.out / f"{name}__{c['id']}.log").write_text(raw, encoding="utf-8")
                     skills, insp = (parse_trace(raw), None) if traced else parse_probe(raw)
@@ -174,18 +199,23 @@ def main() -> int:
                 if c.get("inspiration") and name not in {"router", "claude-trace"} and insp != "yes":
                     problems.append(f"inspiration not consulted (got {insp})")
                     ok = False
+                if not ok and traced and not any(p.startswith("unexpected") for p in problems) \
+                        and asked_first(c, skills, parse_result(raw)):
+                    rows.append((c["id"], "ASKFIRST", problems))
+                    asked += 1
+                    continue
                 rows.append((c["id"], "PASS" if ok else "FAIL", problems))
                 passed += ok
                 failed |= not ok
             except Exception as exc:  # noqa: BLE001 - report and continue with other cases
                 rows.append((c["id"], "ERROR", [str(exc)[:200]]))
                 failed = True
-        print(f"\n== {name}: {passed}/{len(cases)} passed")
+        print(f"\n== {name}: {passed}/{len(cases)} passed" + (f", {asked} asked first" if asked else ""))
         for cid, status, problems in rows:
-            if status != "PASS":
+            if status not in {"PASS"}:
                 print(f"  {status:7} {cid}: {'; '.join(problems)}")
-        summary[name] = {"passed": passed, "total": len(cases),
-                         "failures": [{"id": r[0], "status": r[1], "problems": r[2]} for r in rows if r[1] != "PASS"]}
+        summary[name] = {"passed": passed, "asked_first": asked, "total": len(cases),
+                         "failures": [{"id": r[0], "status": r[1], "problems": r[2]} for r in rows if r[1] not in {"PASS", "ASKFIRST"}]}
 
     if args.json:
         print(json.dumps(summary, indent=2))

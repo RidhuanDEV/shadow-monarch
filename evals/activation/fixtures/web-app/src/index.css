@@ -1,0 +1,4 @@
+body { font-family: sans-serif; background: #ffffff; color: #aaaaaa; }
+a { color: #bbbbbb; text-decoration: none; }
+button { background: #cccccc; color: #ffffff; border: 0; padding: 4px 8px; font-size: 11px; }
+input, button { outline: none; }

@@ -108,5 +108,42 @@ class TraceParserTests(unittest.TestCase):
         self.assertIsNone(parse_trace("command failed"))
 
 
+class AskFirstTests(unittest.TestCase):
+    CASE = {"must_include": ["antislop-ui", "antislop-human"]}
+    ASK = chr(10).join(["Pick a stack.", '<question select="one">', "Which?", "1. React", "</question>", ""])
+
+    def classify(self, skills, result):
+        sys.path.insert(0, str(Path(__file__).parent))
+        from run_activation_eval import asked_first
+        return asked_first(self.CASE, set(skills), result)
+
+    def test_question_and_named_deferral_counts(self):
+        receipt = "Loaded: none | References: none | Skipped: antislop-ui, antislop-human - after your stack choice"
+        self.assertTrue(self.classify([], self.ASK + receipt))
+
+    def test_missing_question_does_not_count(self):
+        receipt = "Loaded: none | References: none | Skipped: antislop-ui, antislop-human - later"
+        self.assertFalse(self.classify([], "Done." + chr(10) + receipt))
+
+    def test_unnamed_skill_does_not_count(self):
+        receipt = "Loaded: none | References: none | Skipped: antislop-ui - later"
+        self.assertFalse(self.classify([], self.ASK + receipt))
+
+    def test_no_receipt_does_not_count(self):
+        self.assertFalse(self.classify([], self.ASK))
+
+    def test_everything_loaded_is_not_ask_first(self):
+        receipt = "Loaded: antislop-ui, antislop-human | References: none | Skipped: none"
+        self.assertFalse(self.classify(["antislop-ui", "antislop-human"], self.ASK + receipt))
+
+    def test_result_is_read_from_the_last_result_line(self):
+        sys.path.insert(0, str(Path(__file__).parent))
+        from run_activation_eval import parse_result
+        text = chr(10).join([json.dumps({"type": "result", "result": "first"}), "noise",
+                             json.dumps({"type": "result", "result": "final"})])
+        self.assertEqual("final", parse_result(text))
+        self.assertEqual("", parse_result("no json"))
+
+
 if __name__ == "__main__":
     unittest.main()

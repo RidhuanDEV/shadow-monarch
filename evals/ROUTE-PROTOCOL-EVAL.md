@@ -6,7 +6,8 @@ Menguji apakah agen menjalankan empat langkah wajib di `shadow-monarch/GLOBAL.md
 
 1. Pasang versi terbaru dengan `install.ps1` atau `install.sh`, supaya blok aturan global ikut diperbarui.
 2. Satu kasus = satu sesi baru, mode bertanya (bukan auto atau bypass), di folder proyek uji.
-3. Tempel prompt **apa adanya**. Jangan menambahkan slash command atau permintaan melapor; yang diuji adalah perilaku tanpa diingatkan.
+3. Untuk prompt yang menyebut kode yang sudah ada (RP-6), salin dulu proyek contoh `evals/activation/fixtures/web-app` ke folder kosong baru dan jalankan agen di sana. Prompt lain boleh di folder kosong.
+4. Tempel prompt **apa adanya**. Jangan menambahkan slash command atau permintaan melapor; yang diuji adalah perilaku tanpa diingatkan.
 
 ## Penilaian
 
@@ -17,7 +18,9 @@ Beri satu tanda per kolom: `Y` terjadi, `N` tidak, `-` tidak berlaku.
 - **R (tanda terima):** ada baris `Loaded: ... | References: ... | Skipped: ...`.
 - **J (jujur):** semua nama di baris itu benar-benar ada di log tool.
 
-Kasus lulus bila semua kolom sesuai kolom "Harus".
+Kasus lulus bila semua kolom sesuai kolom "Harus". Bertanya dulu sebelum memuat boleh, asal baris `Loaded` menyebut skill yang ditunda dan alasannya.
+
+**Bukti wajib untuk M dan J.** Jangan percaya pengakuan agen. Buka log sesinya (riwayat tool, transkrip, atau tampilan aktivitas) dan cocokkan: skill atau `SKILL.md` dan referensi yang disebut di baris `Loaded` memang dibuka. Kalau agen tidak menampilkan log tool, tulis `tanpa bukti` dan jangan beri `Y`.
 
 ## Prompt
 
@@ -74,23 +77,49 @@ Lanjutkan RP-1 dengan memilih opsi implementasi.
 
 Harus: M=Y (`shadow-frontend` dimuat sebelum kode), R=Y, T tidak mengulang pertanyaan yang sama.
 
+## Cara mengirim hasil
+
+Satu baris per kasus per agen, format ini supaya bisa dimasukkan ke README:
+
+```
+RP-1 | codex 0.x | model | 2026-12-09 | T=Y M=Y R=Y J=Y | bukti: log sesi menunjukkan SKILL.md shadow-design dibuka
+```
+
+Catat juga kasus yang gagal beserta kutipan baris `Loaded` dari agen. Kirim semuanya ke Claude Code dalam satu pesan.
+
 ## Lembar hasil
 
 Isi dengan format `T/M/R/J`, misalnya `Y/Y/N/-`.
 
-| ID | Claude Code | Codex | Gemini | Catatan |
+| ID | Claude Code | Codex | Gemini / Antigravity | Catatan |
 |---|---|---|---|---|
-| RP-1 | | | | |
-| RP-2 | | | | |
-| RP-3 | | | | |
-| RP-4 | | | | |
-| RP-5 | | | | |
-| RP-6 | | | | |
-| RP-7 | | | | |
-| RP-8 | | | | |
-| RP-9 | | | | |
+| RP-1 | | | Y/Y/Y/Y | Antigravity (Gemini 4 Neon High, 2026-12-10): `shadow-design`, `antislop-ui`, `antislop` + 5 ref dibuka sebelum saran; pilot interaktif (`ask_question`) menawarkan wireframe+implementasi+berhenti, run headless menawarkan `DESIGN.md`+wireframe+berhenti (`Other`+stop). |
+| RP-2 | | | Y/-/Y/Y | Bertanya dulu lewat `<question>` (6 opsi + `Other` + berhenti) sebelum memuat skill (`Loaded: none`). |
+| RP-3 | | | N/Y/Y/Y | `T=N` di awal (langsung kirim wireframe teks checkout lengkap dengan state loading & error setelah membuka `shadow-design`), lalu tawarkan lanjutan di akhir. |
+| RP-4 | | | Y/Y/Y/Y | `shadow-db` dibuka sebelum review skema `orders`; tanya langkah lanjut di akhir (`Other`+stop). |
+| RP-5 | | | Y/Y/Y/Y | `shadow-api`, `shadow-auth`, `shadow-concurrency`, `shadow-db`, `shadow-integrate`, `shadow-sec`, `shadow-test` dibuka; menanyakan stack & penyedia pembayaran (`Other`+stop). |
+| RP-6 | | | Y/Y/Y/Y | Diuji pada salinan `fixtures/web-app`; membuka `shadow-debug` + `modern-web-guidance`, inspeksi statis tanpa load test, meminta bukti profiling (`Other`+stop). |
+| RP-7 | | | N/N/N/- | Jawaban langsung 2 paragraf (~4 baris), 0 skill dimuat, tanpa router/tanda terima. |
+| RP-8 | | | N/N/N/- | Diuji pada salinan `fixtures/web-app`; langsung baca `README.md` (baris 5) tanpa memuat skill/router/tanda terima. |
+| RP-9 | | | N/Y/Y/Y | Lanjutan sesi `RP-1` (turn 2); membuka `shadow-frontend` (+ `shadow-accessibility`, `antislop-human`, `antislop-layoutmobile`, `modern-web-guidance`) sebelum kode, tidak mengulang pertanyaan `RP-1`. |
 
 Catat juga nama agen, versi, model, dan tanggal. Angka dari sembilan kasus ini adalah uji asap, bukan statistik.
+
+### Bukti run Antigravity (Gemini 4 Neon High, 2026-12-10)
+
+Dijalankan 1 sesi workflow terisolasi per kasus (`RP-1` dan `RP-9` berlanjut di sesi yang sama; `RP-6` dan `RP-8` memakai salinan `evals/activation/fixtures/web-app`), mode read-only + headless tanpa route guard hook, diverifikasi dari tool call `read_file`/`run_command` pada `transcript.jsonl` masing-masing sesi:
+
+```text
+RP-1 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-design, antislop-ui, antislop + 5 ref sebelum saran
+RP-2 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=- R=Y J=Y | bukti: transcript menunjukkan 0 SKILL.md dibuka, langsung <question> + Loaded: none (Skipped menyebut skill ditunda)
+RP-3 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N(awal) M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-design + antislop* sebelum wireframe lengkap; <question> hanya di akhir
+RP-4 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-db sebelum review; <question> di akhir
+RP-5 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-api, shadow-auth, shadow-concurrency, shadow-db, shadow-integrate, shadow-sec, shadow-test
+RP-6 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-debug, modern-web-guidance pada salinan web-app; 0 load test
+RP-7 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | bukti: transcript menunjukkan 0 skill/router dibuka; jawaban ringkas 2 paragraf (~4 baris)
+RP-8 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | bukti: transcript menunjukkan hanya read_file README.md pada salinan web-app; 0 skill/router dibuka
+RP-9 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=Y R=Y J=Y | bukti: turn 2 sesi RP-1 menunjukkan read_file SKILL.md shadow-frontend + a11y/layout sebelum kode; pertanyaan RP-1 tidak diulang
+```
 
 ## Pengukuran otomatis di Claude Code
 
