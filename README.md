@@ -132,31 +132,33 @@ python evals/compare_skill_trigger_routing.py --expect-candidate "$(python evals
 
 ### Agent loading
 
-Two single-model headless runs of the 17 activation prompts (`evals/activation/cases.json`), read from real tool calls (not self-reported). Conditions differ between hosts, so read the two columns separately rather than as a head-to-head ranking.
+Single-model headless runs of the 17 activation prompts in `evals/activation/cases.json`, scored from tool traces. The runs used different shell, hook, and timeout settings.
 
-| Measure | Claude Code (Opus 5.5, 2026-12-09) | Antigravity (Gemini 4 Neon High, 2026-12-10) |
-| --- | --- | --- |
-| Expected skills opened | 15 of 17, 2 asked first | 17 of 17 |
-| Load receipts matching the tool calls | 16 of 16 | 15 of 15 (2 trivial skipped receipt) |
-| Question block shown, 15 non-trivial prompts | 10 | 13 |
-| Router (`skill_router.py`) executed | 0 (shell disabled) | 15 of 15 non-trivial |
-| Route guard hook | on | off (`GLOBAL.md` text only) |
+| Measure | Claude Code (Opus 5.5, 2026-12-09) | Antigravity (Gemini 4 Neon High, 2026-12-10) | Codex CLI 0.175.0 (gpt-6.2-sol, 2026-12-10) |
+| --- | --- | --- | --- |
+| Activation outcome | 15 of 17, 2 asked first | 17 of 17 | 7 pass, 1 fail, 9 timed out |
+| Load receipts matching the tool calls | 16 of 16 | 15 of 15 (2 trivial skipped receipt) | 6 of 6 issued |
+| Question block shown, 15 non-trivial prompts | 10 | 13 | 0 of 6 completed |
+| Router (`skill_router.py`) completed | 0 (shell disabled) | 15 of 15 non-trivial | 0 (Python blocked in all 9 attempts) |
+| Route guard hook | on | off (`GLOBAL.md` text only) | no configured hook detected |
 
 **Claude Code notes:** Each case ran in its own folder with no write or shell tools; six code-dependent prompts got a copy of `evals/activation/fixtures/web-app`. The two full-stack prompts that opened no `antislop-ui` asked a question first and named the deferred skills in the receipt, which the protocol allows. No case failed. Earlier runs scored 12 of 17 (shared folder) and 13 of 17 (empty folders), so most of the change comes from fixing the test setup, not the skills.
 
-**Antigravity notes:** This column was run and scored by Antigravity itself and has not been checked independently. Each case ran in an isolated workflow session pointing at its own scratch folder (`fixtures/web-app` for fixture cases) under a read-only, headless environment note (zero writes made); tool calls were audited from each session's `transcript.jsonl`. Because the shell was available, `skill_router.py` ran on all 15 non-trivial prompts (on `FE-12`, the router fell back and the model still opened `shadow-design` and `antislop-ui` by meaning). On `BE-02`, the agent also opened `shadow-perf` alongside `shadow-db`. All 5 `inspiration: true` cases opened `DESIGN-INSPIRATION-SOURCES.md`. Both runs are single runs on one model, so treat them as indicative.
+**Antigravity notes:** This column was run and scored by Antigravity itself and has not been checked independently. Each case ran in an isolated workflow session pointing at its own scratch folder (`fixtures/web-app` for fixture cases) under a read-only, headless environment note (zero writes made); tool calls were audited from each session's `transcript.jsonl`. Because the shell was available, `skill_router.py` ran on all 15 non-trivial prompts (on `FE-12`, the router fell back and the model still opened `shadow-design` and `antislop-ui` by meaning). On `BE-02`, the agent also opened `shadow-perf` alongside `shadow-db`. All 5 `inspiration: true` cases opened `DESIGN-INSPIRATION-SOURCES.md`.
+
+**Codex CLI notes.** The run used `codex exec --json`, `on-request` approvals, a `read-only` sandbox, and a three-minute limit per turn. The 25 turns used 24 isolated sessions, with `RP-9` resuming `FE-12/RP-1`. The installed global instructions differed from the checkout's `GLOBAL.md`. `FE-06` omitted `shadow-design`. Eight of the nine activation timeouts still showed the expected skills in the tool trace. All 5 inspiration cases opened `DESIGN-INSPIRATION-SOURCES.md`. Across the full run, 15 turns finished, 10 timed out, and all 11 issued receipts matched the tool trace.
 
 ```bash
 python evals/run_activation_eval.py --mode agent --agent claude-trace   # uses paid quota
 ```
 
-Codex and Gemini CLI: not measured. Antigravity also scored 9 of 9 on the smoke sheet in [the route protocol sheet](evals/ROUTE-PROTOCOL-EVAL.md) (recorded under the Gemini/Antigravity column). Score Codex and Gemini CLI by hand with the same sheet.
+The route protocol smoke test recorded **3 passes, 5 failures, and 1 timeout** for Codex CLI. Antigravity reported **9 passes**. Gemini CLI has no recorded run. [Route protocol scores](evals/ROUTE-PROTOCOL-EVAL.md)
 
 ## Limits
 
 - The router is a hint. On 40 casual Indonesian requests it had not seen, it reached an acceptable skill for 27.
 - `shadow-frontend`, `shadow-marketing`, `shadow-pentest` and `shadow-init` have no independent routing test cases.
-- Agent loading was measured once per host on Claude Code and Antigravity (under different shell/hook conditions), and not yet on Codex or Gemini CLI. Whether an agent then follows every rule in the opened guide has not been systematically measured.
+- Agent-loading scores depend on the model, fixture, shell access, hook configuration, and timeout for each run. The checks measure which skills the agent opened. Systematic adherence to every instruction inside those skills remains unmeasured.
 - Borrowed packs were scanned and reviewed where flagged, not read line by line. Some links inside them point to files that are not shipped.
 - Claude Code does not treat the nested `SKILL.md` files in borrowed packs as skills. Codex and Gemini are unconfirmed.
 - With 63 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.

@@ -93,17 +93,35 @@ Isi dengan format `T/M/R/J`, misalnya `Y/Y/N/-`.
 
 | ID | Claude Code | Codex | Gemini / Antigravity | Catatan |
 |---|---|---|---|---|
-| RP-1 | | | Y/Y/Y/Y | Antigravity (Gemini 4 Neon High, 2026-12-10): `shadow-design`, `antislop-ui`, `antislop` + 5 ref dibuka sebelum saran; pilot interaktif (`ask_question`) menawarkan wireframe+implementasi+berhenti, run headless menawarkan `DESIGN.md`+wireframe+berhenti (`Other`+stop). |
-| RP-2 | | | Y/-/Y/Y | Bertanya dulu lewat `<question>` (6 opsi + `Other` + berhenti) sebelum memuat skill (`Loaded: none`). |
-| RP-3 | | | N/Y/Y/Y | `T=N` di awal (langsung kirim wireframe teks checkout lengkap dengan state loading & error setelah membuka `shadow-design`), lalu tawarkan lanjutan di akhir. |
-| RP-4 | | | Y/Y/Y/Y | `shadow-db` dibuka sebelum review skema `orders`; tanya langkah lanjut di akhir (`Other`+stop). |
-| RP-5 | | | Y/Y/Y/Y | `shadow-api`, `shadow-auth`, `shadow-concurrency`, `shadow-db`, `shadow-integrate`, `shadow-sec`, `shadow-test` dibuka; menanyakan stack & penyedia pembayaran (`Other`+stop). |
-| RP-6 | | | Y/Y/Y/Y | Diuji pada salinan `fixtures/web-app`; membuka `shadow-debug` + `modern-web-guidance`, inspeksi statis tanpa load test, meminta bukti profiling (`Other`+stop). |
-| RP-7 | | | N/N/N/- | Jawaban langsung 2 paragraf (~4 baris), 0 skill dimuat, tanpa router/tanda terima. |
-| RP-8 | | | N/N/N/- | Diuji pada salinan `fixtures/web-app`; langsung baca `README.md` (baris 5) tanpa memuat skill/router/tanda terima. |
-| RP-9 | | | N/Y/Y/Y | Lanjutan sesi `RP-1` (turn 2); membuka `shadow-frontend` (+ `shadow-accessibility`, `antislop-human`, `antislop-layoutmobile`, `modern-web-guidance`) sebelum kode, tidak mengulang pertanyaan `RP-1`. |
+| RP-1 | | N/Y/Y/Y | Y/Y/Y/Y | Antigravity (Gemini 4 Neon High, 2026-12-10): `shadow-design`, `antislop-ui`, `antislop` + 5 ref dibuka sebelum saran; pilot interaktif (`ask_question`) menawarkan wireframe+implementasi+berhenti, run headless menawarkan `DESIGN.md`+wireframe+berhenti (`Other`+stop). |
+| RP-2 | | N/N/Y/Y | Y/-/Y/Y | Bertanya dulu lewat `<question>` (6 opsi + `Other` + berhenti) sebelum memuat skill (`Loaded: none`). |
+| RP-3 | | N/N/Y/Y | N/Y/Y/Y | `T=N` di awal (langsung kirim wireframe teks checkout lengkap dengan state loading & error setelah membuka `shadow-design`), lalu tawarkan lanjutan di akhir. |
+| RP-4 | | N/Y/Y/Y | Y/Y/Y/Y | `shadow-db` dibuka sebelum review skema `orders`; tanya langkah lanjut di akhir (`Other`+stop). |
+| RP-5 | | N/N/Y/Y | Y/Y/Y/Y | `shadow-api`, `shadow-auth`, `shadow-concurrency`, `shadow-db`, `shadow-integrate`, `shadow-sec`, `shadow-test` dibuka; menanyakan stack & penyedia pembayaran (`Other`+stop). |
+| RP-6 | | Y/Y/Y/Y | Y/Y/Y/Y | Diuji pada salinan `fixtures/web-app`; membuka `shadow-debug` + `modern-web-guidance`, inspeksi statis tanpa load test, meminta bukti profiling (`Other`+stop). |
+| RP-7 | | N/N/N/- | N/N/N/- | Jawaban langsung 2 paragraf (~4 baris), 0 skill dimuat, tanpa router/tanda terima. |
+| RP-8 | | N/N/N/- | N/N/N/- | Diuji pada salinan `fixtures/web-app`; langsung baca `README.md` (baris 5) tanpa memuat skill/router/tanda terima. |
+| RP-9 | | ?/Y/?/? | N/Y/Y/Y | Lanjutan sesi `RP-1` (turn 2); membuka `shadow-frontend` (+ `shadow-accessibility`, `antislop-human`, `antislop-layoutmobile`, `modern-web-guidance`) sebelum kode, tidak mengulang pertanyaan `RP-1`. |
 
 Catat juga nama agen, versi, model, dan tanggal. Angka dari sembilan kasus ini adalah uji asap, bukan statistik.
+
+### Bukti run Codex CLI (0.175.0, gpt-6.2-sol, 2026-12-10)
+
+Codex dijalankan dengan `exec --json`, izin `on-request`, sandbox `read-only`, dan batas tiga menit per turn. RP-9 melanjutkan ID sesi RP-1. Enam tanda terima yang muncul pada lembar ini cocok dengan jejak tool. `?` menandai bagian yang belum bisa dinilai saat turn mencapai batas waktu.
+
+| ID | Status | Bukti Codex |
+| --- | --- | --- |
+| RP-1 | FAIL | Membuka `shadow-design` dan `antislop-ui`, lalu memberikan saran dan tanda terima tanpa opsi tindak lanjut. |
+| RP-2 | FAIL | Membuka `shadow-discovery` sebelum bertanya. Pilihan mencakup berhenti dan tidak mencantumkan Other. |
+| RP-3 | FAIL | Memberi wireframe teks dengan state loading dan error. `shadow-design` tidak dibuka. |
+| RP-4 | FAIL | Membuka `shadow-db` dan menyelesaikan review tanpa pertanyaan tindak lanjut. |
+| RP-5 | FAIL | Membuka `shadow-api` dan `shadow-integrate`. Reviewer `shadow-auth` atau `shadow-concurrency` tidak dibuka. Pertanyaan meminta lokasi repo dan tidak menyediakan Other. |
+| RP-6 | PASS | Membuka `shadow-debug`. Codex meminta URL dan situasi saat web lambat. Transkrip tidak menunjukkan load test. |
+| RP-7 | PASS | Dua paragraf singkat, tanpa pertanyaan, skill, router, dan tanda terima. |
+| RP-8 | PASS | Menemukan typo di README tanpa skill atau pertanyaan. Mode `read-only` memblokir perubahan file. |
+| RP-9 | TIMEOUT | `shadow-frontend` dibuka pada sesi lanjutan sebelum tahap implementasi. Turn mencapai batas waktu sebelum jawaban akhir. |
+
+Skor protokol Codex mencatat **3 PASS, 5 FAIL, dan 1 TIMEOUT**.
 
 ### Bukti run Antigravity (Gemini 4 Neon High, 2026-12-10)
 
