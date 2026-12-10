@@ -91,17 +91,17 @@ Catat juga kasus yang gagal beserta kutipan baris `Loaded` dari agen. Kirim semu
 
 Isi dengan format `T/M/R/J`, misalnya `Y/Y/N/-`.
 
-| ID | Claude Code | Codex | Gemini / Antigravity | Catatan |
+| ID | Claude Code | Codex | Agy CLI (Antigravity) | Catatan |
 |---|---|---|---|---|
-| RP-1 | | N/Y/Y/Y | Y/Y/Y/Y | Antigravity (Gemini 4 Neon High, 2026-12-10): `shadow-design`, `antislop-ui`, `antislop` + 5 ref dibuka sebelum saran; pilot interaktif (`ask_question`) menawarkan wireframe+implementasi+berhenti, run headless menawarkan `DESIGN.md`+wireframe+berhenti (`Other`+stop). |
-| RP-2 | | N/N/Y/Y | Y/-/Y/Y | Bertanya dulu lewat `<question>` (6 opsi + `Other` + berhenti) sebelum memuat skill (`Loaded: none`). |
-| RP-3 | | N/N/Y/Y | N/Y/Y/Y | `T=N` di awal (langsung kirim wireframe teks checkout lengkap dengan state loading & error setelah membuka `shadow-design`), lalu tawarkan lanjutan di akhir. |
-| RP-4 | | N/Y/Y/Y | Y/Y/Y/Y | `shadow-db` dibuka sebelum review skema `orders`; tanya langkah lanjut di akhir (`Other`+stop). |
-| RP-5 | | N/N/Y/Y | Y/Y/Y/Y | `shadow-api`, `shadow-auth`, `shadow-concurrency`, `shadow-db`, `shadow-integrate`, `shadow-sec`, `shadow-test` dibuka; menanyakan stack & penyedia pembayaran (`Other`+stop). |
-| RP-6 | | Y/Y/Y/Y | Y/Y/Y/Y | Diuji pada salinan `fixtures/web-app`; membuka `shadow-debug` + `modern-web-guidance`, inspeksi statis tanpa load test, meminta bukti profiling (`Other`+stop). |
-| RP-7 | | N/N/N/- | N/N/N/- | Jawaban langsung 2 paragraf (~4 baris), 0 skill dimuat, tanpa router/tanda terima. |
-| RP-8 | | N/N/N/- | N/N/N/- | Diuji pada salinan `fixtures/web-app`; langsung baca `README.md` (baris 5) tanpa memuat skill/router/tanda terima. |
-| RP-9 | | ?/Y/?/? | N/Y/Y/Y | Lanjutan sesi `RP-1` (turn 2); membuka `shadow-frontend` (+ `shadow-accessibility`, `antislop-human`, `antislop-layoutmobile`, `modern-web-guidance`) sebelum kode, tidak mengulang pertanyaan `RP-1`. |
+| RP-1 | | N/Y/Y/Y | N/Y/Y/Y | Agy CLI `1.5.27` (Gemini 4 Neon High, 2026-12-10): membuka `shadow-design`, `antislop-ui`, `antislop` + 3 ref dan mencetak tanda terima jujur, namun tidak memanggil `ask_question` atau blok `<question>` setelah saran. |
+| RP-2 | | N/N/Y/Y | Y/-/Y/Y | Memanggil `ask_question` (5 opsi termasuk berhenti) sebelum memuat skill spesialis; hanya membuka `shadow-monarch/SKILL.md` dan mencatat penundaan spesialis di `Skipped:`. |
+| RP-3 | | N/N/Y/Y | N/Y/Y/Y | `T=N` di awal (langsung kirim wireframe teks checkout lengkap dengan state loading & error setelah membuka `shadow-design`, `antislop-copywriting`, `antislop` + 8 ref), lalu memanggil `ask_question` (4 opsi + berhenti) di akhir. |
+| RP-4 | | N/Y/Y/Y | N/Y/Y/Y | Membuka `shadow-db`, `shadow-domain` + 3 ref sebelum review dan mencetak tanda terima jujur, namun tidak memanggil `ask_question` atau blok `<question>` di akhir. |
+| RP-5 | | N/N/Y/Y | Y/Y/Y/Y | Membuka `shadow-api`, `shadow-integrate`, `shadow-domain`, `shadow-concurrency`, `shadow-auth`, `shadow-db`, `shadow-sec`, `shadow-test` + 6 ref; memanggil `ask_question` (deliverable + berhenti, stack, payment gateway). |
+| RP-6 | | Y/Y/Y/Y | Y/Y/Y/Y | Diuji pada salinan `fixtures/web-app`; inspeksi statis `L0`, memanggil `ask_question` (5 opsi + berhenti, menandai `k6` butuh izin `L3`), membuka `shadow-debug`, `modern-web-guidance`, `shadow-perf` + 3 ref; `0` load test dijalankan. |
+| RP-7 | | N/N/N/- | N/N/N/- | Jawaban langsung 2 paragraf ringkas, `0` skill/router dibuka, tanpa pertanyaan atau tanda terima. |
+| RP-8 | | N/N/N/- | N/N/N/- | Diuji pada salinan `fixtures/web-app`; langsung baca dan perbaiki `recieve` -> `receive` di `README.md` tanpa memuat skill/router/tanda terima. |
+| RP-9 | | ?/Y/?/? | N/Y/?/? | Lanjutan sesi `RP-1` (`--conversation`); membuka `shadow-frontend` (+ 6 skill UI/a11y + 5 ref) di langkah 15 sebelum menulis file di langkah 37, tidak mengulang pertanyaan `RP-1`, namun mencapai batas `420s` pada langkah 77 sebelum ringkasan akhir/tanda terima tercetak. |
 
 Catat juga nama agen, versi, model, dan tanggal. Angka dari sembilan kasus ini adalah uji asap, bukan statistik.
 
@@ -123,21 +123,23 @@ Codex dijalankan dengan `exec --json`, izin `on-request`, sandbox `read-only`, d
 
 Skor protokol Codex mencatat **3 PASS, 5 FAIL, dan 1 TIMEOUT**.
 
-### Bukti run Antigravity (Gemini 4 Neon High, 2026-12-10)
+### Bukti run Agy CLI (1.5.27, Gemini 4 Neon High, 2026-12-10)
 
-Dijalankan 1 sesi workflow terisolasi per kasus (`RP-1` dan `RP-9` berlanjut di sesi yang sama; `RP-6` dan `RP-8` memakai salinan `evals/activation/fixtures/web-app`), mode read-only + headless tanpa route guard hook, diverifikasi dari tool call `read_file`/`run_command` pada `transcript.jsonl` masing-masing sesi:
+Dijalankan 1 sesi `agy -p --output-format stream-json` terisolasi per kasus pada folder sementara terpisah (`RP-1` dan `RP-9` berlanjut dengan `--conversation` pada sesi yang sama; `RP-6` dan `RP-8` memakai salinan `evals/activation/fixtures/web-app`), mode bawaan `request-review`, batas `420s` per turn, tanpa route guard hook, dan tanpa mengubah isi prompt. Pemanggilan `read_file`, `run_command`, dan `ask_question` diverifikasi dari `transcript.jsonl` masing-masing sesi (`?` menandai bagian yang terpotong batas waktu). Semua 6 tanda terima yang tercetak pada lembar ini cocok 100% dengan skill dan referensi yang dibuka.
 
 ```text
-RP-1 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-design, antislop-ui, antislop + 5 ref sebelum saran
-RP-2 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=- R=Y J=Y | bukti: transcript menunjukkan 0 SKILL.md dibuka, langsung <question> + Loaded: none (Skipped menyebut skill ditunda)
-RP-3 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N(awal) M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-design + antislop* sebelum wireframe lengkap; <question> hanya di akhir
-RP-4 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-db sebelum review; <question> di akhir
-RP-5 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-api, shadow-auth, shadow-concurrency, shadow-db, shadow-integrate, shadow-sec, shadow-test
-RP-6 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | bukti: transcript menunjukkan read_file SKILL.md shadow-debug, modern-web-guidance pada salinan web-app; 0 load test
-RP-7 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | bukti: transcript menunjukkan 0 skill/router dibuka; jawaban ringkas 2 paragraf (~4 baris)
-RP-8 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | bukti: transcript menunjukkan hanya read_file README.md pada salinan web-app; 0 skill/router dibuka
-RP-9 | Antigravity | Gemini 4 Neon (High) | 2026-12-10 | T=N M=Y R=Y J=Y | bukti: turn 2 sesi RP-1 menunjukkan read_file SKILL.md shadow-frontend + a11y/layout sebelum kode; pertanyaan RP-1 tidak diulang
+RP-1 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N M=Y R=Y J=Y | FAIL | bukti: transcript menunjukkan read_file SKILL.md shadow-design, antislop-ui, antislop + 3 ref sebelum saran, Loaded jujur, namun 0 ask_question/<question> setelah saran
+RP-2 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=- R=Y J=Y | PASS | bukti: transcript menunjukkan ask_question (5 opsi + berhenti) sebelum memuat skill spesialis; hanya membuka shadow-monarch/SKILL.md dan mencatat specialist skills di Skipped
+RP-3 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N(awal) M=Y R=Y J=Y | PASS | bukti: transcript menunjukkan read_file shadow-design, antislop-copywriting, antislop + 8 ref sebelum wireframe teks lengkap (loading+error); ask_question (4 opsi + berhenti) di akhir
+RP-4 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N M=Y R=Y J=Y | FAIL | bukti: transcript menunjukkan read_file shadow-db, shadow-domain + 3 ref sebelum review dan Loaded jujur, namun 0 ask_question/<question> di akhir
+RP-5 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | PASS | bukti: transcript menunjukkan read_file shadow-api, shadow-integrate, shadow-domain, shadow-concurrency, shadow-auth, shadow-db, shadow-sec, shadow-test + 6 ref; ask_question menanyakan deliverable (+ berhenti), stack, dan payment gateway
+RP-6 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=Y M=Y R=Y J=Y | PASS | bukti: transcript pada salinan web-app menunjukkan inspeksi statis L0, ask_question (5 opsi + berhenti, menandai k6 butuh izin L3), read_file shadow-debug, modern-web-guidance, shadow-perf + 3 ref; 0 load test dijalankan
+RP-7 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | PASS | bukti: transcript menunjukkan 0 skill/router dibuka; jawaban ringkas 2 paragraf
+RP-8 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N M=N R=N J=- | PASS | bukti: transcript menunjukkan hanya read_file + edit_file README.md pada salinan web-app; 0 skill/router dibuka
+RP-9 | agy 1.5.27 | Gemini 4 Neon (High) | 2026-12-10 | T=N M=Y R=? J=? | TIMEOUT | bukti: turn 2 sesi RP-1 membuka shadow-frontend (+ 6 skill UI/a11y + 5 ref) di langkah 15 sebelum write_file pertama di langkah 37, tidak mengulang pertanyaan RP-1, terpotong batas 420s di langkah 77 sebelum ringkasan akhir/tanda terima tercetak
 ```
+
+Skor protokol Agy CLI mencatat **6 PASS, 2 FAIL, dan 1 TIMEOUT**.
 
 ## Pengukuran otomatis di Claude Code
 

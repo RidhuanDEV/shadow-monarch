@@ -134,17 +134,17 @@ python evals/compare_skill_trigger_routing.py --expect-candidate "$(python evals
 
 Single-model headless runs of the 17 activation prompts in `evals/activation/cases.json`, scored from tool traces. The runs used different shell, hook, and timeout settings.
 
-| Measure | Claude Code (Opus 5.5, 2026-12-09) | Antigravity (Gemini 4 Neon High, 2026-12-10) | Codex CLI 0.175.0 (gpt-6.2-sol, 2026-12-10) |
+| Measure | Claude Code (Opus 5.5, 2026-12-09) | Agy CLI 1.5.27 (Gemini 4 Neon High, 2026-12-10) | Codex CLI 0.175.0 (gpt-6.2-sol, 2026-12-10) |
 | --- | --- | --- | --- |
-| Activation outcome | 15 of 17, 2 asked first | 17 of 17 | 7 pass, 1 fail, 9 timed out |
-| Load receipts matching the tool calls | 16 of 16 | 15 of 15 (2 trivial skipped receipt) | 6 of 6 issued |
-| Question block shown, 15 non-trivial prompts | 10 | 13 | 0 of 6 completed |
-| Router (`skill_router.py`) completed | 0 (shell disabled) | 15 of 15 non-trivial | 0 (Python blocked in all 9 attempts) |
+| Activation outcome | 15 of 17, 2 asked first | 14 pass, 3 timed out (all 17 opened expected skills) | 7 pass, 1 fail, 9 timed out |
+| Load receipts matching the tool calls | 16 of 16 | 12 of 12 issued (2 trivial skipped, 3 timed out) | 6 of 6 issued |
+| Question block shown, 15 non-trivial prompts | 10 | 9 (`ask_question` tool) | 0 of 6 completed |
+| Router (`skill_router.py`) completed | 0 (shell disabled) | 0 (sandbox blocked all 15 attempts) | 0 (Python blocked in all 9 attempts) |
 | Route guard hook | on | off (`GLOBAL.md` text only) | no configured hook detected |
 
 **Claude Code notes:** Each case ran in its own folder with no write or shell tools; six code-dependent prompts got a copy of `evals/activation/fixtures/web-app`. The two full-stack prompts that opened no `antislop-ui` asked a question first and named the deferred skills in the receipt, which the protocol allows. No case failed. Earlier runs scored 12 of 17 (shared folder) and 13 of 17 (empty folders), so most of the change comes from fixing the test setup, not the skills.
 
-**Antigravity notes:** This column was run and scored by Antigravity itself and has not been checked independently. Each case ran in an isolated workflow session pointing at its own scratch folder (`fixtures/web-app` for fixture cases) under a read-only, headless environment note (zero writes made); tool calls were audited from each session's `transcript.jsonl`. Because the shell was available, `skill_router.py` ran on all 15 non-trivial prompts (on `FE-12`, the router fell back and the model still opened `shadow-design` and `antislop-ui` by meaning). On `BE-02`, the agent also opened `shadow-perf` alongside `shadow-db`. All 5 `inspiration: true` cases opened `DESIGN-INSPIRATION-SOURCES.md`.
+**Agy CLI notes:** This column was run and scored inside Antigravity using standalone `agy -p --output-format stream-json`, default `request-review` permissions, and a seven-minute limit (`420s`) per turn, with each case in its own temp folder (`fixtures/web-app` copied for fixture cases) and exact verbatim prompts (no read-only override). Tool calls (including `ask_question`, which appears as `step_type: "unknown"` in `stream-json` and auto-returns `User Skipped` in `-p` mode) were audited from each session's `transcript.jsonl`. All 15 non-trivial prompts attempted `skill_router.py`, hit sandbox permission denial on `~/.gemini/skills`, and routed semantically by catalog meaning. All 17 cases opened the required skills with 0 forbidden skills, and all 5 `inspiration: true` cases opened `DESIGN-INSPIRATION-SOURCES.md`. Three build-heavy prompts (`FE-02`, `FE-10`, `FE-11`) hit the `420s` timeout mid-implementation after loading all required skills (so no final receipt was printed); all 12 issued receipts matched 100% of opened skills and references.
 
 **Codex CLI notes.** The run used `codex exec --json`, `on-request` approvals, a `read-only` sandbox, and a three-minute limit per turn. The 25 turns used 24 isolated sessions, with `RP-9` resuming `FE-12/RP-1`. The installed global instructions differed from the checkout's `GLOBAL.md`. `FE-06` omitted `shadow-design`. Eight of the nine activation timeouts still showed the expected skills in the tool trace. All 5 inspiration cases opened `DESIGN-INSPIRATION-SOURCES.md`. Across the full run, 15 turns finished, 10 timed out, and all 11 issued receipts matched the tool trace.
 
@@ -152,7 +152,7 @@ Single-model headless runs of the 17 activation prompts in `evals/activation/cas
 python evals/run_activation_eval.py --mode agent --agent claude-trace   # uses paid quota
 ```
 
-The route protocol smoke test recorded **3 passes, 5 failures, and 1 timeout** for Codex CLI. Antigravity reported **9 passes**. Gemini CLI has no recorded run. [Route protocol scores](evals/ROUTE-PROTOCOL-EVAL.md)
+The route protocol smoke test recorded **3 passes, 5 failures, and 1 timeout** for Codex CLI, and **6 passes, 2 failures, and 1 timeout** for Agy CLI (Antigravity). Gemini CLI has no recorded run. [Route protocol scores](evals/ROUTE-PROTOCOL-EVAL.md)
 
 ## Limits
 
