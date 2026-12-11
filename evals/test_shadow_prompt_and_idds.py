@@ -89,6 +89,16 @@ class IddsCheckTests(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual([], self.scan(theme + source))
 
+    def test_spaced_label_needs_an_id(self):
+        theme = "setBrandTheme('panrb');\n"
+        bad = '<PasswordInput label="Kata sandi" onChange={(v) => set(v)} status={x ? "error" : "neutral"} />'
+        self.assertEqual(["field-without-id"], self.scan(theme + bad))
+        for fine in ('<PasswordInput label="Kata sandi" onChange={(v) => set(v)} id="kata-sandi" />',
+                     '<TextField label="Email" onChange={(v) => set(v)} />',
+                     '<TextField label={t("nama lengkap")} />'):
+            with self.subTest(source=fine):
+                self.assertEqual([], self.scan(theme + fine))
+
     def test_project_level_findings(self):
         self.assertEqual(["package-missing"], self.scan("x", deps=("react",)))
         self.assertEqual(["theme-not-set"], self.scan("x"))

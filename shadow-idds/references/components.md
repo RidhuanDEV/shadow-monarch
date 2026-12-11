@@ -24,5 +24,22 @@ login-register, navbar, otp, searchbar, sidebar, table.
 | Header | Three to five main items. Logo and action must have enough contrast. |
 | Footer | Consistent columns, accordion on mobile, no primary action button. |
 
+## Checked against `@idds/react` 1.6.73 (2026-12-11)
+
+A login page with `setBrandTheme('panrb')` passed typecheck and build. Names that differ from other libraries:
+`Button hierarchy=` (not `variant`), `prefixIcon`/`suffixIcon`, `TextField`, `TextArea` and `PasswordInput`
+`onChange` receives the **string**, `Alert variant="info|success|caution|critical|neutral"`.
+
+**Accessibility defect seen in server-rendered markup.** `TextField` and `PasswordInput` build `id` from the label,
+so `label="Kata sandi"` gives `id="kata sandi"`; `aria-describedby="kata sandi-status"` then points at two ids that
+do not exist and the error message is not announced. `aria-invalid` is not set either. Always pass both:
+
+```tsx
+<PasswordInput id="kata-sandi" aria-invalid={error ? true : undefined} label="Kata sandi"
+  status={error ? 'error' : 'neutral'} statusMessage={error} value={value} onChange={setValue} />
+```
+
+Recheck after upgrading, and test with the keyboard and a screen reader.
+
 For anything IDDS has no component for, build it with the project's headless primitive and IDDS tokens, and note
 the gap in the handover.

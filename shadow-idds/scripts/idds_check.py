@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Report-only check of a React or Vue project that should use IDDS.
 
-Findings: IDDS package not declared, React theme never set, raw controls, literal hex colours, browser dialogs.
+Findings: IDDS package not declared, React theme never set, raw controls, literal hex colours, browser dialogs,
+and IDDS text fields whose spaced label would become a broken id.
 It reads source files and changes nothing. Exit 1 when there are findings, 2 on bad input.
 """
 
@@ -21,6 +22,9 @@ COMMENT = re.compile(r"/\*.*?\*/|<!--.*?-->|(?<![:\"'])//[^\n]*", re.DOTALL)
 CONTROL = re.compile(r"<(button|input|select|textarea)(?=[\s/>])(?:[^<>{}]|\{[^{}]*\})*")
 ALLOWED_INPUT = re.compile(r"""type=["'](?:file|hidden)["']""")
 HEX = re.compile(r"""(?<!href=)(?<!to=)(?:["'`:\[]\s*)#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])""")
+FIELD = re.compile(r"<(?:TextField|PasswordInput|TextArea)(?=\s)")
+SPACED_LABEL = re.compile(r"""\slabel=["'][^"']*\s[^"']*["']""")
+ID_PROP = re.compile(r"\sid=")
 DIALOG = re.compile(r"\bwindow\.(?:alert|confirm|prompt)\s*\(|(?<![\w.])(?:alert|prompt)\s*\(")
 
 
@@ -30,6 +34,17 @@ def source_files(root: Path):
         for name in names:
             if Path(name).suffix.lower() in SOURCES:
                 yield Path(folder) / name
+
+
+def tag_at(code: str, start: int) -> str:
+    """The opening tag from `start`, skipping `>` characters that sit inside `{...}` expressions."""
+    depth = 0
+    for position in range(start, len(code)):
+        char = code[position]
+        depth += (char == "{") - (char == "}")
+        if char == ">" and depth <= 0:
+            return code[start:position]
+    return code[start:]
 
 
 def declared(root: Path) -> set[str]:
@@ -57,6 +72,11 @@ def scan(root: Path) -> list[dict]:
             for match in CONTROL.finditer(code):
                 if match[1] != "input" or not ALLOWED_INPUT.search(match[0]):
                     add(f"raw-{match[1]}", match.start())
+        if path.suffix.lower() in MARKUP and "@idds/react" in packages:
+            for match in FIELD.finditer(code):
+                tag = tag_at(code, match.start())
+                if SPACED_LABEL.search(tag) and not ID_PROP.search(tag):
+                    add("field-without-id", match.start())
         for match in HEX.finditer(code):
             add("hex-colour", match.start())
         for match in DIALOG.finditer(code):
