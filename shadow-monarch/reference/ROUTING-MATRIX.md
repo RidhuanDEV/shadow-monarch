@@ -95,9 +95,9 @@
 | GIS & Geospatial (PostGIS SRID 4326, `GIST`, `ST_DWithin`, GeoJSON `[lng,lat]`, MapLibre/Leaflet, Vector Tiles, H3) | `reference/sub-GIS-GEOSPATIAL.md` |
 | Computer Vision, Document OCR (e-KTP/Invoice), Biometrics/Liveness, Whisper Audio & Safe `ffmpeg` | `reference/sub-VISION-OCR-MEDIA.md` |
 
-### 4. Full-Stack SDLC Orchestration & 63-Skill Shadow Army Matrix
+### 4. Full-Stack SDLC Orchestration & 65-Skill Shadow Army Matrix
 
-`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **63 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
+`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **65 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
 
 | Group | Slash Skill | Priority | Core Responsibility & Deliverable |
 |---|---|---|---|
@@ -108,6 +108,8 @@
 | | `/shadow-bootstrap` | P0 | Zero-to-runnable project scaffold (strict TS/lint, env validation, DB/ORM, Docker dev, CI, seed) |
 | | `/shadow-design` | P1 | Design system tokens, user flows, wireframe specs, 9-state component contracts & Human-AI UX |
 | | `/shadow-init` | P2 | Optional AGENTS.md / CLAUDE.md context per detected stack; append only |
+| | `/shadow-prompt` | P2 | Question menu that maps answers to a fixed skill load list |
+| | `/shadow-idds` | P2 | Indonesian government UI on the INA Digital Design System |
 | | `/shadow-pentest` | P1 | Authorized penetration testing on localhost, sandbox or approved staging, with a scope gate |
 | | `/shadow-marketing` | P2 | Sales copy, campaigns, social content, conversion and launch plans |
 | | `/shadow-frontend` | P1 | UI implementation, `components/ui` primitive layer, no raw native controls & delivery chain to accessibility/browser |

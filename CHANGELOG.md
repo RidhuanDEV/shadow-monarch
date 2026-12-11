@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New skill `shadow-prompt`: a question menu whose answers map to a fixed skill load list.
+- New skill `shadow-idds`: government web UI on the INA Digital Design System, with a report-only checker.
 - Mandatory Route Protocol in `GLOBAL.md`: route, ask with a question when the next step is open, load, print a receipt.
 - Optional Claude Code route guard hook that checks the receipt against the files really opened.
 - Activation eval: `claude-trace` agent measured from real tool calls, and one new Indonesian design case.

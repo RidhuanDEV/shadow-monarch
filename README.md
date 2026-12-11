@@ -15,7 +15,7 @@ cd shadow-monarch
 
 ---
 
-**Shadow Monarch** is a set of `63` skills (version `1.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
+**Shadow Monarch** is a set of `65` skills (version `1.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
 
 ## What it asks the agent to do
 
@@ -67,8 +67,8 @@ Your own text outside the marked block is never changed. `CLAUDE_CONFIG_DIR` and
 
 | Area | Skills |
 | --- | --- |
-| Orchestration | shadow-monarch, shadow-init, handoff, context7 |
-| Interface | shadow-design, shadow-frontend, shadow-accessibility, modern-web-guidance, shadow-mobile, shadow-illustration, antislop, antislop-ui, antislop-human, antislop-layoutmobile, antislop-copywriting, antislop-code |
+| Orchestration | shadow-monarch, shadow-prompt, shadow-init, handoff, context7 |
+| Interface | shadow-design, shadow-idds, shadow-frontend, shadow-accessibility, modern-web-guidance, shadow-mobile, shadow-illustration, antislop, antislop-ui, antislop-human, antislop-layoutmobile, antislop-copywriting, antislop-code |
 | Backend | shadow-api, shadow-auth, shadow-domain, shadow-concurrency, shadow-cache, shadow-realtime, shadow-integrate, shadow-email |
 | Data | shadow-db, shadow-data, shadow-search |
 | Quality | shadow-quality, shadow-test, shadow-debug, shadow-refactor, shadow-browser, shadow-compat, shadow-perf, shadow-uat |
@@ -84,6 +84,12 @@ Ask in plain language, or name a skill: `/shadow-sec`, `$shadow-api`. There is n
 ```bash
 python shadow-monarch/scripts/skill_router.py --route "create an order endpoint with payment"
 ```
+
+## Guided prompts and government UI
+
+Type `/shadow-prompt` to answer a few questions instead of writing a long request. Each answer maps to a fixed list of skills ([the menu](shadow-prompt/references/MENU.md)), so the choice does not depend on the router. Whether the agent then opens them is still checked by the load receipt.
+
+`shadow-idds` covers Indonesian government web UI on the [INA Digital Design System](https://design.inadigital.go.id/getting-started/overview/): official packages, agency themes, component rules, Indonesian writing and an audit checklist with a report-only checker. It summarises the documentation in its own words, bundles no logos, and is not affiliated with INA Digital.
 
 ## Add it to a project
 
@@ -157,11 +163,11 @@ The route protocol smoke test recorded **3 passes, 5 failures, and 1 timeout** f
 ## Limits
 
 - The router is a hint. On 40 casual Indonesian requests it had not seen, it reached an acceptable skill for 27.
-- `shadow-frontend`, `shadow-marketing`, `shadow-pentest` and `shadow-init` have no independent routing test cases.
+- `shadow-frontend`, `shadow-marketing`, `shadow-pentest`, `shadow-init`, `shadow-idds` and `shadow-prompt` have no independent routing test cases.
 - Agent-loading scores depend on the model, fixture, shell access, hook configuration, and timeout for each run. The checks measure which skills the agent opened. Systematic adherence to every instruction inside those skills remains unmeasured.
 - Borrowed packs were scanned and reviewed where flagged, not read line by line. Some links inside them point to files that are not shipped.
 - Claude Code does not treat the nested `SKILL.md` files in borrowed packs as skills. Codex and Gemini are unconfirmed.
-- With 63 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.
+- With 65 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.
 
 ## Credits
 

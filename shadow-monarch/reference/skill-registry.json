@@ -213,6 +213,12 @@
    "roles": ["primary", "supporting"],
    "contrast_with": ["handoff"]
   },
+  "shadow-idds": {
+   "home_domain": "frontend-ui",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
   "shadow-illustration": {
    "home_domain": "frontend-ui",
    "secondary_domains": [],
@@ -307,6 +313,12 @@
    "home_domain": "security-governance",
    "secondary_domains": [],
    "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
+  "shadow-prompt": {
+   "home_domain": "shared",
+   "secondary_domains": [],
+   "roles": ["primary", "utility"],
    "contrast_with": []
   },
   "shadow-quality": {

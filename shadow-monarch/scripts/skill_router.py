@@ -920,6 +920,9 @@ ROUTING_RULES += [
         ("shadow-release", ("DEVOPS.md",), r"\b(?:terbitkan|rilis(?:kan)?)\b[^\n.]{0,30}\b(?:versi|version|v)\s*\d"),
         ("shadow-test", ("TESTING.md",), r"\b(?:test|tes|uji)\s+clone\b"),
         ("shadow-init", (), r"\bshadow[- ]init\b|\b(?:init|inisialisasi|insialisasi|initialize|siapkan)\b[^\n.]{0,40}\b(?:AGENTS\.md|CLAUDE\.md)"),
+        ("shadow-idds", ("FRONTEND.md",),
+         r"\bidds\b|\binagov\b|\bina\s*digital\b|\bdesign\s+system\s+(?:pemerintah|kementerian|instansi)\b"),
+        ("shadow-prompt", (), r"\bshadow[- ]prompt\b|\bmenu\s+prompt\b"),
         ("shadow-ops", ("DEVOPS.md",),
          r"\b(?:bersihkan|hapus|clean\s*up)\b[^\n.]{0,40}\b(?:folder|direktori|build)\b[^\n.]{0,30}\bserver\b"),
     )

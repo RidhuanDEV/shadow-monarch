@@ -50,7 +50,7 @@ def graded_table_rows(text: str) -> list[str]:
 
 class SkillContentContractTests(unittest.TestCase):
     def test_catalog_is_complete(self) -> None:
-        self.assertEqual(len(SKILLS), 63)
+        self.assertEqual(len(SKILLS), 65)
 
     def test_frontmatter_name_matches_folder_and_description_is_bounded(self) -> None:
         for skill in SKILLS:
