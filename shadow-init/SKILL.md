@@ -7,7 +7,8 @@ description: "Use when initializing a repository's AGENTS.md, CLAUDE.md and star
 
 Gives a repository three things, and changes nothing that is already written:
 
-1. **Project rules in `AGENTS.md`** for every contributor: Project Overview, Tech Stack, Development Rules, Commands, Security and Documentation. The rules are concrete, per detected stack, condensed from the Shadow Monarch language guides ([stack-rules.json](references/stack-rules.json)).
+1. **Project rules in `AGENTS.md`** for every contributor: Project Overview, Tech Stack, Development Rules, Code Readability & Structure, Commands, Security and Documentation. The rules are concrete, per detected stack, condensed from the Shadow Monarch language guides ([stack-rules.json](references/stack-rules.json)).
+   Code Readability & Structure ([code-structure.md](references/code-structure.md)) gives every agent the same code shape: vertical spacing, thin entry points, nesting of 2 to 3 levels, named boolean predicates, one awaited value per line, explicit braces where the language has them, and lint rules that can enforce them. Each detected language also gets one compiled example of that shape from `templates/snippets/`.
 2. **An optional Shadow Monarch block** below those sections, naming the skills and guides for this stack. Teammates without Shadow Monarch are told to ignore it.
 3. **Starter documents** in `docs/`: `PRD.md`, `SRS.md`, `ARCHITECTURE.md`, `ERD.md`, `API.md`, `SECURITY.md`, `TESTING.md`, `DEPLOYMENT.md`, each created only when no file of that name exists.
 
@@ -39,7 +40,8 @@ The Documentation section written into `AGENTS.md` maps each kind of change to t
 
 ## Guarantees
 
-- Existing text is never changed or removed. Missing sections are added above the Shadow block; an existing section is left alone and its missing rules are only suggested.
+- Existing text is never changed or removed. A missing section is added after the nearest earlier section the file has (so Code Readability & Structure lands after Development Rules), otherwise above the Shadow block; an existing section is left alone and its missing rules are only suggested.
+- Every example snippet compiles: the tests type-check or compile them with the toolchains found on the machine (Python, Node, Go with `gofmt`, Rust with `-D warnings`, Java with `-Werror`) and skip a language whose toolchain is missing.
 - A second run changes nothing. Docs are never overwritten.
 - `.env.example` contributes variable names only; values are never read into any file. `.env` is never read.
 - No link is written through; drive roots and user profile folders are refused; no machine path or personal data is written.
@@ -51,4 +53,5 @@ Contract proof: `python -m unittest discover -s shadow-init/tests -v`.
 | Reference | Topic | Load When |
 | :--- | :--- | :--- |
 | [stack-rules.json](references/stack-rules.json) | Per-stack development and security rules, each citing its source guide | Adding a stack, changing a rule, or merging rules into a team's section |
-| [evaluations.md](evaluations.md) | Graded scenarios (`INIT-EVAL-01..07`) | Auditing this skill's behavior |
+| [code-structure.md](references/code-structure.md) | Readability and structure rules per language, with an example to avoid and lint rules that enforce them | Writing or reviewing code in a repository set up by shadow-init, or adding a language |
+| [evaluations.md](evaluations.md) | Graded scenarios (`INIT-EVAL-01..08`) | Auditing this skill's behavior |

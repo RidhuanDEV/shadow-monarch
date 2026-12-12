@@ -98,7 +98,7 @@ python shadow-init/scripts/shadow_init.py <your-project> --dry-run
 python shadow-init/scripts/shadow_init.py <your-project>
 ```
 
-Or say `shadow init` in an agent session. From the stack it finds in your manifests it writes, into `AGENTS.md`, the project sections a file is missing (overview, tech stack, per-stack development and security rules, commands, and a documentation map), followed by one **optional** block naming the Shadow skills and language guides. `CLAUDE.md` imports `AGENTS.md`. It also creates any of `docs/PRD.md`, `SRS.md`, `ARCHITECTURE.md`, `ERD.md`, `API.md`, `SECURITY.md`, `TESTING.md` and `DEPLOYMENT.md` that do not exist yet, for the agent to fill from the code; the documentation map says which document a change must update. Existing text is never changed, and teammates without these skills are told to ignore the block.
+Or say `shadow init` in an agent session. From the stack it finds in your manifests it writes, into `AGENTS.md`, the project sections a file is missing (overview, tech stack, per-stack development, code structure and security rules with a compiled example per language, commands, and a documentation map), followed by one **optional** block naming the Shadow skills and language guides. `CLAUDE.md` imports `AGENTS.md`. It also creates any of `docs/PRD.md`, `SRS.md`, `ARCHITECTURE.md`, `ERD.md`, `API.md`, `SECURITY.md`, `TESTING.md` and `DEPLOYMENT.md` that do not exist yet, for the agent to fill from the code; the documentation map says which document a change must update. Existing text is never changed, and teammates without these skills are told to ignore the block.
 
 ## Safety
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `shadow-init` adds a Code Readability & Structure section: vertical spacing, thin entry points, nesting of 2 to 3 levels, named boolean predicates, one awaited value per line, explicit braces, and lint rules per language, with one compiled example per detected language (TypeScript, JavaScript, Python, Go, Rust, PHP, Java, Kotlin, C#, Dart). In an existing `AGENTS.md` the section is inserted after Development Rules.
 - `shadow-init` writes concrete project rules into `AGENTS.md` (overview, tech stack, per-stack development and security rules, commands, documentation map) above the optional Shadow block, makes `CLAUDE.md` import `AGENTS.md`, and creates missing `docs/` starters (PRD, SRS, architecture, ERD, API, security, testing, deployment). Existing sections and documents are never changed; missing rules are suggested for the agent to merge.
 - `shadow-ai-eng` is now layered into six layers with 21 references: data and classical ML, deep learning, model adaptation, AI engineering, advanced RAG (agentic, parsing, GraphRAG), and serving and MLOps.
 - New skill `shadow-prompt`: a question menu whose answers map to a fixed skill load list.

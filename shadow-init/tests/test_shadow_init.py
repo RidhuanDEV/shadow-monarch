@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -166,7 +167,7 @@ class ShadowInitTests(unittest.TestCase):
             self.assertIn(expected, deployment)
         for path in [*(self.root / "docs").iterdir(), self.root / "AGENTS.md"]:
             body = path.read_text(encoding="utf-8")
-            self.assertNotIn("{{", body)
+            self.assertIsNone(re.search(r"\{\{[A-Z_]+\}\}", body))  # no unrendered template placeholder
             self.assertNotIn("hunter2", body)
             self.assertNotIn("=abc", body)
         before = {p: p.read_bytes() for p in self.root.rglob("*.md")}
@@ -198,7 +199,7 @@ class ShadowInitTests(unittest.TestCase):
         if not guides.is_dir():
             self.skipTest("shadow-monarch is not installed beside shadow-init")
         cited = [rule for group in rules["general"].values() for rule in group]
-        cited += [rule for stack in rules["stacks"].values() for key in ("development", "security") for rule in stack[key]]
+        cited += [rule for stack in rules["stacks"].values() for key in ("development", "structure", "security") for rule in stack[key]]
         for rule in cited:
             with self.subTest(source=rule["source"]):
                 name, _, heading = rule["source"].partition("#")
@@ -213,6 +214,62 @@ class ShadowInitTests(unittest.TestCase):
         for stack in rules["stacks"].values():
             if stack["guide"]:
                 self.assertTrue((guides / stack["guide"]).is_file())
+        examples = {stack["example"] for stack in rules["stacks"].values() if "example" in stack}
+        self.assertEqual(examples, {path.name for path in init.SNIPPETS.iterdir()})  # none missing, none orphaned
+        self.assertEqual({Path(name).suffix for name in examples} - set(init.FENCES), set())
+
+    def test_structure_section_shows_one_compiled_example_per_language(self):
+        self.write("pubspec.yaml", "name: app\ndependencies:\n  flutter:\n    sdk: flutter\n")
+        self.write("go.mod", "module example.com/app\n")
+        self.run_init("--only", "AGENTS.md")
+        text = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        section = text[text.index("## Code Readability & Structure"):text.index("## Commands")]
+        self.assertIn("- Vertical spacing:", section)
+        self.assertIn("### Go", section)
+        self.assertIn("```go\npackage main", section)
+        self.assertIn("```dart\n", section)
+        self.assertEqual(section.count("```dart"), 1)
+        self.assertIn("curly_braces_in_flow_control_structures", section)
+        self.assertLess(text.index("## Development Rules"), text.index("## Code Readability & Structure"))
+
+    def test_a_new_section_lands_after_its_predecessor_without_moving_existing_text(self):
+        original = (
+            "# Team\n\n## Tech Stack\n- Go\n\n## Development Rules\n- Ours.\n\n### Sub\n- deeper\n\n"
+            "## Commands\n- make\n\n## Project Overview\nx\n\n## Security\n- s\n\n## Documentation\n- d\n\n"
+            f"{init.BEGIN}\nold\n{init.END}\n"
+        )
+        path = self.write("AGENTS.md", original)
+        self.run_init("--only", "AGENTS.md")
+        text = path.read_text(encoding="utf-8")
+        start = text.index("## Code Readability & Structure")
+        self.assertTrue(text[:start].endswith("### Sub\n- deeper\n\n"))
+        self.assertTrue(text[start:].split("\n## ", 1)[1].startswith("Commands\n- make"))
+        inserted = text[start:text.index("## Commands")]
+        self.assertEqual(text.replace(inserted, "", 1), original)
+
+    def test_every_snippet_compiles_with_the_tools_on_this_machine(self):
+        import ast
+        import shutil
+        import subprocess
+        ast.parse((init.SNIPPETS / "python.py").read_text(encoding="utf-8"))
+        checks = {
+            "javascript.js": ("node", ["--check"], ".mjs"),
+            "go.go": ("gofmt", ["-l", "-e"], ".go"),
+            "rust.rs": ("rustc", ["--edition", "2021", "-D", "warnings", "--emit=metadata", "-o", "{out}/lib.rmeta"], ".rs"),
+            "ProfileCheck.java": ("javac", ["-Xlint:all", "-Werror", "-d", "{out}"], ".java"),
+        }
+        for name, (tool, flags, suffix) in checks.items():
+            with self.subTest(snippet=name):
+                if not shutil.which(tool):
+                    self.skipTest(f"{tool} is not installed")
+                out = self.root / f"build-{tool}"
+                out.mkdir()
+                source = out / (name if suffix == ".java" else f"snippet{suffix}")
+                source.write_bytes((init.SNIPPETS / name).read_text(encoding="utf-8").encode("utf-8"))  # LF, as gofmt expects
+                args = [tool, *(flag.replace("{out}", str(out)) for flag in flags), str(source)]
+                result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip() if tool == "gofmt" else "", "")  # gofmt lists unformatted files
 
     @unittest.skipUnless(hasattr(os, "symlink"), "no symlinks")
     def test_never_writes_through_a_link(self):

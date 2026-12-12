@@ -27,6 +27,9 @@ TODO = "TODO(shadow-init)"
 SKILL_DIR = Path(__file__).resolve().parents[1]
 RULES_FILE = SKILL_DIR / "references" / "stack-rules.json"
 DOC_TEMPLATES = SKILL_DIR / "templates" / "docs"
+SNIPPETS = SKILL_DIR / "templates" / "snippets"
+FENCES = {".ts": "ts", ".js": "js", ".py": "python", ".go": "go", ".rs": "rust", ".php": "php", ".java": "java",
+          ".kt": "kotlin", ".cs": "csharp", ".dart": "dart"}
 SKIP_DIRS = {"node_modules", "vendor", ".git", "dist", "build", "target", ".venv", "venv", "__pycache__", ".next", "references"}
 ALWAYS = ("shadow-monarch", "shadow-quality", "shadow-git", "shadow-sec", "shadow-test")
 CATEGORIES = ("Language", "Frontend", "Backend", "Mobile", "Database", "Data access", "Cache", "Queue", "Search",
@@ -143,6 +146,9 @@ SECTIONS = {
     "stack": ("Tech Stack", {"tech stack", "stack", "technology", "technologies", "technology stack"}),
     "rules": ("Development Rules", {"development rules", "rules", "coding rules", "conventions", "coding conventions",
                                     "code style", "coding standards", "guidelines", "development guidelines"}),
+    "structure": ("Code Readability & Structure", {"code readability & structure", "code readability and structure",
+                                                   "code readability", "readability", "code structure",
+                                                   "readability & structure", "readability and structure"}),
     "commands": ("Commands", {"commands", "common commands", "development commands", "scripts", "build and test",
                               "build & test", "build and test commands"}),
     "security": ("Security", {"security", "security rules", "security considerations", "security guidelines"}),
@@ -483,6 +489,19 @@ def render_sections(scan: dict, rules: dict, docs: dict[str, tuple[str, bool]]) 
             rule_lines += ["", f"### {label}", *(f"- {rule['text']}" for rule in stacks[label]["development"])]
         if stacks[label]["security"]:
             security += ["", f"### {label}", *(f"- {rule['text']}" for rule in stacks[label]["security"])]
+    structure = [f"- {rule['text']}" for rule in rules["general"]["structure"]]
+    shown: set[str] = set()
+    for label in labels:
+        stack = stacks[label]
+        example = stack.get("example")
+        fresh = example and example not in shown
+        if not stack.get("structure") and not fresh:
+            continue
+        structure += ["", f"### {label}", *(f"- {rule['text']}" for rule in stack.get("structure", []))]
+        if fresh:
+            shown.add(example)
+            code = (SNIPPETS / example).read_text(encoding="utf-8").rstrip("\n")
+            structure += ["", "Preferred shape:", "", f"```{FENCES[Path(example).suffix]}", code, "```"]
     commands = command_lines(scan["commands"])
     table = ["| When a change | Update |", "| :--- | :--- |"]
     table += [f"| {when} | {', '.join(f'`{docs[name][0]}`' for name in names)} |" for when, names in DOC_MAP]
@@ -497,6 +516,7 @@ def render_sections(scan: dict, rules: dict, docs: dict[str, tuple[str, bool]]) 
         "overview": overview,
         "stack": [f"- {line}" for line in stack_lines(found)] or [f"> {TODO}: no known framework detected; list the stack."],
         "rules": rule_lines,
+        "structure": structure,
         "commands": [f"- {line}" for line in commands] or [f"> {TODO}: list the commands to install, run, test and lint."],
         "security": security,
         "docs": documentation,
@@ -565,6 +585,46 @@ def headings(text: str) -> set[str]:
             title = re.sub(r"^[\d.\s]+", "", match.group(1)).strip(" :*_`").lower()
             keys |= {key for key, (_, names) in SECTIONS.items() if title in names}
     return keys
+
+
+def heading_spans(text: str) -> dict[str, int]:
+    """Section key -> offset where that section ends (the next heading of the same or a higher level)."""
+    found: list[tuple[int, int, str | None]] = []
+    offset, fenced = 0, False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        match = None if fenced else re.match(r"(#{1,6})\s+(.+?)\s*#*\s*$", line.rstrip("\r\n"))
+        if match:
+            title = re.sub(r"^[\d.\s]+", "", match.group(2)).strip(" :*_`").lower()
+            key = next((key for key, (_, names) in SECTIONS.items() if title in names), None)
+            found.append((offset, len(match.group(1)), key if len(match.group(1)) > 1 else None))
+        offset += len(line)
+    ends: dict[str, int] = {}
+    for index, (_, level, key) in enumerate(found):
+        if key and key not in ends:
+            later = [start for start, other, _ in found[index + 1:] if other <= level]
+            ends[key] = later[0] if later else len(text)
+    return ends
+
+
+def insert_sections(head: str, present: set[str], sections: dict[str, str], newline: str, trailing: bool) -> str:
+    """Add each missing section after the nearest earlier section the text has, else at the end. Nothing existing moves."""
+    spans = heading_spans(head)
+    order = list(SECTIONS)
+    groups: dict[int, list[str]] = {}
+    for index, key in enumerate(order):
+        if key in present:
+            continue
+        anchor = next((spans[prev] for prev in reversed(order[:index]) if prev in spans), len(head))
+        groups.setdefault(anchor, []).append(sections[key])
+    for offset in sorted(groups, reverse=True):
+        body = "\n".join(groups[offset]).replace("\n", newline)
+        chunk = joined(head[:offset], body, newline)
+        if offset < len(head) or trailing:
+            chunk += newline
+        head = head[:offset] + chunk + head[offset:]
+    return head
 
 
 def probe(line: str) -> str:
@@ -652,26 +712,26 @@ def plan_rules_file(path: Path, sections: dict[str, str], block: str, update: bo
     newline = "\r\n" if "\r\n" in text else "\n"
     outside = text if parts is None else parts[0] + parts[2]
     present = headings(outside)
-    missing = [sections[key] for key in SECTIONS if key not in present]
+    missing = [key for key in SECTIONS if key not in present]
     advice = suggestions(outside, present, sections)
-    added = "\n".join(missing).replace("\n", newline)
     actions = []
     if missing:
-        actions.append(f"add sections {', '.join(SECTIONS[key][0] for key in SECTIONS if key not in present)}")
+        actions.append(f"add sections {', '.join(SECTIONS[key][0] for key in missing)}")
+    head = text if parts is None else parts[0]
+    if missing:
+        head = insert_sections(head, present, sections, newline, trailing=parts is not None)
     if parts is None:
         actions.append("add block")
-        addition = (added + newline if added else "") + block.replace("\n", newline)
-        new = data + joined(text, addition, newline).encode("utf-8")
+        result = head + joined(head, block.replace("\n", newline), newline)
     else:
-        before, current, after = parts
+        _, current, after = parts
         fresh = block.rstrip("\n").replace("\n", newline)
         if update and fresh != current:
             actions.append("update block")
             current = fresh
-        if added:
-            before = before + joined(before, added + newline, newline)
-        bom = b"\xef\xbb\xbf" if data.startswith(b"\xef\xbb\xbf") else b""
-        new = bom + (before + current + after).encode("utf-8")
+        result = head + current + after
+    bom = b"\xef\xbb\xbf" if data.startswith(b"\xef\xbb\xbf") else b""
+    new = bom + result.encode("utf-8")
     if new == data:
         state = "keep: block already present (use --update to refresh only the block)" if not update else "keep: already current"
         return state, None, advice

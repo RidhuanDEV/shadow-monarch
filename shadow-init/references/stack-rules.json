@@ -1,261 +1,792 @@
 {
-  "_about": "Project rules shadow-init writes into AGENTS.md. Each rule is condensed from the cited Shadow Monarch guide; tests check that every cited guide and heading exists. Keys under stacks are the component labels shadow_init.py detects.",
+  "_about": "Project rules shadow-init writes into AGENTS.md. Each rule (development, structure, security) is condensed from the cited Shadow Monarch guide; tests check that every cited guide and heading exists. Keys under stacks are the component labels shadow_init.py detects. `example` names the compiled snippet in templates/snippets/ shown for that language.",
   "general": {
     "development": [
-      {"text": "Read the relevant code, contracts and `docs/` before changing behavior.", "source": "CORE.md"},
-      {"text": "Make the smallest correct change; do not refactor, rename or restyle unrelated code.", "source": "CORE.md"},
-      {"text": "Fix the root cause, not the symptom, and add a regression test for every bug fix.", "source": "CORE.md"},
-      {"text": "Write or update tests for every new feature.", "source": "TESTING.md"},
-      {"text": "Remove dead code (unused functions, types, props, imports) left by a change.", "source": "CORE.md"},
-      {"text": "Follow the versions, package manager and conventions already in this repository; do not switch package manager or add a second lockfile.", "source": "OFFICIAL-FIRST-DEPENDENCY-POLICY.md"},
-      {"text": "Avoid unnecessary dependencies: reuse what is installed, then official SDKs, then well-maintained packages.", "source": "OFFICIAL-FIRST-DEPENDENCY-POLICY.md"},
-      {"text": "Keep public APIs, schemas and events backward compatible unless the change is versioned and announced.", "source": "CORE.md"},
-      {"text": "Handle failure paths: timeouts, retries, duplicates, partial failure and cleanup.", "source": "CORE.md"}
+      {
+        "text": "Read the relevant code, contracts and `docs/` before changing behavior.",
+        "source": "CORE.md"
+      },
+      {
+        "text": "Make the smallest correct change; do not refactor, rename or restyle unrelated code.",
+        "source": "CORE.md"
+      },
+      {
+        "text": "Fix the root cause, not the symptom, and add a regression test for every bug fix.",
+        "source": "CORE.md"
+      },
+      {
+        "text": "Write or update tests for every new feature.",
+        "source": "TESTING.md"
+      },
+      {
+        "text": "Remove dead code (unused functions, types, props, imports) left by a change.",
+        "source": "CORE.md"
+      },
+      {
+        "text": "Follow the versions, package manager and conventions already in this repository; do not switch package manager or add a second lockfile.",
+        "source": "OFFICIAL-FIRST-DEPENDENCY-POLICY.md"
+      },
+      {
+        "text": "Avoid unnecessary dependencies: reuse what is installed, then official SDKs, then well-maintained packages.",
+        "source": "OFFICIAL-FIRST-DEPENDENCY-POLICY.md"
+      },
+      {
+        "text": "Keep public APIs, schemas and events backward compatible unless the change is versioned and announced.",
+        "source": "CORE.md"
+      },
+      {
+        "text": "Handle failure paths: timeouts, retries, duplicates, partial failure and cleanup.",
+        "source": "CORE.md"
+      }
     ],
     "security": [
-      {"text": "Validate all user input at every boundary with a schema; never trust the client.", "source": "SECURITY.md"},
-      {"text": "Authorize on the server for every request and every object, not only in the UI.", "source": "SECURITY.md"},
-      {"text": "Use parameterized queries or ORM bindings; never build SQL from strings.", "source": "SECURITY.md"},
-      {"text": "Never hardcode, commit or log secrets, tokens or personal data; read them from the environment or a secret manager.", "source": "SECURITY.md"},
-      {"text": "Review new dependencies before adding them and keep existing ones patched.", "source": "SECURITY.md"}
+      {
+        "text": "Validate all user input at every boundary with a schema; never trust the client.",
+        "source": "SECURITY.md"
+      },
+      {
+        "text": "Authorize on the server for every request and every object, not only in the UI.",
+        "source": "SECURITY.md"
+      },
+      {
+        "text": "Use parameterized queries or ORM bindings; never build SQL from strings.",
+        "source": "SECURITY.md"
+      },
+      {
+        "text": "Never hardcode, commit or log secrets, tokens or personal data; read them from the environment or a secret manager.",
+        "source": "SECURITY.md"
+      },
+      {
+        "text": "Review new dependencies before adding them and keep existing ones patched.",
+        "source": "SECURITY.md"
+      }
+    ],
+    "structure": [
+      {
+        "text": "Vertical spacing: separate different steps (setup, guard clauses, loops, I/O, return) with one blank line; do not write dense blocks without a break.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Keep entry points thin: `main()`, route handlers, controllers and CLI commands parse input, call one function per command or use case, and format the result. Validation and business rules go to named helpers.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Nest at most 2 to 3 levels; use early returns (guard clauses) or extract a helper before indentation goes deeper.",
+        "source": "CORE.md#4. Code quality order"
+      },
+      {
+        "text": "Name boolean predicates: a condition with more than two or three clauses becomes a well-named variable or function (for example `const canReceiveMail = ...`).",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "One step per line: store the result of an `await` or a fallible call in a variable before passing it to another call such as a parser.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Functions do one job and stay short (about 40 to 50 lines at most); the name states the intent.",
+        "source": "shadow-quality/SKILL.md"
+      },
+      {
+        "text": "The repository's formatter and linter settings win where they disagree with these rules; do not restyle code you are not changing.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      }
     ]
   },
   "stacks": {
     "TypeScript": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "Keep `strict` TypeScript: no `any`, no type assertions (`as`, `!`), no `@ts-ignore`; use `unknown` only at external boundaries and narrow it immediately with a schema or type guard.", "source": "lang-TYPESCRIPT-NODE.md#1. TypeScript rules"},
-        {"text": "Every promise is awaited, returned or explicitly handled (no floating promises); use `catch (e: unknown)` and narrow.", "source": "lang-TYPESCRIPT-NODE.md#2. Async and error handling"},
-        {"text": "No synchronous file or crypto calls on request paths.", "source": "lang-TYPESCRIPT-NODE.md#2. Async and error handling"}
+        {
+          "text": "Keep `strict` TypeScript: no `any`, no type assertions (`as`, `!`), no `@ts-ignore`; use `unknown` only at external boundaries and narrow it immediately with a schema or type guard.",
+          "source": "lang-TYPESCRIPT-NODE.md#1. TypeScript rules"
+        },
+        {
+          "text": "Every promise is awaited, returned or explicitly handled (no floating promises); use `catch (e: unknown)` and narrow.",
+          "source": "lang-TYPESCRIPT-NODE.md#2. Async and error handling"
+        },
+        {
+          "text": "No synchronous file or crypto calls on request paths.",
+          "source": "lang-TYPESCRIPT-NODE.md#2. Async and error handling"
+        }
       ],
       "security": [
-        {"text": "Validate `process.env` with a schema at startup and fail fast.", "source": "lang-TYPESCRIPT-NODE.md#8. Logging, config, security"},
-        {"text": "Avoid `innerHTML`/`dangerouslySetInnerHTML`; sanitize with DOMPurify when unavoidable. Never deep-merge untrusted objects.", "source": "lang-TYPESCRIPT-NODE.md#8. Logging, config, security"}
-      ]
+        {
+          "text": "Validate `process.env` with a schema at startup and fail fast.",
+          "source": "lang-TYPESCRIPT-NODE.md#8. Logging, config, security"
+        },
+        {
+          "text": "Avoid `innerHTML`/`dangerouslySetInnerHTML`; sanitize with DOMPurify when unavoidable. Never deep-merge untrusted objects.",
+          "source": "lang-TYPESCRIPT-NODE.md#8. Logging, config, security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Always use braces for `if`, `else`, `for`, `while` and `do`, even for one statement.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Never put `await` inside `JSON.parse()`, `JSON.stringify()` or another call's arguments; bind it to a variable first.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "No nested ternaries; use a guard clause or a named variable.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Lint support, if the team agrees: ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        }
+      ],
+      "example": "typescript.ts"
     },
     "React": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "Function components and hooks only; effects are for external synchronization and always clean up and abort stale fetches.", "source": "lang-TYPESCRIPT-NODE.md#6. React"},
-        {"text": "Use stable keys from IDs, never the array index; derive state instead of syncing copies.", "source": "lang-TYPESCRIPT-NODE.md#6. React"},
-        {"text": "Use semantic elements for accessibility; test with Testing Library queries by role and label.", "source": "lang-TYPESCRIPT-NODE.md#6. React"}
+        {
+          "text": "Function components and hooks only; effects are for external synchronization and always clean up and abort stale fetches.",
+          "source": "lang-TYPESCRIPT-NODE.md#6. React"
+        },
+        {
+          "text": "Use stable keys from IDs, never the array index; derive state instead of syncing copies.",
+          "source": "lang-TYPESCRIPT-NODE.md#6. React"
+        },
+        {
+          "text": "Use semantic elements for accessibility; test with Testing Library queries by role and label.",
+          "source": "lang-TYPESCRIPT-NODE.md#6. React"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": [
+        {
+          "text": "In a component: hooks first, then derived values, then event handlers, then the returned JSX. No nested ternaries in JSX; return early for loading and error states.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
+      ]
     },
     "Next.js": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "Server Components by default; add `\"use client\"` only where interactivity is needed.", "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"},
-        {"text": "Check the installed Next.js version's caching model before changing data fetching.", "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"}
+        {
+          "text": "Server Components by default; add `\"use client\"` only where interactivity is needed.",
+          "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"
+        },
+        {
+          "text": "Check the installed Next.js version's caching model before changing data fetching.",
+          "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"
+        }
       ],
       "security": [
-        {"text": "Server Actions and Route Handlers are public endpoints: validate input and authorize every call.", "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"},
-        {"text": "Never put secrets in `NEXT_PUBLIC_*` variables or client components.", "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"}
+        {
+          "text": "Server Actions and Route Handlers are public endpoints: validate input and authorize every call.",
+          "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"
+        },
+        {
+          "text": "Never put secrets in `NEXT_PUBLIC_*` variables or client components.",
+          "source": "lang-TYPESCRIPT-NODE.md#7. Next.js (App Router)"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Pages and layouts fetch and compose; logic sits in server-only modules.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "NestJS": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "One module per feature; thin controllers; use cases in providers; no request state in singleton providers.", "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"},
-        {"text": "Map domain errors to the error contract with exception filters.", "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"}
+        {
+          "text": "One module per feature; thin controllers; use cases in providers; no request state in singleton providers.",
+          "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"
+        },
+        {
+          "text": "Map domain errors to the error contract with exception filters.",
+          "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"
+        }
       ],
       "security": [
-        {"text": "Global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted`; Guards for authentication and roles, object-level checks in services.", "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"}
+        {
+          "text": "Global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted`; Guards for authentication and roles, object-level checks in services.",
+          "source": "lang-TYPESCRIPT-NODE.md#3. NestJS"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Controllers only validate, call one service method and map the result.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "Express": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "Forward async handler errors (wrap them on Express 4) to one central error middleware registered last.", "source": "lang-TYPESCRIPT-NODE.md#4. Express (and similar)"}
+        {
+          "text": "Forward async handler errors (wrap them on Express 4) to one central error middleware registered last.",
+          "source": "lang-TYPESCRIPT-NODE.md#4. Express (and similar)"
+        }
       ],
       "security": [
-        {"text": "Use `helmet`, body size limits, a CORS allowlist and rate limiting; never pass `req.body` straight into ORM writes.", "source": "lang-TYPESCRIPT-NODE.md#4. Express (and similar)"}
+        {
+          "text": "Use `helmet`, body size limits, a CORS allowlist and rate limiting; never pass `req.body` straight into ORM writes.",
+          "source": "lang-TYPESCRIPT-NODE.md#4. Express (and similar)"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Route handlers only validate, call one service function and map the result.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "Prisma": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "One `PrismaClient` per process; select relations deliberately to avoid N+1; use `$transaction` for multi-step writes.", "source": "lang-TYPESCRIPT-NODE.md#5. Data access"}
+        {
+          "text": "One `PrismaClient` per process; select relations deliberately to avoid N+1; use `$transaction` for multi-step writes.",
+          "source": "lang-TYPESCRIPT-NODE.md#5. Data access"
+        }
       ],
       "security": [
-        {"text": "Never call `$queryRawUnsafe` with user input; use tagged `$queryRaw`.", "source": "lang-TYPESCRIPT-NODE.md#5. Data access"}
-      ]
+        {
+          "text": "Never call `$queryRawUnsafe` with user input; use tagged `$queryRaw`.",
+          "source": "lang-TYPESCRIPT-NODE.md#5. Data access"
+        }
+      ],
+      "structure": []
     },
     "Drizzle": {
       "guide": "lang-TYPESCRIPT-NODE.md",
       "development": [
-        {"text": "Parameterized queries only; size the connection pool for database limits times instance count.", "source": "lang-TYPESCRIPT-NODE.md#5. Data access"}
+        {
+          "text": "Parameterized queries only; size the connection pool for database limits times instance count.",
+          "source": "lang-TYPESCRIPT-NODE.md#5. Data access"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": []
     },
     "Python": {
       "guide": "lang-PYTHON.md",
       "development": [
-        {"text": "Type hints on all public code, checked by mypy or pyright; Pydantic models for schemas and settings.", "source": "lang-PYTHON.md#2. Typing and data"},
-        {"text": "Catch specific exceptions only (no bare `except:`); re-raise with `from err`; no `print` in services.", "source": "lang-PYTHON.md#3. Errors"},
-        {"text": "No blocking I/O inside `async def`; always set HTTP client timeouts and reuse clients.", "source": "lang-PYTHON.md#4. Async"},
-        {"text": "Money as `Decimal`, time as timezone-aware UTC `datetime`; no mutable default arguments.", "source": "lang-PYTHON.md#2. Typing and data"}
+        {
+          "text": "Type hints on all public code, checked by mypy or pyright; Pydantic models for schemas and settings.",
+          "source": "lang-PYTHON.md#2. Typing and data"
+        },
+        {
+          "text": "Catch specific exceptions only (no bare `except:`); re-raise with `from err`; no `print` in services.",
+          "source": "lang-PYTHON.md#3. Errors"
+        },
+        {
+          "text": "No blocking I/O inside `async def`; always set HTTP client timeouts and reuse clients.",
+          "source": "lang-PYTHON.md#4. Async"
+        },
+        {
+          "text": "Money as `Decimal`, time as timezone-aware UTC `datetime`; no mutable default arguments.",
+          "source": "lang-PYTHON.md#2. Typing and data"
+        }
       ],
       "security": [
-        {"text": "No `pickle`, `yaml.load`, `eval` or `exec` on untrusted data; `subprocess` with argument lists and `shell=False`.", "source": "lang-PYTHON.md#8. Security"},
-        {"text": "Scan dependencies with `pip-audit` and code with Bandit or Ruff security rules.", "source": "lang-PYTHON.md#8. Security"}
-      ]
+        {
+          "text": "No `pickle`, `yaml.load`, `eval` or `exec` on untrusted data; `subprocess` with argument lists and `shell=False`.",
+          "source": "lang-PYTHON.md#8. Security"
+        },
+        {
+          "text": "Scan dependencies with `pip-audit` and code with Bandit or Ruff security rules.",
+          "source": "lang-PYTHON.md#8. Security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "One statement per line: no `if x: return y` on a single line.",
+          "source": "shadow-init/references/code-structure.md#3. Python"
+        },
+        {
+          "text": "Bind `await` results to a variable before parsing them (`text = await ...`, then `json.loads(text)`).",
+          "source": "shadow-init/references/code-structure.md#3. Python"
+        },
+        {
+          "text": "Use guard clauses with `return` or `continue` instead of nested `if` blocks.",
+          "source": "shadow-init/references/code-structure.md#3. Python"
+        },
+        {
+          "text": "Lint support, if the team agrees: Ruff `E701` and `C901`.",
+          "source": "shadow-init/references/code-structure.md#3. Python"
+        }
+      ],
+      "example": "python.py"
     },
     "FastAPI": {
       "guide": "lang-PYTHON.md",
       "development": [
-        {"text": "Routers per feature with `Depends` for sessions, auth and services; resources in the lifespan handler.", "source": "lang-PYTHON.md#5. FastAPI"},
-        {"text": "Separate create, update and read schemas; never return ORM models directly (use `response_model`).", "source": "lang-PYTHON.md#5. FastAPI"},
-        {"text": "Durable background work goes to a job queue, not `BackgroundTasks`.", "source": "lang-PYTHON.md#5. FastAPI"}
+        {
+          "text": "Routers per feature with `Depends` for sessions, auth and services; resources in the lifespan handler.",
+          "source": "lang-PYTHON.md#5. FastAPI"
+        },
+        {
+          "text": "Separate create, update and read schemas; never return ORM models directly (use `response_model`).",
+          "source": "lang-PYTHON.md#5. FastAPI"
+        },
+        {
+          "text": "Durable background work goes to a job queue, not `BackgroundTasks`.",
+          "source": "lang-PYTHON.md#5. FastAPI"
+        }
       ],
       "security": [
-        {"text": "Authenticate through dependencies and check object-level access in services.", "source": "lang-PYTHON.md#5. FastAPI"}
+        {
+          "text": "Authenticate through dependencies and check object-level access in services.",
+          "source": "lang-PYTHON.md#5. FastAPI"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Route handlers only parse, call a service and return; no business rules or queries in them.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "Django": {
       "guide": "lang-PYTHON.md",
       "development": [
-        {"text": "Keep views thin; use `select_related`/`prefetch_related` against N+1 and paginate every list.", "source": "lang-PYTHON.md#6. Django / DRF"},
-        {"text": "Review migrations with `sqlmigrate`; keep data migrations separate.", "source": "lang-PYTHON.md#6. Django / DRF"}
+        {
+          "text": "Keep views thin; use `select_related`/`prefetch_related` against N+1 and paginate every list.",
+          "source": "lang-PYTHON.md#6. Django / DRF"
+        },
+        {
+          "text": "Review migrations with `sqlmigrate`; keep data migrations separate.",
+          "source": "lang-PYTHON.md#6. Django / DRF"
+        }
       ],
       "security": [
-        {"text": "`DEBUG=False` and secure cookie, host and CSRF settings in production; run `manage.py check --deploy`.", "source": "lang-PYTHON.md#6. Django / DRF"},
-        {"text": "DRF serializers list explicit `fields`; permission classes plus object permissions.", "source": "lang-PYTHON.md#6. Django / DRF"}
+        {
+          "text": "`DEBUG=False` and secure cookie, host and CSRF settings in production; run `manage.py check --deploy`.",
+          "source": "lang-PYTHON.md#6. Django / DRF"
+        },
+        {
+          "text": "DRF serializers list explicit `fields`; permission classes plus object permissions.",
+          "source": "lang-PYTHON.md#6. Django / DRF"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Views only parse, call a service and return; no business rules or queries in them.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "SQLAlchemy": {
       "guide": "lang-PYTHON.md",
       "development": [
-        {"text": "2.x `select()` style, one session per unit of work, explicit loading strategy; review Alembic autogenerate output.", "source": "lang-PYTHON.md#7. SQLAlchemy (2.x style)"}
+        {
+          "text": "2.x `select()` style, one session per unit of work, explicit loading strategy; review Alembic autogenerate output.",
+          "source": "lang-PYTHON.md#7. SQLAlchemy (2.x style)"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": []
     },
     "Rust": {
       "guide": "lang-RUST.md",
       "development": [
-        {"text": "Keep `main` thin and logic in the library crate; `pub(crate)` by default; newtypes for domain values.", "source": "lang-RUST.md#1. Project layout"},
-        {"text": "`thiserror` in libraries, `anyhow` with `.context()` in binaries; no `unwrap()`/`expect()` on I/O, input, network or lock paths.", "source": "lang-RUST.md#2. Errors"},
-        {"text": "Never block the async executor or hold a `std::sync::Mutex` guard across `.await`; use bounded channels.", "source": "lang-RUST.md#4. Async (tokio)"},
-        {"text": "`unsafe` only with a `// SAFETY:` justification behind a safe wrapper.", "source": "lang-RUST.md#3. Ownership, borrowing, performance"}
+        {
+          "text": "Keep `main` thin and logic in the library crate; `pub(crate)` by default; newtypes for domain values.",
+          "source": "lang-RUST.md#1. Project layout"
+        },
+        {
+          "text": "`thiserror` in libraries, `anyhow` with `.context()` in binaries; no `unwrap()`/`expect()` on I/O, input, network or lock paths.",
+          "source": "lang-RUST.md#2. Errors"
+        },
+        {
+          "text": "Never block the async executor or hold a `std::sync::Mutex` guard across `.await`; use bounded channels.",
+          "source": "lang-RUST.md#4. Async (tokio)"
+        },
+        {
+          "text": "`unsafe` only with a `// SAFETY:` justification behind a safe wrapper.",
+          "source": "lang-RUST.md#3. Ownership, borrowing, performance"
+        }
       ],
       "security": [
-        {"text": "Run `cargo audit` or `cargo deny` in CI; keep secrets in `secrecy::SecretString`.", "source": "lang-RUST.md#7. Security"},
-        {"text": "Hash passwords with `argon2`; use `OsRng` for randomness and constant-time comparison.", "source": "lang-RUST.md#7. Security"}
-      ]
+        {
+          "text": "Run `cargo audit` or `cargo deny` in CI; keep secrets in `secrecy::SecretString`.",
+          "source": "lang-RUST.md#7. Security"
+        },
+        {
+          "text": "Hash passwords with `argon2`; use `OsRng` for randomness and constant-time comparison.",
+          "source": "lang-RUST.md#7. Security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Keep `main()` to argument parsing and dispatch; return `ExitCode` or `Result` from it.",
+          "source": "shadow-init/references/code-structure.md#5. Rust"
+        },
+        {
+          "text": "Prefer `let ... else` and `?` to nested `match` or `if let` blocks.",
+          "source": "shadow-init/references/code-structure.md#5. Rust"
+        },
+        {
+          "text": "Bind `.await?` results to a variable before passing them on.",
+          "source": "shadow-init/references/code-structure.md#5. Rust"
+        }
+      ],
+      "example": "rust.rs"
     },
     "Axum": {
       "guide": "lang-RUST.md",
       "development": [
-        {"text": "Typed extractors and shared `AppState`; `tower-http` layers for tracing, timeouts, body limits and a CORS allowlist; graceful shutdown.", "source": "lang-RUST.md#5. Web services (axum / actix-web)"},
-        {"text": "Map the app error type to responses with `IntoResponse`; log details, return safe messages.", "source": "lang-RUST.md#2. Errors"}
+        {
+          "text": "Typed extractors and shared `AppState`; `tower-http` layers for tracing, timeouts, body limits and a CORS allowlist; graceful shutdown.",
+          "source": "lang-RUST.md#5. Web services (axum / actix-web)"
+        },
+        {
+          "text": "Map the app error type to responses with `IntoResponse`; log details, return safe messages.",
+          "source": "lang-RUST.md#2. Errors"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": [
+        {
+          "text": "Handlers only extract, call a service and map the error type.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
+      ]
     },
     "Actix Web": {
       "guide": "lang-RUST.md",
       "development": [
-        {"text": "Map the app error type with `ResponseError`; separate request/response DTOs from database rows.", "source": "lang-RUST.md#5. Web services (axum / actix-web)"}
+        {
+          "text": "Map the app error type with `ResponseError`; separate request/response DTOs from database rows.",
+          "source": "lang-RUST.md#5. Web services (axum / actix-web)"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": []
     },
     "SQLx": {
       "guide": "lang-RUST.md",
       "development": [
-        {"text": "Compile-time checked `query!`/`query_as!` with offline data for CI; migrations with `sqlx migrate`; never `format!` SQL.", "source": "lang-RUST.md#6. Data access"}
+        {
+          "text": "Compile-time checked `query!`/`query_as!` with offline data for CI; migrations with `sqlx migrate`; never `format!` SQL.",
+          "source": "lang-RUST.md#6. Data access"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": []
     },
     "Go": {
       "guide": "lang-GO.md",
       "development": [
-        {"text": "Always handle `err`; wrap with `%w` and check with `errors.Is`/`errors.As`; log or return, not both.", "source": "lang-GO.md#2. Errors"},
-        {"text": "`ctx context.Context` first on anything doing I/O; propagate it and set deadlines.", "source": "lang-GO.md#3. context.Context"},
-        {"text": "Every goroutine has an owner, a stop signal and error reporting; bound concurrency; run tests with `-race`.", "source": "lang-GO.md#4. Concurrency"},
-        {"text": "Set HTTP server timeouts and never use `http.DefaultClient` for outbound calls.", "source": "lang-GO.md#5. HTTP services"}
+        {
+          "text": "Always handle `err`; wrap with `%w` and check with `errors.Is`/`errors.As`; log or return, not both.",
+          "source": "lang-GO.md#2. Errors"
+        },
+        {
+          "text": "`ctx context.Context` first on anything doing I/O; propagate it and set deadlines.",
+          "source": "lang-GO.md#3. context.Context"
+        },
+        {
+          "text": "Every goroutine has an owner, a stop signal and error reporting; bound concurrency; run tests with `-race`.",
+          "source": "lang-GO.md#4. Concurrency"
+        },
+        {
+          "text": "Set HTTP server timeouts and never use `http.DefaultClient` for outbound calls.",
+          "source": "lang-GO.md#5. HTTP services"
+        }
       ],
       "security": [
-        {"text": "Placeholders in SQL only; limit request bodies with `http.MaxBytesReader`; run `govulncheck`.", "source": "lang-GO.md#6. Data access"}
-      ]
+        {
+          "text": "Placeholders in SQL only; limit request bodies with `http.MaxBytesReader`; run `govulncheck`.",
+          "source": "lang-GO.md#6. Data access"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Handle each error right after the call with `if err != nil { return ... }` and keep the happy path unindented.",
+          "source": "shadow-init/references/code-structure.md#4. Go"
+        },
+        {
+          "text": "`main()` only wires dependencies and calls `run()`, which returns an exit code or error.",
+          "source": "shadow-init/references/code-structure.md#4. Go"
+        },
+        {
+          "text": "Lint support, if the team agrees: golangci-lint `nestif` and `gocognit`.",
+          "source": "shadow-init/references/code-structure.md#4. Go"
+        }
+      ],
+      "example": "go.go"
     },
     "PHP": {
       "guide": "lang-PHP-LARAVEL.md",
       "development": [
-        {"text": "`declare(strict_types=1);` in new files with typed properties, parameters and returns.", "source": "lang-PHP-LARAVEL.md#1. Project structure"}
+        {
+          "text": "`declare(strict_types=1);` in new files with typed properties, parameters and returns.",
+          "source": "lang-PHP-LARAVEL.md#1. Project structure"
+        }
       ],
       "security": [
-        {"text": "Never `unserialize()` untrusted data or call `eval`/`exec`/`shell_exec`; run `composer audit`.", "source": "lang-PHP-LARAVEL.md#7. Security"}
-      ]
+        {
+          "text": "Never `unserialize()` untrusted data or call `eval`/`exec`/`shell_exec`; run `composer audit`.",
+          "source": "lang-PHP-LARAVEL.md#7. Security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "`declare(strict_types=1);` and braces on every control structure.",
+          "source": "shadow-init/references/code-structure.md#6. PHP"
+        },
+        {
+          "text": "Guard clauses at the top of methods.",
+          "source": "shadow-init/references/code-structure.md#6. PHP"
+        }
+      ],
+      "example": "php.php"
     },
     "Laravel": {
       "guide": "lang-PHP-LARAVEL.md",
       "development": [
-        {"text": "Thin controllers: Form Requests validate, Policies authorize, Actions/Services hold logic, API Resources shape output.", "source": "lang-PHP-LARAVEL.md#1. Project structure"},
-        {"text": "Call `env()` only inside `config/` files.", "source": "lang-PHP-LARAVEL.md#1. Project structure"},
-        {"text": "Eager load against N+1, paginate lists, and never edit an applied migration.", "source": "lang-PHP-LARAVEL.md#3. Eloquent and database"},
-        {"text": "Queued jobs are idempotent, set tries/backoff/timeout and dispatch after commit.", "source": "lang-PHP-LARAVEL.md#5. Queues, jobs, scheduling"}
+        {
+          "text": "Thin controllers: Form Requests validate, Policies authorize, Actions/Services hold logic, API Resources shape output.",
+          "source": "lang-PHP-LARAVEL.md#1. Project structure"
+        },
+        {
+          "text": "Call `env()` only inside `config/` files.",
+          "source": "lang-PHP-LARAVEL.md#1. Project structure"
+        },
+        {
+          "text": "Eager load against N+1, paginate lists, and never edit an applied migration.",
+          "source": "lang-PHP-LARAVEL.md#3. Eloquent and database"
+        },
+        {
+          "text": "Queued jobs are idempotent, set tries/backoff/timeout and dispatch after commit.",
+          "source": "lang-PHP-LARAVEL.md#5. Queues, jobs, scheduling"
+        }
       ],
       "security": [
-        {"text": "Use `$request->validated()`, never `$request->all()`, in create/update; `$fillable` allowlists on models.", "source": "lang-PHP-LARAVEL.md#2. Validation and mass assignment"},
-        {"text": "Policies on every resource action; `APP_DEBUG=false` in production; `{!! !!}` only for sanitized HTML.", "source": "lang-PHP-LARAVEL.md#7. Security"}
+        {
+          "text": "Use `$request->validated()`, never `$request->all()`, in create/update; `$fillable` allowlists on models.",
+          "source": "lang-PHP-LARAVEL.md#2. Validation and mass assignment"
+        },
+        {
+          "text": "Policies on every resource action; `APP_DEBUG=false` in production; `{!! !!}` only for sanitized HTML.",
+          "source": "lang-PHP-LARAVEL.md#7. Security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "One action per controller method, a few lines long, delegating to an Action or Service.",
+          "source": "shadow-init/references/code-structure.md#10. Frameworks"
+        }
       ]
     },
     "Java": {
       "guide": "lang-JAVA-KOTLIN.md",
       "development": [
-        {"text": "Package by feature; constructor injection only; DTOs as records, never JPA entities in APIs.", "source": "lang-JAVA-KOTLIN.md#1. Project layout"},
-        {"text": "LAZY associations with deliberate fetching; `open-in-view=false`; `ddl-auto=validate` with Flyway or Liquibase.", "source": "lang-JAVA-KOTLIN.md#3. JPA / Hibernate"}
+        {
+          "text": "Package by feature; constructor injection only; DTOs as records, never JPA entities in APIs.",
+          "source": "lang-JAVA-KOTLIN.md#1. Project layout"
+        },
+        {
+          "text": "LAZY associations with deliberate fetching; `open-in-view=false`; `ddl-auto=validate` with Flyway or Liquibase.",
+          "source": "lang-JAVA-KOTLIN.md#3. JPA / Hibernate"
+        }
       ],
       "security": [
-        {"text": "Deny by default in `SecurityFilterChain`; method security plus object-level checks; expose only health and info on Actuator.", "source": "lang-JAVA-KOTLIN.md#6. Security (Spring Security 6)"}
-      ]
+        {
+          "text": "Deny by default in `SecurityFilterChain`; method security plus object-level checks; expose only health and info on Actuator.",
+          "source": "lang-JAVA-KOTLIN.md#6. Security (Spring Security 6)"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Braces on every `if`, `else`, `for` and `while`, even for one statement.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "`main` delegates to a `run` method that returns an exit code; services hold the logic.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "Lint support, if the team agrees: Checkstyle `NeedBraces` and `NestedIfDepth`.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        }
+      ],
+      "example": "ProfileCheck.java"
     },
     "Kotlin": {
       "guide": "lang-JAVA-KOTLIN.md",
       "development": [
-        {"text": "Avoid `!!`; structured coroutines only (no `GlobalScope`), `Dispatchers.IO` for blocking calls.", "source": "lang-JAVA-KOTLIN.md#4. Concurrency"}
+        {
+          "text": "Avoid `!!`; structured coroutines only (no `GlobalScope`), `Dispatchers.IO` for blocking calls.",
+          "source": "lang-JAVA-KOTLIN.md#4. Concurrency"
+        }
       ],
-      "security": []
+      "security": [],
+      "structure": [
+        {
+          "text": "Braces on every `if`, `else`, `for` and `while`, even for one statement.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "Prefer `?: return` guards to nested `if` blocks.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "Lint support, if the team agrees: detekt `NestedBlockDepth`.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        }
+      ],
+      "example": "kotlin.kt"
     },
     "Flutter": {
       "guide": "lang-DART-FLUTTER.md",
       "development": [
-        {"text": "Feature-first layers; business logic outside widgets; immutable models, no raw `Map<String, dynamic>` across the app.", "source": "lang-DART-FLUTTER.md#1. Project structure"},
-        {"text": "Dispose controllers and subscriptions; check `mounted` before using `context` after `await`.", "source": "lang-DART-FLUTTER.md#2. State management"},
-        {"text": "Theme tokens instead of hardcoded colors and sizes; support text scaling, semantics and 48dp touch targets.", "source": "lang-DART-FLUTTER.md#5. UX specifics (see DESIGN.md)"}
+        {
+          "text": "Feature-first layers; business logic outside widgets; immutable models, no raw `Map<String, dynamic>` across the app.",
+          "source": "lang-DART-FLUTTER.md#1. Project structure"
+        },
+        {
+          "text": "Dispose controllers and subscriptions; check `mounted` before using `context` after `await`.",
+          "source": "lang-DART-FLUTTER.md#2. State management"
+        },
+        {
+          "text": "Theme tokens instead of hardcoded colors and sizes; support text scaling, semantics and 48dp touch targets.",
+          "source": "lang-DART-FLUTTER.md#5. UX specifics (see DESIGN.md)"
+        }
       ],
       "security": [
-        {"text": "No privileged secrets in the app bundle; tokens in `flutter_secure_storage`, never `SharedPreferences`.", "source": "lang-DART-FLUTTER.md#6. Security and data"}
-      ]
+        {
+          "text": "No privileged secrets in the app bundle; tokens in `flutter_secure_storage`, never `SharedPreferences`.",
+          "source": "lang-DART-FLUTTER.md#6. Security and data"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Braces on every control flow statement (lint `curly_braces_in_flow_control_structures`).",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "Bind `await` results before decoding them.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "Extract a widget when `build()` nests deeper than three layout levels or mixes several concerns.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        }
+      ],
+      "example": "dart.dart"
     },
     ".NET": {
       "guide": "lang-DOTNET.md",
       "development": [
-        {"text": "Async all the way (no `.Result`/`.Wait()`); pass `CancellationToken` through every layer.", "source": "lang-DOTNET.md#3. Async/await"},
-        {"text": "Never inject a scoped `DbContext` into a singleton; validate options on start.", "source": "lang-DOTNET.md#2. Dependency injection lifetimes"},
-        {"text": "`ProblemDetails` for errors; bind to DTOs, never entities; `AsNoTracking` and pagination for reads.", "source": "lang-DOTNET.md#4. Errors and API responses"}
+        {
+          "text": "Async all the way (no `.Result`/`.Wait()`); pass `CancellationToken` through every layer.",
+          "source": "lang-DOTNET.md#3. Async/await"
+        },
+        {
+          "text": "Never inject a scoped `DbContext` into a singleton; validate options on start.",
+          "source": "lang-DOTNET.md#2. Dependency injection lifetimes"
+        },
+        {
+          "text": "`ProblemDetails` for errors; bind to DTOs, never entities; `AsNoTracking` and pagination for reads.",
+          "source": "lang-DOTNET.md#4. Errors and API responses"
+        }
       ],
       "security": [
-        {"text": "Policy and resource-based authorization; never `FromSqlRaw` with concatenated input; no secrets in `appsettings.json`.", "source": "lang-DOTNET.md#7. Security"}
-      ]
+        {
+          "text": "Policy and resource-based authorization; never `FromSqlRaw` with concatenated input; no secrets in `appsettings.json`.",
+          "source": "lang-DOTNET.md#7. Security"
+        }
+      ],
+      "structure": [
+        {
+          "text": "Braces on every control statement (`csharp_prefer_braces = true`, rule `IDE0011`, if the team agrees).",
+          "source": "shadow-init/references/code-structure.md#8. C# / .NET"
+        },
+        {
+          "text": "Store `await` results in variables before deserializing them; pass `CancellationToken` through.",
+          "source": "shadow-init/references/code-structure.md#8. C# / .NET"
+        },
+        {
+          "text": "Use pattern matching for argument and state dispatch instead of nested `if` blocks.",
+          "source": "shadow-init/references/code-structure.md#8. C# / .NET"
+        }
+      ],
+      "example": "csharp.cs"
     },
     "Redis": {
       "guide": null,
       "development": [
-        {"text": "Every cache key has a namespace (and tenant where relevant) and a TTL; define how each key is invalidated.", "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"},
-        {"text": "The app must keep working, possibly slower, when Redis is unavailable.", "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"}
+        {
+          "text": "Every cache key has a namespace (and tenant where relevant) and a TTL; define how each key is invalidated.",
+          "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"
+        },
+        {
+          "text": "The app must keep working, possibly slower, when Redis is unavailable.",
+          "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"
+        }
       ],
       "security": [
-        {"text": "Put the tenant in every key that holds tenant data so one tenant can never read another's cache entry.", "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"}
-      ]
+        {
+          "text": "Put the tenant in every key that holds tenant data so one tenant can never read another's cache entry.",
+          "source": "shadow-cache/references/02-redis-l1-l2-and-tenant-partitioning.md"
+        }
+      ],
+      "structure": []
     },
     "Docker": {
       "guide": null,
       "development": [
-        {"text": "Multi-stage images running as a non-root user; pin base image versions.", "source": "shadow-ops/references/01-DOCKER-AND-COMPOSE-PRODUCTION.md"}
+        {
+          "text": "Multi-stage images running as a non-root user; pin base image versions.",
+          "source": "shadow-ops/references/01-DOCKER-AND-COMPOSE-PRODUCTION.md"
+        }
       ],
       "security": [
-        {"text": "No secrets in images, build args or committed compose files; use environment or secret mounts.", "source": "shadow-ops/references/vendor/OWASP_Secrets_Management_Cheat_Sheet.md"}
-      ]
+        {
+          "text": "No secrets in images, build args or committed compose files; use environment or secret mounts.",
+          "source": "shadow-ops/references/vendor/OWASP_Secrets_Management_Cheat_Sheet.md"
+        }
+      ],
+      "structure": []
+    },
+    "JavaScript": {
+      "guide": "lang-TYPESCRIPT-NODE.md",
+      "development": [],
+      "security": [],
+      "structure": [
+        {
+          "text": "Always use braces for `if`, `else`, `for`, `while` and `do`, even for one statement.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Never put `await` inside `JSON.parse()`, `JSON.stringify()` or another call's arguments; bind it to a variable first.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "No nested ternaries; use a guard clause or a named variable.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Lint support, if the team agrees: ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        }
+      ],
+      "example": "javascript.js"
+    },
+    "Dart": {
+      "guide": "lang-DART-FLUTTER.md",
+      "development": [],
+      "security": [],
+      "structure": [
+        {
+          "text": "Braces on every control flow statement (lint `curly_braces_in_flow_control_structures`).",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "Bind `await` results before decoding them.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        }
+      ],
+      "example": "dart.dart"
     }
   }
 }
