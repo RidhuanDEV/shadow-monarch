@@ -1,7 +1,8 @@
 # Menu Shadow Prompt
 
-Sumber tunggal menu. Format: `## ID | single|multi | pertanyaan`, lalu `- label | load: skill, skill | next: ID`.
-`load` dan `next` boleh tidak ada. Pertanyaan pertama adalah `Q1`. Setiap pertanyaan memuat 2 sampai 4 pilihan.
+Sumber tunggal menu. Format: `## ID | single|multi | pertanyaan`, lalu `- label | load: skill, skill | refs: skill:kode, skill:kode | next: ID`.
+`load`, `refs`, dan `next` boleh tidak ada. `refs` menunjuk berkas di `references/` milik skill itu: `kode` adalah awal nama
+berkas (misalnya `shadow-ai-eng:16`) atau nama tanpa `.md` (misalnya `shadow-idds:setup`). Skill tanpa `refs` dibaca lewat Reference Guide-nya. Pertanyaan pertama adalah `Q1`. Setiap pertanyaan memuat 2 sampai 4 pilihan.
 
 ## Q1 | single | Mau mengerjakan apa?
 - Produk dan tampilan | next: A
@@ -61,10 +62,38 @@ Sumber tunggal menu. Format: `## ID | single|multi | pertanyaan`, lalu `- label 
 - Antrean, retry, dan job | load: shadow-concurrency | next: RISK
 - Realtime, WebSocket, atau SSE | load: shadow-realtime | next: RISK
 
-## B4 | single | Pekerjaan AI yang mana?
-- Bangun fitur LLM, agen, atau MCP | load: shadow-ai-eng | next: RISK
-- Evaluasi jawaban dan RAG | load: shadow-eval
-- Cek dokumentasi pustaka terbaru | load: context7
+## B4 | single | Pekerjaan AI atau ML yang mana?
+- ML dan deep learning | next: B4A
+- Adaptasi model | next: B4B
+- LLM, RAG, dan agen | next: B4C
+- Serving dan MLOps | next: B4E
+
+## B4A | single | Yang mana?
+- Data, kebocoran data, dan pembagian set | load: shadow-ai-eng | refs: shadow-ai-eng:07 | next: RISK
+- Validasi, metrik, dan kalibrasi | load: shadow-ai-eng | refs: shadow-ai-eng:08
+- File model, reproduksibilitas, dan serving model | load: shadow-ai-eng | refs: shadow-ai-eng:09 | next: RISK
+- Training deep learning, GPU, dan checkpoint | load: shadow-ai-eng | refs: shadow-ai-eng:10, shadow-ai-eng:11, shadow-ai-eng:12
+
+## B4B | single | Yang mana?
+- Fine-tuning LLM (LoRA, QLoRA) | load: shadow-ai-eng | refs: shadow-ai-eng:13
+- Preferensi dan post-training (DPO, GRPO) | load: shadow-ai-eng | refs: shadow-ai-eng:14
+- Dataset, embedding, dan reranker | load: shadow-ai-eng, shadow-search | refs: shadow-ai-eng:15
+
+## B4C | single | Yang mana?
+- Gateway LLM, structured output, dan tool | load: shadow-ai-eng | refs: shadow-ai-eng:01, shadow-ai-eng:02 | next: RISK
+- Agen, memori, dan MCP | load: shadow-ai-eng | refs: shadow-ai-eng:03, shadow-ai-eng:06 | next: RISK
+- RAG hybrid dan streaming | load: shadow-ai-eng, shadow-search | refs: shadow-ai-eng:04, shadow-ai-eng:05 | next: RISK
+- RAG lanjutan | next: B4D
+
+## B4D | single | RAG lanjutan yang mana?
+- Agentic RAG | load: shadow-ai-eng, shadow-search, shadow-eval | refs: shadow-ai-eng:16 | next: RISK
+- Parsing dokumen dan chunking | load: shadow-ai-eng, shadow-search | refs: shadow-ai-eng:17
+- GraphRAG dan pertanyaan lintas dokumen | load: shadow-ai-eng | refs: shadow-ai-eng:18
+
+## B4E | single | Yang mana?
+- Serving LLM dengan vLLM | load: shadow-ai-eng, shadow-ops | refs: shadow-ai-eng:19 | next: RISK
+- Pelacakan eksperimen dan registry model | load: shadow-ai-eng | refs: shadow-ai-eng:20
+- Monitoring, drift, dan rilis model | load: shadow-ai-eng, shadow-observe | refs: shadow-ai-eng:21
 
 ## C | single | Mutu, keamanan, atau operasi, bagian mana?
 - Perbaiki kode | next: C1
@@ -100,7 +129,11 @@ Sumber tunggal menu. Format: `## ID | single|multi | pertanyaan`, lalu `- label 
 - Kebutuhan, jadwal, atau tender | next: D1
 - Dokumen dan serah terima | next: D2
 - Sistem lama dan portofolio | next: D3
-- Tugas lintas bidang | load: shadow-monarch | next: RISK
+- Tugas lintas bidang atau dokumentasi pustaka | next: D4
+
+## D4 | single | Yang mana?
+- Beberapa bidang sekaligus | load: shadow-monarch | next: RISK
+- Cek dokumentasi resmi pustaka atau API terbaru | load: context7
 
 ## D1 | single | Yang mana?
 - Gali kebutuhan, PRD, atau SRS | load: shadow-discovery | next: CLIENT
@@ -118,7 +151,7 @@ Sumber tunggal menu. Format: `## ID | single|multi | pertanyaan`, lalu `- label 
 - Portofolio TI instansi atau enterprise | load: shadow-ea | next: CLIENT
 
 ## CLIENT | single | Untuk siapa hasilnya?
-- Instansi pemerintah | load: shadow-idds | next: RISK
+- Instansi pemerintah | load: shadow-idds | refs: shadow-idds:setup, shadow-idds:components | next: RISK
 - Perusahaan swasta | next: RISK
 - Produk internal atau pribadi | next: RISK
 

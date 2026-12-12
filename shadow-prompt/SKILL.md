@@ -17,10 +17,11 @@ the choice of skills does not depend on the router guessing.
    python "<skills>/shadow-prompt/scripts/prompt_menu.py" show 1 1 1
    ```
    Without Python, follow the `next:` links in MENU.md by hand and add up the `load:` entries.
-3. When the menu ends, ask the user for the task itself in one sentence if they have not given it, with the stack and
-   what "done" looks like.
-4. Open every `SKILL.md` in the final list, then the references each one points to for this task, before producing
-   anything. End with the load receipt.
+3. When the menu ends, the script returns `load` (skills), `references` (exact files) and a `brief`. Fill the brief
+   with the user: ask for each missing line, one at a time, and keep lines they already gave. Show the finished
+   prompt in one block and let them correct it.
+4. Open every `SKILL.md` in `load` and every file in `references` before producing anything. Skills without listed
+   references are read through their Reference Guide. End with the load receipt.
 
 ## Rules
 

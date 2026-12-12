@@ -45,6 +45,19 @@ class MenuTests(unittest.TestCase):
         self.assertIn("shadow-concurrency", result["load"])
         self.assertIn("shadow-privacy", result["load"])
 
+    def test_references_resolve_and_are_returned_with_a_brief(self):
+        result = prompt_menu.walk(QUESTIONS, ["2", "4", "3", "4", "1", "4"])
+        self.assertTrue(result["done"])
+        self.assertEqual(["shadow-ai-eng", "shadow-search", "shadow-eval"], result["load"][:3])
+        self.assertEqual(1, len(result["references"]))
+        self.assertTrue(result["references"][0].startswith("shadow-ai-eng/references/16-"))
+        self.assertTrue(len(result["brief"]) >= 5)
+
+    def test_every_layered_reference_is_reachable(self):
+        for name in sorted((ROOT / "shadow-ai-eng" / "references").glob("*.md")):
+            with self.subTest(reference=name.name):
+                self.assertFalse([p for p in prompt_menu.problems(QUESTIONS, SKILLS) if name.name in p])
+
     def test_bad_answers_are_rejected(self):
         for answers in (["9"], ["0"], ["x"], ["1,2"], ["3", "1", "1", "1"]):
             with self.assertRaises(ValueError, msg=answers):

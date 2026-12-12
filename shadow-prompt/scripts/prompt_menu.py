@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Walk the Shadow Prompt menu in references/MENU.md and turn answers into a load list.
 
-  prompt_menu.py show [answer ...]   next question, or the final load list when the menu ends
+  prompt_menu.py show [answer ...]   next question, or the final skill and reference list plus a prompt brief
   prompt_menu.py check               validate the menu against the skills folder
 
 Answers are option numbers in the order asked; a multi question takes `1,3`.
@@ -16,6 +16,14 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
+BRIEF = [
+    "Tujuan: apa hasil yang diharapkan, dalam satu kalimat",
+    "Konteks: bahasa dan stack, versi, proyek atau klien, bagian kode atau berkas yang terkait",
+    "Data dan sumber: berkas, tabel, tautan, atau contoh yang boleh dipakai",
+    "Batasan: yang tidak boleh diubah, izin yang belum diberikan, tenggat",
+    "Selesai bila: tes atau bukti apa yang harus terlihat",
+    "Bentuk jawaban: ringkas, rencana dulu, atau langsung dikerjakan",
+]
 MENU = SKILL / "references" / "MENU.md"
 HEADING = re.compile(r"^## (?P<id>[A-Z][A-Z0-9]*) \| (?P<mode>single|multi) \| (?P<text>.+)$")
 
@@ -34,11 +42,13 @@ def parse(text: str) -> dict[str, dict]:
             raise ValueError(f"bad question heading: {line}")
         elif line.startswith("- ") and current is not None:
             label, *fields = [part.strip() for part in line[2:].split("|")]
-            option = {"label": label, "load": [], "next": None}
+            option = {"label": label, "load": [], "refs": [], "next": None}
             for field in fields:
                 key, _, value = field.partition(":")
                 if key == "load":
                     option["load"] = [item.strip() for item in value.split(",") if item.strip()]
+                elif key == "refs":
+                    option["refs"] = [item.strip() for item in value.split(",") if item.strip()]
                 elif key == "next":
                     option["next"] = value.strip()
                 else:
@@ -47,8 +57,17 @@ def parse(text: str) -> dict[str, dict]:
     return questions
 
 
+def resolve_ref(token: str, skills_root: Path) -> list[Path]:
+    """Files a `skill:code` reference points to. Exactly one is expected."""
+    skill, _, code = token.partition(":")
+    folder = skills_root / skill / "references"
+    if not skill or not code or not folder.is_dir():
+        return []
+    return sorted(path for path in folder.glob("*.md") if path.stem == code or path.name.startswith(code + "-"))
+
+
 def walk(questions: dict[str, dict], answers: list[str]) -> dict:
-    question_id, load = "Q1", []
+    question_id, load, refs = "Q1", [], []
     for position, answer in enumerate(answers, start=1):
         if question_id is None:
             raise ValueError(f"answer {position} given after the menu ended")
@@ -65,12 +84,14 @@ def walk(questions: dict[str, dict], answers: list[str]) -> dict:
         for pick in sorted(set(picks)):
             option = question["options"][pick - 1]
             load.extend(name for name in option["load"] if name not in load)
+            refs.extend(token for token in option["refs"] if token not in refs)
             following = following or option["next"]
         question_id = following
     if question_id is None:
-        return {"done": True, "load": load}
+        paths = [path.relative_to(SKILL.parent).as_posix() for token in refs for path in resolve_ref(token, SKILL.parent)]
+        return {"done": True, "load": load, "references": paths, "brief": BRIEF}
     question = questions[question_id]
-    return {"done": False, "load": load, "question": {"id": question_id, "mode": question["mode"],
+    return {"done": False, "load": load, "references": refs, "question": {"id": question_id, "mode": question["mode"],
             "text": question["text"], "options": [option["label"] for option in question["options"]]}}
 
 
@@ -78,6 +99,8 @@ def problems(questions: dict[str, dict], skills: set[str]) -> list[str]:
     found: list[str] = []
     reached: set[str] = set()
     loadable: set[str] = set()
+    skills_root = SKILL.parent
+    referenced: set[str] = set()
 
     def visit(question_id: str, trail: tuple[str, ...]) -> None:
         if question_id in trail:
@@ -89,6 +112,10 @@ def problems(questions: dict[str, dict], skills: set[str]) -> list[str]:
         reached.add(question_id)
         for option in questions[question_id]["options"]:
             loadable.update(option["load"])
+            for token in option["refs"]:
+                referenced.add(token)
+                if len(resolve_ref(token, skills_root)) != 1:
+                    found.append(f"reference {token} does not resolve to exactly one file")
             if option["next"]:
                 visit(option["next"], trail + (question_id,))
 
@@ -99,6 +126,10 @@ def problems(questions: dict[str, dict], skills: set[str]) -> list[str]:
     found += [f"unreachable question {name}" for name in sorted(set(questions) - reached)]
     found += [f"unknown skill {name}" for name in sorted(loadable - skills)]
     found += [f"skill not on any path: {name}" for name in sorted(skills - loadable - {SKILL.name})]
+    layered = sorted((skills_root / "shadow-ai-eng" / "references").glob("*.md"))
+    for path in layered:
+        if not any(path in resolve_ref(token, skills_root) for token in referenced):
+            found.append(f"reference not on any path: shadow-ai-eng/references/{path.name}")
     return found
 
 
