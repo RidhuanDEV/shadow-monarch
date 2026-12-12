@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `shadow-ai-eng` is now layered into six layers with 21 references: data and classical ML, deep learning, model adaptation, AI engineering, advanced RAG (agentic, parsing, GraphRAG), and serving and MLOps.
 - New skill `shadow-prompt`: a question menu whose answers map to a fixed skill load list.
 - New skill `shadow-idds`: government web UI on the INA Digital Design System, with a report-only checker.
 - Mandatory Route Protocol in `GLOBAL.md`: route, ask with a question when the next step is open, load, print a receipt.

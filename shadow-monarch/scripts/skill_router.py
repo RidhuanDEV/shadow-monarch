@@ -923,6 +923,12 @@ ROUTING_RULES += [
         ("shadow-idds", ("FRONTEND.md",),
          r"\bidds\b|\binagov\b|\bina\s*digital\b|\bdesign\s+system\s+(?:pemerintah|kementerian|instansi)\b"),
         ("shadow-prompt", (), r"\bshadow[- ]prompt\b|\bmenu\s+prompt\b"),
+        ("shadow-ai-eng", ("AI-LLM.md",),
+         r"\b(?:pytorch|scikit[- ]?learn|sklearn|xgboost|lightgbm)\b|\bcuda\s+out\s+of\s+memory\b|"
+         r"\b(?:train|training|latih|melatih)\s+(?:a\s+|the\s+|sebuah\s+)?(?:ml\s+|deep\s+learning\s+)?model\b|"
+         r"\boverfit(?:ting)?\b|\bdeep\s+learning\b|\bmachine\s+learning\b|"
+         r"\bvllm\b|\bagentic\s+rag\b|\bgraphrag\b|\bmlflow\b|\b(?:latih|melatih|train(?:ing)?)\s+(?:(?:an?|the|model|ulang|custom|fine-?tuned)\s+)*(?:embedding|reranker)\b|"
+         r"\b(?:model|data|concept)\s+drift\b|\bdrift\b[^\n.]{0,25}\bmodel\b"),
         ("shadow-ops", ("DEVOPS.md",),
          r"\b(?:bersihkan|hapus|clean\s*up)\b[^\n.]{0,40}\b(?:folder|direktori|build)\b[^\n.]{0,30}\bserver\b"),
     )

@@ -36,6 +36,15 @@ The MIT sources above are used under this permission notice:
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## Adapted ML and deep learning guidance
+
+`shadow-ai-eng/references/07` to `21` are written mainly from official documentation. A few ideas (order of training work, out-of-memory order, pretrained choice table, memory estimator, fine-tuning and serving starting points). Two skills of the Orchestra repository, `unsloth` and `sglang`, were excluded after the security scan flagged them are rewritten from the repositories below; no file was copied.
+
+| Upstream repository | Commit | Licence |
+| --- | --- | --- |
+| [Orchestra-Research/AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs) | `773a52944b` | MIT, Copyright (c) 2025 Claude AI Research Skills Contributors |
+| [huggingface/skills](https://github.com/huggingface/skills) | `b6c2970abe` | Apache-2.0 |
+
 ## Borrowed skill packs
 
 Copied as pinned reference material under `<skill>/references/external-upstreams/`, each with its licence file. Commits and file digests are locked in `<skill>/UPSTREAM_PROVENANCE.json`. Copyright stays with the authors.
