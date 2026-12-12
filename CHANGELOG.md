@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `shadow-init` writes concrete project rules into `AGENTS.md` (overview, tech stack, per-stack development and security rules, commands, documentation map) above the optional Shadow block, makes `CLAUDE.md` import `AGENTS.md`, and creates missing `docs/` starters (PRD, SRS, architecture, ERD, API, security, testing, deployment). Existing sections and documents are never changed; missing rules are suggested for the agent to merge.
 - `shadow-ai-eng` is now layered into six layers with 21 references: data and classical ML, deep learning, model adaptation, AI engineering, advanced RAG (agentic, parsing, GraphRAG), and serving and MLOps.
 - New skill `shadow-prompt`: a question menu whose answers map to a fixed skill load list.
 - New skill `shadow-idds`: government web UI on the INA Digital Design System, with a report-only checker.

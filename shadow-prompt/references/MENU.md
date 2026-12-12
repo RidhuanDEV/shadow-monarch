@@ -32,7 +32,7 @@ berkas (misalnya `shadow-ai-eng:16`) atau nama tanpa `.md` (misalnya `shadow-idd
 - Mulai proyek baru | load: shadow-bootstrap | next: CLIENT
 - Rilis atau fitur mobile | load: shadow-mobile | next: CLIENT
 - Rancang arsitektur | load: shadow-architect | next: CLIENT
-- Siapkan AGENTS.md atau CLAUDE.md proyek | load: shadow-init
+- Siapkan AGENTS.md, CLAUDE.md dan docs/ awal proyek | load: shadow-init
 
 ## A4 | single | Pemasaran yang mana?
 - Halaman penjualan atau kampanye | load: shadow-marketing

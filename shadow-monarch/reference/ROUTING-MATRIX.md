@@ -107,7 +107,7 @@
 | | `/shadow-plan` | P0 | Epic -> User Story -> Task breakdown, acyclic DAG (`sprint_dag_verifier.py`), DoR/DoD & `[APPROVAL-REQUIRED]` tagging |
 | | `/shadow-bootstrap` | P0 | Zero-to-runnable project scaffold (strict TS/lint, env validation, DB/ORM, Docker dev, CI, seed) |
 | | `/shadow-design` | P1 | Design system tokens, user flows, wireframe specs, 9-state component contracts & Human-AI UX |
-| | `/shadow-init` | P2 | Optional AGENTS.md / CLAUDE.md context per detected stack; append only |
+| | `/shadow-init` | P2 | AGENTS.md project rules per detected stack, optional Shadow block, CLAUDE.md import, missing docs/ starters; additive only |
 | | `/shadow-prompt` | P2 | Question menu that maps answers to a fixed skill load list |
 | | `/shadow-idds` | P2 | Indonesian government UI on the INA Digital Design System |
 | | `/shadow-pentest` | P1 | Authorized penetration testing on localhost, sandbox or approved staging, with a scope gate |
