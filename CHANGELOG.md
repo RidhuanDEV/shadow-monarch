@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `shadow-init` structure rules are object-oriented by default (service classes with constructor-injected interfaces; structs and traits in Go and Rust; function components in React UI) and limit lines to 80 columns, with one argument or property per line when a call, literal or signature does not fit or has more than three items. All ten examples were rewritten in that shape and are checked for width, declared interfaces, compilation and formatter output.
 - `shadow-init` adds a Code Readability & Structure section: vertical spacing, thin entry points, nesting of 2 to 3 levels, named boolean predicates, one awaited value per line, explicit braces, and lint rules per language, with one compiled example per detected language (TypeScript, JavaScript, Python, Go, Rust, PHP, Java, Kotlin, C#, Dart). In an existing `AGENTS.md` the section is inserted after Development Rules.
 - `shadow-init` writes concrete project rules into `AGENTS.md` (overview, tech stack, per-stack development and security rules, commands, documentation map) above the optional Shadow block, makes `CLAUDE.md` import `AGENTS.md`, and creates missing `docs/` starters (PRD, SRS, architecture, ERD, API, security, testing, deployment). Existing sections and documents are never changed; missing rules are suggested for the agent to merge.
 - `shadow-ai-eng` is now layered into six layers with 21 references: data and classical ML, deep learning, model adaptation, AI engineering, advanced RAG (agentic, parsing, GraphRAG), and serving and MLOps.

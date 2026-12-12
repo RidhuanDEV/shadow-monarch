@@ -230,7 +230,27 @@ class ShadowInitTests(unittest.TestCase):
         self.assertIn("```dart\n", section)
         self.assertEqual(section.count("```dart"), 1)
         self.assertIn("curly_braces_in_flow_control_structures", section)
+        self.assertIn("80 columns at most", section)
+        self.assertIn("Object-oriented by default", section)
+        self.assertIn("NewMailEligibilityService(", section)
+        self.assertIn("class MailEligibilityService {", section)
         self.assertLess(text.index("## Development Rules"), text.index("## Code Readability & Structure"))
+
+    def test_every_snippet_is_object_oriented_and_fits_in_80_columns(self):
+        for path in sorted(init.SNIPPETS.iterdir()):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(snippet=path.name):
+                for number, line in enumerate(text.splitlines(), 1):
+                    self.assertLessEqual(len(line.expandtabs(4)), 80, f"line {number}")
+                self.assertIn("MailEligibilityService", text)
+                if path.suffix == ".js":
+                    continue  # JavaScript has no interface declarations; duck typing
+                for name in ("ProfileRepository", "AuditLog"):
+                    declared = (
+                        rf"(?:interface(?: class)?|trait)\s+I?{name}\b"
+                        rf"|\b{name}\s+interface\b|\b{name}\(Protocol\)"
+                    )
+                    self.assertRegex(text, declared)
 
     def test_a_new_section_lands_after_its_predecessor_without_moving_existing_text(self):
         original = (
@@ -257,16 +277,19 @@ class ShadowInitTests(unittest.TestCase):
             "go.go": ("gofmt", ["-l", "-e"], ".go"),
             "rust.rs": ("rustc", ["--edition", "2021", "-D", "warnings", "--emit=metadata", "-o", "{out}/lib.rmeta"], ".rs"),
             "ProfileCheck.java": ("javac", ["-Xlint:all", "-Werror", "-d", "{out}"], ".java"),
+            "rust.rs#fmt": ("rustfmt", ["--edition", "2021", "--check", "--config", "max_width=80"], ".rs"),
+            "dart.dart": ("dart", ["format", "--output=none", "--set-exit-if-changed"], ".dart"),
         }
         for name, (tool, flags, suffix) in checks.items():
             with self.subTest(snippet=name):
                 if not shutil.which(tool):
                     self.skipTest(f"{tool} is not installed")
-                out = self.root / f"build-{tool}"
+                out = self.root / f"build-{tool}-{suffix[1:]}"
                 out.mkdir()
                 source = out / (name if suffix == ".java" else f"snippet{suffix}")
-                source.write_bytes((init.SNIPPETS / name).read_text(encoding="utf-8").encode("utf-8"))  # LF, as gofmt expects
-                args = [tool, *(flag.replace("{out}", str(out)) for flag in flags), str(source)]
+                snippet = init.SNIPPETS / name.split("#")[0]
+                source.write_bytes(snippet.read_text(encoding="utf-8").encode("utf-8"))  # LF, as gofmt expects
+                args = [shutil.which(tool) or tool, *(flag.replace("{out}", str(out)) for flag in flags), str(source)]
                 result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.strip() if tool == "gofmt" else "", "")  # gofmt lists unformatted files

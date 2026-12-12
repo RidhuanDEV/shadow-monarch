@@ -9,6 +9,12 @@ struct Profile {
     is_locked: bool,
 }
 
+struct AuditEntry<'a> {
+    actor: &'a str,
+    action: &'a str,
+    subject: &'a str,
+}
+
 enum CheckError {
     Read(std::io::Error),
     Parse(String),
@@ -20,25 +26,97 @@ impl fmt::Display for CheckError {
         match self {
             Self::Read(error) => write!(f, "read profile: {error}"),
             Self::Parse(line) => write!(f, "not a profile: {line}"),
-            Self::CannotReceiveMail(id) => write!(f, "{id}: cannot receive mail"),
+            Self::CannotReceiveMail(id) => {
+                write!(f, "{id}: cannot receive mail")
+            }
         }
+    }
+}
+
+trait ProfileRepository {
+    fn find(&self, path: &str) -> Result<Profile, CheckError>;
+}
+
+trait AuditLog {
+    fn record(&self, entry: &AuditEntry<'_>);
+}
+
+/// One profile per line: `id,email,is_active,is_locked`.
+struct CsvFileProfileRepository;
+
+impl ProfileRepository for CsvFileProfileRepository {
+    fn find(&self, path: &str) -> Result<Profile, CheckError> {
+        let text = fs::read_to_string(path).map_err(CheckError::Read)?;
+        let line = text.trim();
+        let invalid = || CheckError::Parse(line.to_owned());
+
+        let fields: Vec<&str> = line.split(',').collect();
+        let [id, email, is_active, is_locked] = fields[..] else {
+            return Err(invalid());
+        };
+
+        Ok(Profile {
+            id: id.to_owned(),
+            email: email.to_owned(),
+            is_active: is_active.parse().map_err(|_| invalid())?,
+            is_locked: is_locked.parse().map_err(|_| invalid())?,
+        })
+    }
+}
+
+struct StderrAuditLog;
+
+impl AuditLog for StderrAuditLog {
+    fn record(&self, entry: &AuditEntry<'_>) {
+        eprintln!(
+            "audit actor={} action={} subject={}",
+            entry.actor, entry.action, entry.subject,
+        );
+    }
+}
+
+struct MailEligibilityService<R, A> {
+    profiles: R,
+    audit: A,
+}
+
+impl<R: ProfileRepository, A: AuditLog> MailEligibilityService<R, A> {
+    fn new(profiles: R, audit: A) -> Self {
+        Self { profiles, audit }
+    }
+
+    fn check(&self, path: &str, actor: &str) -> Result<(), CheckError> {
+        let profile = self.profiles.find(path)?;
+
+        self.audit.record(&AuditEntry {
+            actor,
+            action: "profile.mail.check",
+            subject: &profile.id,
+        });
+
+        let can_receive_mail = profile.is_active
+            && !profile.is_locked
+            && profile.email.contains('@');
+        if !can_receive_mail {
+            return Err(CheckError::CannotReceiveMail(profile.id));
+        }
+
+        Ok(())
     }
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-
-    match args.as_slice() {
-        [command, path] if command == "check" => report_check(path),
-        _ => {
-            eprintln!("usage: profile check <file>");
-            ExitCode::from(2)
-        }
+    let [command, path] = args.as_slice() else {
+        return usage();
+    };
+    if command != "check" {
+        return usage();
     }
-}
 
-fn report_check(path: &str) -> ExitCode {
-    let Err(error) = check_profile_file(path) else {
+    let service =
+        MailEligibilityService::new(CsvFileProfileRepository, StderrAuditLog);
+    let Err(error) = service.check(path, "cli") else {
         return ExitCode::SUCCESS;
     };
 
@@ -46,27 +124,7 @@ fn report_check(path: &str) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn check_profile_file(path: &str) -> Result<(), CheckError> {
-    let text = fs::read_to_string(path).map_err(CheckError::Read)?;
-    let profile = parse_profile(text.trim())?;
-
-    let can_receive_mail = profile.is_active && !profile.is_locked && profile.email.contains('@');
-    if !can_receive_mail {
-        return Err(CheckError::CannotReceiveMail(profile.id));
-    }
-
-    Ok(())
-}
-
-/// One profile per line: `id,email,is_active,is_locked`.
-fn parse_profile(line: &str) -> Result<Profile, CheckError> {
-    let invalid = || CheckError::Parse(line.to_owned());
-    let [id, email, is_active, is_locked] = line.split(',').collect::<Vec<_>>()[..] else {
-        return Err(invalid());
-    };
-
-    let is_active = is_active.parse().map_err(|_| invalid())?;
-    let is_locked = is_locked.parse().map_err(|_| invalid())?;
-
-    Ok(Profile { id: id.to_owned(), email: email.to_owned(), is_active, is_locked })
+fn usage() -> ExitCode {
+    eprintln!("usage: profile check <file>");
+    ExitCode::from(2)
 }

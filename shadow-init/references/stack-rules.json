@@ -87,6 +87,26 @@
         "source": "shadow-quality/SKILL.md"
       },
       {
+        "text": "Lines are 80 columns at most (a tab counts as 4) unless the repository's formatter sets another width.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "One item per line, with a trailing comma where allowed, when a call, constructor, object or array literal, parameter list, signature or class declaration does not fit on one line or has more than three items. Never write `db.insert(audit).values({ actor: user.id, tenantId: user.tenantId, action: '...', subject: user.tenantId })` on one line.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Long conditions put one clause per line; method chains with more than two calls put one call per line.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Object-oriented by default, in the form idiomatic for the language: behavior lives in classes with one responsibility (services, repositories, clients); collaborators are injected through the constructor as interfaces and kept in private read-only fields; entry points only wire objects and call one method.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
+        "text": "Do not force classes where the language or framework says otherwise: Go uses structs with methods and consumer-defined interfaces, Rust uses structs, `impl` blocks and traits, React UI stays function components with hooks.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
         "text": "The repository's formatter and linter settings win where they disagree with these rules; do not restyle code you are not changing.",
         "source": "shadow-init/references/code-structure.md#1. General"
       }
@@ -133,7 +153,11 @@
           "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
         },
         {
-          "text": "Lint support, if the team agrees: ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
+          "text": "Services are classes with collaborators passed to the constructor; declare fields explicitly (`private readonly x: X;`) instead of parameter properties.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Lint support, if the team agrees: Prettier `printWidth: 80`; ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
           "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
         }
       ],
@@ -158,7 +182,7 @@
       "security": [],
       "structure": [
         {
-          "text": "In a component: hooks first, then derived values, then event handlers, then the returned JSX. No nested ternaries in JSX; return early for loading and error states.",
+          "text": "Function components and hooks, not classes; API clients and domain services beside them can be classes. In a component: hooks first, then derived values, then event handlers, then the returned JSX. No nested ternaries in JSX; return early for loading and error states.",
           "source": "shadow-init/references/code-structure.md#10. Frameworks"
         }
       ]
@@ -309,7 +333,11 @@
           "source": "shadow-init/references/code-structure.md#3. Python"
         },
         {
-          "text": "Lint support, if the team agrees: Ruff `E701` and `C901`.",
+          "text": "Services are classes taking collaborators in `__init__`, typed with `typing.Protocol`; data is a frozen `@dataclass`.",
+          "source": "shadow-init/references/code-structure.md#3. Python"
+        },
+        {
+          "text": "Lint support, if the team agrees: Ruff or Black `line-length = 80`; Ruff `E701` and `C901`.",
           "source": "shadow-init/references/code-structure.md#3. Python"
         }
       ],
@@ -426,6 +454,14 @@
         {
           "text": "Bind `.await?` results to a variable before passing them on.",
           "source": "shadow-init/references/code-structure.md#5. Rust"
+        },
+        {
+          "text": "Behavior lives in a struct with an `impl` block; collaborators are traits taken as generic parameters or `Box<dyn Trait>`.",
+          "source": "shadow-init/references/code-structure.md#5. Rust"
+        },
+        {
+          "text": "Lint support, if the team agrees: `max_width = 80` in `rustfmt.toml`.",
+          "source": "shadow-init/references/code-structure.md#5. Rust"
         }
       ],
       "example": "rust.rs"
@@ -508,7 +544,15 @@
           "source": "shadow-init/references/code-structure.md#4. Go"
         },
         {
-          "text": "Lint support, if the team agrees: golangci-lint `nestif` and `gocognit`.",
+          "text": "Types with behavior are structs with methods, built by a `NewX` constructor that takes interfaces; interfaces stay small and are declared by the consumer.",
+          "source": "shadow-init/references/code-structure.md#4. Go"
+        },
+        {
+          "text": "gofmt does not wrap lines: wrap long calls and signatures by hand, one argument per line with a trailing comma.",
+          "source": "shadow-init/references/code-structure.md#4. Go"
+        },
+        {
+          "text": "Lint support, if the team agrees: golangci-lint `lll` (line length 80), `nestif` and `gocognit`.",
           "source": "shadow-init/references/code-structure.md#4. Go"
         }
       ],
@@ -535,6 +579,14 @@
         },
         {
           "text": "Guard clauses at the top of methods.",
+          "source": "shadow-init/references/code-structure.md#6. PHP"
+        },
+        {
+          "text": "Classes are `final` (and `readonly` where possible), with constructor property promotion for injected interfaces.",
+          "source": "shadow-init/references/code-structure.md#6. PHP"
+        },
+        {
+          "text": "Lint support: Laravel Pint or PHP-CS-Fixer, whichever the repository uses; PHP_CodeSniffer `Generic.Files.LineLength` for 80 columns.",
           "source": "shadow-init/references/code-structure.md#6. PHP"
         }
       ],
@@ -605,7 +657,11 @@
           "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
         },
         {
-          "text": "Lint support, if the team agrees: Checkstyle `NeedBraces` and `NestedIfDepth`.",
+          "text": "Classes are `final` by default with `private final` injected fields; records for values.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "Lint support, if the team agrees: Checkstyle `LineLength` (max 80), `NeedBraces` and `NestedIfDepth`.",
           "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
         }
       ],
@@ -630,7 +686,11 @@
           "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
         },
         {
-          "text": "Lint support, if the team agrees: detekt `NestedBlockDepth`.",
+          "text": "Classes take collaborators as `private val` constructor parameters typed by interfaces; data classes for values.",
+          "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
+        },
+        {
+          "text": "Lint support, if the team agrees: `max_line_length = 80` in `.editorconfig` for ktlint; detekt `NestedBlockDepth`.",
           "source": "shadow-init/references/code-structure.md#7. Java and Kotlin"
         }
       ],
@@ -665,6 +725,14 @@
         },
         {
           "text": "Bind `await` results before decoding them.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "Collaborators are `abstract interface class` types passed to the constructor and kept in `final` fields.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "`dart format` already wraps at 80 columns; do not raise `page_width`.",
           "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
         },
         {
@@ -707,6 +775,14 @@
         },
         {
           "text": "Use pattern matching for argument and state dispatch instead of nested `if` blocks.",
+          "source": "shadow-init/references/code-structure.md#8. C# / .NET"
+        },
+        {
+          "text": "`sealed` classes implementing `I`-prefixed interfaces, `private readonly` injected fields, records for values.",
+          "source": "shadow-init/references/code-structure.md#8. C# / .NET"
+        },
+        {
+          "text": "Lint support, if the team agrees: `max_line_length = 80` in `.editorconfig` with a line-length analyzer the team already uses.",
           "source": "shadow-init/references/code-structure.md#8. C# / .NET"
         }
       ],
@@ -766,7 +842,11 @@
           "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
         },
         {
-          "text": "Lint support, if the team agrees: ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
+          "text": "Services are classes with collaborators passed to the constructor and kept in `#private` fields.",
+          "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
+        },
+        {
+          "text": "Lint support, if the team agrees: Prettier `printWidth: 80`; ESLint `curly: [\"error\", \"all\"]`, `max-depth: [\"error\", 3]`, `complexity`.",
           "source": "shadow-init/references/code-structure.md#2. TypeScript and JavaScript"
         }
       ],
@@ -783,6 +863,14 @@
         },
         {
           "text": "Bind `await` results before decoding them.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "Collaborators are `abstract interface class` types passed to the constructor and kept in `final` fields.",
+          "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
+        },
+        {
+          "text": "`dart format` already wraps at 80 columns; do not raise `page_width`.",
           "source": "shadow-init/references/code-structure.md#9. Dart and Flutter"
         }
       ],
