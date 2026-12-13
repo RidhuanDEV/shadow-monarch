@@ -21,7 +21,7 @@ Integrates with [`shadow-monarch/reference/CONSULTING-INTELLIGENCE-CORE.md`](../
    - Any recommendation impacting commercial billing (`PAID_CHANGE_REQUEST_CANDIDATE`) MUST explicitly route through **Change Control Board (CCB) / Contract Counsel / Authorized Client PPK or Sponsor** (`requires_human_approval: true`).
 2. **Schedule & Risk Engineering (PERT + CPM + Monte Carlo)**:
    - Compute activity expected duration $E = \frac{O + 4M + P}{6}$ and $\sigma = \frac{P - O}{6}$ across dependency DAGs.
-   - Compute deterministic **Critical Path (`ES`, `EF`, `LS`, `LF`, `Total Float`)** AND run **Monte Carlo simulation** (fixed seed for reproducibility) to report realistic **`P50` / `P80` / `P90` completion dates** rather than naive summed averages.
+   - Use CPM and seeded Monte Carlo to estimate conditional elapsed durations. Report distributions, dependencies, resource and calendar limitations before considering contractual dates.
 3. **Earned Value & Traceable Audit Trail**:
    - Track `PV`, `EV`, `AC`, `CPI = EV/AC`, `SPI = EV/PV`, and `EAC`, plus an immutable `CR Decision Record` linking request -> baseline reference -> impact assessment -> CCB sign-off.
 

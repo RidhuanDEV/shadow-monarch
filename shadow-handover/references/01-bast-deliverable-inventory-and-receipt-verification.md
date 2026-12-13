@@ -46,32 +46,42 @@ Activate this playbook when:
 
 ### Strict TypeScript Per-Item BAST Cutover State Evaluator
 ```typescript
-export type HandoverItemStatus = 'VERIFIED' | 'PENDING';
+export type HandoverItemStatus = 'READY_FOR_RECEIPT_REVIEW' | 'PENDING' | 'EXCEPTION_REVIEW';
 
 export interface HandoverDeliverableItem {
   readonly itemId: string;
   readonly name: string;
-  readonly digestMatches: boolean;
+  readonly kind: 'MANUAL' | 'ARTIFACT' | 'CLOUD_ACCESS';
+  readonly exceptionAuthority: string | null;
+  readonly digestMatches: boolean | null;
   readonly signaturePresent: boolean;
-  readonly vaultAccessible: boolean;
+  readonly vaultAccessible: boolean | null;
   readonly exceptionNote: string | null;
 }
 
 export function evaluateBastItemStatus(
   item: HandoverDeliverableItem,
-): { readonly status: HandoverItemStatus; readonly blockers: readonly string[] } {
+): { readonly status: HandoverItemStatus; readonly blockers: readonly string[]; readonly notApplicable: readonly string[] } {
   const blockers: string[] = [];
-  if (!item.digestMatches) {
+  const notApplicable: string[] = [];
+  if (item.kind === 'CLOUD_ACCESS') {
+    notApplicable.push('DIGEST: access is verified by the operator');
+  } else if (item.digestMatches !== true) {
     blockers.push('ARTIFACT_DIGEST_MISMATCH');
   }
   if (!item.signaturePresent) {
     blockers.push('MISSING_AUTHORIZED_SIGNATURE');
   }
-  if (!item.vaultAccessible) {
+  if (item.kind !== 'CLOUD_ACCESS') {
+    notApplicable.push('VAULT: ordinary file receipt has no credentials');
+  } else if (item.vaultAccessible !== true) {
     blockers.push('VAULT_SECRET_INACCESSIBLE');
   }
+  const exception = item.exceptionNote?.trim();
+  if (exception && !item.exceptionAuthority?.trim()) blockers.push('MISSING_EXCEPTION_AUTHORITY');
   return {
-    status: blockers.length === 0 ? 'VERIFIED' : 'PENDING',
+    status: exception ? 'EXCEPTION_REVIEW' : blockers.length ? 'PENDING' : 'READY_FOR_RECEIPT_REVIEW',
+    notApplicable,
     blockers,
   };
 }

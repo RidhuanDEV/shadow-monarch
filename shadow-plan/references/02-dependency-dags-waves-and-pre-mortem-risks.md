@@ -164,3 +164,7 @@ export function computeExecutionWaves(
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** for probabilistic P50/P80/P90 schedule simulation (PERT + Monte Carlo) or contractual delay claims — route to `/shadow-pmo`.
 - **Do NOT use** for low-level Git worktree branch-merge commands — route to `/shadow-git`.
+
+## Offline verifier scope
+
+Use approved_reference_ids from the approved baseline and capability_or_risk_ref for an enabler. Waves express graph order only. Missing reference evidence or a pending approval leaves executable_waves empty. Classify downstream nodes separately in blocked_by_cycle.

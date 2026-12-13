@@ -77,7 +77,7 @@ During peak payroll disbursement, concurrent wallet transfers between paired mer
 - **RIGHT:** Implement bounded exponential-jitter retries (`<= 3–5` attempts) specifically for `40001` (serialization failure) and `40P01` (deadlock detected).
 
 ## 9. Testing & Verification
-- Run `python shadow-db/scripts/sql_migration_safety_verifier.py --check-ddl <mig.sql>` to ensure `lock_timeout` and non-blocking DDL patterns are enforced.
+- Run `python shadow-db/scripts/sql_migration_safety_verifier.py --check-ddl <mig.sql>` to lint explicit transaction boundaries and lock timeouts. Record the PostgreSQL version, runner, phase, target table lifecycle, SQL revision, permitted lock budget and statement order. Pass `--runner-transaction` for an implicit outer transaction, `--lock-budget-ms N` for a production budget and `--new-table` only for indexes on a verified fresh table. Run concurrent builds separately on a dedicated connection and reset session settings in a finalizer. Unsupported syntax or missing deployment evidence blocks release. Verify runner mode independently. After an interrupted concurrent build, inspect pg_index.indisvalid and indisready plus the definition on the target before approving repair. IF NOT EXISTS alone cannot prove a usable index.
 - Write a local concurrency integration test spawning 10 parallel transfers (`A->B` and `B->A`) asserting `0` lost rupiah (`SUM(balances)` constant) and `0` unhandled deadlocks.
 
 ## 10. Operational Considerations

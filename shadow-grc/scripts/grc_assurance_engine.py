@@ -51,8 +51,14 @@ def assess_cobit_2019(payload: dict[str, Any]) -> dict[str, Any]:
     domain_buckets: dict[str, list[int]] = {}
     low_confidence_count = 0
 
+    known = set()
     for obj in objectives:
-        oid = str(obj["objective_id"]).upper()
+        if not isinstance(obj, dict) or not isinstance(obj.get("objective_id"), str) or not obj["objective_id"].strip():
+            raise InvalidInput("Invalid objective identifier")
+        if obj["objective_id"].strip().upper() in known:
+            raise InvalidInput("Duplicate objective identifier")
+        known.add(obj["objective_id"].strip().upper())
+        oid = obj["objective_id"].strip().upper()
         domain = re.sub(r"\d+", "", oid)
         level = obj["capability_level"]
         if isinstance(level, bool) or not isinstance(level, int):
@@ -62,6 +68,7 @@ def assess_cobit_2019(payload: dict[str, Any]) -> dict[str, Any]:
         ev_refs = obj.get("evidence_refs", [])
         if not isinstance(ev_refs, list) or not all(isinstance(ref, str) and ref.strip() for ref in ev_refs):
             raise InvalidInput(f"{oid}: evidence_refs must be an array of nonblank strings.")
+        ev_refs = {ref.strip() for ref in ev_refs}
         confidence = "HIGH" if len(ev_refs) >= 2 else ("MEDIUM" if len(ev_refs) == 1 else "INSUFFICIENT")
         if confidence == "INSUFFICIENT":
             low_confidence_count += 1
@@ -77,10 +84,16 @@ def assess_cobit_2019(payload: dict[str, Any]) -> dict[str, Any]:
     focus_areas = payload.get("focus_areas", [])
     focus_maturity: list[dict[str, Any]] = []
     for fa in focus_areas:
-        fa_objs = [o for o in capability_results if o["objective_id"] in fa.get("objective_ids", [])]
-        if not fa_objs:
-            focus_maturity.append({"focus_area": fa["name"], "maturity_level": None, "status": "INSUFFICIENT_SCOPE"})
+        scope = fa.get("objective_ids", [])
+        if not isinstance(scope, list) or any(not isinstance(k, str) or not k.strip() for k in scope):
+            raise InvalidInput("Malformed focus area objective_ids")
+        required = {k.strip().upper() for k in scope}
+        missing = sorted(required - known)
+        if not required or missing:
+            focus_maturity.append({"focus_area": fa["name"], "focus_area_maturity_level": None,
+                                   "status": "INSUFFICIENT_SCOPE", "missing_objectives": missing})
             continue
+        fa_objs = [o for o in capability_results if o["objective_id"] in required]
         min_cap = min(o["process_capability_level"] for o in fa_objs)
         avg_cap = round(sum(o["process_capability_level"] for o in fa_objs) / len(fa_objs), 2)
         focus_maturity.append({
@@ -96,7 +109,9 @@ def assess_cobit_2019(payload: dict[str, Any]) -> dict[str, Any]:
         "objective_capabilities": capability_results,
         "focus_area_maturity": focus_maturity,
         "insufficient_evidence_objectives": low_confidence_count,
-        "assurance_ready": low_confidence_count == 0,
+        "assurance_ready": bool(focus_maturity) and low_confidence_count == 0
+                           and all(area.get("status") != "INSUFFICIENT_SCOPE" for area in focus_maturity),
+        "assurance_scope": "Input completeness only. Independent review and evidence quality unmeasured.",
     }
 
 
@@ -117,6 +132,10 @@ def validate_iso27001_soa(soa: dict[str, Any]) -> dict[str, Any]:
     if not controls:
         errors.append("Annex A scope requires at least one control with an applicability determination.")
     theme_counts: dict[str, int] = {k: 0 for k in EXPECTED_ANNEX_A_COUNTS}
+    taxonomy = {f"A.{chapter}.{i}": theme
+                for chapter, (theme, count) in enumerate(EXPECTED_ANNEX_A_COUNTS.items(), 5)
+                for i in range(1, count + 1)}
+    seen = set()
     for ctrl in controls:
         if not isinstance(ctrl, dict):
             raise InvalidInput("Each annex_a_controls entry must be a JSON object.")
@@ -126,6 +145,11 @@ def validate_iso27001_soa(soa: dict[str, Any]) -> dict[str, Any]:
         theme = str(ctrl.get("theme", "")).upper()
         if theme not in theme_counts:
             raise InvalidInput(f"{cid}: theme must match an Annex A control theme.")
+        if cid in seen:
+            errors.append(f"{cid}: duplicate control")
+        if taxonomy.get(cid) != theme:
+            errors.append(f"{cid}: control taxonomy mismatch")
+        seen.add(cid)
         theme_counts[theme] += 1
         applicable = strict_bool(ctrl.get("applicable", True), "applicable")
         justification = ctrl.get("justification")
@@ -136,7 +160,10 @@ def validate_iso27001_soa(soa: dict[str, Any]) -> dict[str, Any]:
             if not all(isinstance(ref, str) and ref.strip() for ref in refs):
                 errors.append(f"{cid}: IMPLEMENTED control requires both design_evidence_ref and operating_evidence_ref.")
 
-    if strict_bool(soa.get("require_full_93_controls", False), "require_full_93_controls"):
+    full = strict_bool(soa.get("require_full_93_controls", False), "require_full_93_controls")
+    if full:
+        if seen != taxonomy.keys():
+            errors.append("Annex A control set mismatch")
         if theme_counts != EXPECTED_ANNEX_A_COUNTS:
             errors.append(f"Annex A control distribution mismatch: got {theme_counts}, expected {EXPECTED_ANNEX_A_COUNTS}.")
 
@@ -144,6 +171,9 @@ def validate_iso27001_soa(soa: dict[str, Any]) -> dict[str, Any]:
         "standard": "ISO/IEC 27001:2022",
         "clauses_4_10_complete": len(missing_clauses) == 0,
         "theme_counts": theme_counts,
+        "scope": "FULL_93" if full else "PARTIAL",
+        "structural_status": "FAIL" if errors else "PASS",
+        "assurance_status": "PENDING_INDEPENDENT_REVIEW",
         "total_controls_evaluated": len(controls),
         "valid": len(errors) == 0,
         "errors": errors,

@@ -102,6 +102,16 @@ class VisualRefinementAuditTests(unittest.TestCase):
         self.assertEqual(regressed["findings"][0]["code"], "PRIMARY_ACTION_UNREACHABLE_BY_KEYBOARD")
         self.assertEqual(regressed["focusable_count"], 0)
 
+    def test_static_candidates_and_nested_alert(self) -> None:
+        for html in ('<div role="button" id="go">Go</div>', '<div hidden><button id=go>Go</button></div>',
+                     '<section inert><button id=go>Go</button></section>', '<input type=hidden id=go>'):
+            self.assertFalse(audit_html(html, "go")["primary_control"]["tab_candidate"])
+        good = audit_html('<div role=alert><span>Fire</span></div><button id=go>Go</button>', "go")
+        self.assertEqual(good["verdict"], "PASS")
+        self.assertEqual(good["runtime_keyboard"], "NOT_RUN")
+        self.assertNotEqual(audit_html('<button role=tab id=t tabindex=-1>T</button>', "t")["verdict"], "REJECT")
+        self.assertTrue(audit_html('<div role=button tabindex=0 id=go>Go</div>', "go")["primary_control"]["tab_candidate"])
+
     def test_cli_exit_codes_and_error_handling(self) -> None:
         script = ROOT / "scripts" / "visual_refinement_audit.py"
         with tempfile.TemporaryDirectory() as tmp:

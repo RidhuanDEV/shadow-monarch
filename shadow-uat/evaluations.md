@@ -17,3 +17,7 @@
 ## Verification Status
 - **Static & Unit Verification:** Verified locally via `python -m unittest discover -s shadow-uat/tests -v` and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenario
+
+On one versioned mixed-tenant fixture, compare identity sets under one scoped tenant. Reject wrong or duplicate IDs at equal count, homogeneous matches and unknown revisions. An explicit zero-result case can pass. Check partial pagination separately. Full RTM coverage still needs clear defects and acceptance tied to the same release.

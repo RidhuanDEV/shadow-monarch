@@ -40,12 +40,12 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 
 | SLI Category | Metric Formula | Standard SLO Target (28-Day Window) | Allowed Error Budget (28 Days) |
 | :--- | :--- | :--- | :--- |
-| **Availability** | $\frac{\text{Total Valid Requests} - \text{5xx Responses}}{\text{Total Valid Requests}}$ (excluding `/health`) | `99.9%` | `40.3 minutes` downtime / `0.1%` failed requests |
+| **Availability** | $\frac{\text{Total Valid Requests} - \text{5xx Responses}}{\text{Total Valid Requests}}$ (excluding `/health`) | `99.9%` | `0.1%` failed requests |
 | **Latency (Interactive API)** | Proportion of requests $\le 400\text{ms}$ (`p95`) and $\le 900\text{ms}$ (`p99`) | `95% < 400ms`, `99% < 900ms` | `5%` slow requests |
 | **Async / Queue Freshness** | Proportion of background jobs / ETL watermarks processed `< 5 minutes` | `99.5% < 5m` | `0.5%` delayed jobs |
 
 1. **Every Paging Alert Requires `runbook_url` / Triage Action:** Never page a human without an actionable mitigation path.
-2. **Multi-Window Burn Rate Only:** Pair long + short confirmation windows (`1h & 5m` fast burn at `14.4x` for P1 page; `6h & 30m` at `6x` for P2).
+2. **Multi-Window Burn Rate Only:** Pair long + short confirmation windows (`1h & 5m` fast burn at `13.44x` for P1 page; `6h & 30m` at `5.6x` for P2).
 3. **Symptom-First, Cause-Second:** Page on customer-visible symptoms (`5xx`, latency breach, queue stall) or hard capacity cliffs (disk `< 15%`, TLS `< 14d`), not transient CPU spikes.
 
 ---
@@ -55,7 +55,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 1. **Unbroken Correlation Loop (`Ref ID` -> Trace -> Log -> SQL):** Echo `X-Request-Id` to frontend error UI (`Ref ID: req_01...`), log `$http_x_request_id` at Nginx, propagate W3C `traceparent` via `AsyncLocalStorage`/`contextvars`/`context.Context` into canonical wide events (`http.request.completed`), queue headers, and SQL comments.
 2. **Strict Metric Cardinality Floor:** NEVER attach unbounded IDs (`user_id`, `request_id`, `trace_id`, `email`, raw UUID URLs) as Prometheus metric labels or Loki stream labels — keep them inside structured JSON logs, OTel spans, and trace exemplars.
 3. **Fail-Closed Redaction & Audit Separation:** Strip `Authorization`, cookies, `password`, `token`, `secret`, `nik`, `otp`, and raw `\r\n` newlines before shipping telemetry. Keep immutable business/security audit trails in append-only database tables, separate from ephemeral operational logs.
-4. **Tail-Based OTel Sampling:** Retain `100%` of `5xx`/error and slow (`> p95`) traces while sampling `5–10%` of healthy `2xx` traces and dropping `200 OK` `/health` noise.
+4. **Tail-Based OTel Sampling:** Target `100%` collector retention of `5xx`/error and slow (`> p95`) traces while sampling `5–10%` of healthy `2xx` traces and dropping `200 OK` `/health` noise.
 
 ---
 

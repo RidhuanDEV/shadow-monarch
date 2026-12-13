@@ -24,51 +24,30 @@ Eliminate Server-Side Request Forgery (SSRF), cloud metadata credential theft, D
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 
-function isForbiddenIpv4(ip: string): boolean {
-  const parts = ip.split('.').map((n) => Number.parseInt(n, 10));
-  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
-  const [a = -1, b = -1] = parts;
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    (a === 100 && b >= 64 && b <= 127)
-  );
-}
-
-export function isForbiddenIpAddress(ip: string): boolean {
-  const normalized = ip.trim().toLowerCase();
-  if (isIP(normalized) === 4) return isForbiddenIpv4(normalized);
-  if (normalized.startsWith('::ffff:')) return isForbiddenIpv4(normalized.slice(7));
-  return (
-    normalized === '::1' ||
-    normalized === '::' ||
-    normalized.startsWith('fe80:') ||
-    normalized.startsWith('fc') ||
-    normalized.startsWith('fd')
-  );
-}
+// Require the deployment's reviewed IP registry policy. Reject unknown classifications.
+type ClassifyIp = (ip: string) => 'global-unicast' | 'forbidden' | 'unknown';
 
 export async function resolveAndValidateOutboundUrl(
   rawUrl: string,
-  allowedHosts?: ReadonlySet<string>
+  allowedHosts: ReadonlySet<string>,
+  classifyIp: ClassifyIp
 ): Promise<{ readonly url: URL; readonly pinnedIp: string }> {
   const parsed = new URL(rawUrl);
   if (parsed.protocol !== 'https:') throw new Error('SSRF_BLOCKED_PROTOCOL');
   if (parsed.username || parsed.password) throw new Error('SSRF_BLOCKED_USERINFO');
   const host = parsed.hostname.toLowerCase();
-  if (allowedHosts && !allowedHosts.has(host)) throw new Error('SSRF_HOST_NOT_ALLOWED');
+  if (parsed.port || !allowedHosts.has(host)) throw new Error('SSRF_HOST_NOT_ALLOWED');
 
   const records = await lookup(host, { all: true });
-  if (records.length === 0 || records.some((r) => isForbiddenIpAddress(r.address))) {
+  const first = records[0];
+  if (!first || records.some((r) => !isIP(r.address) || classifyIp(r.address) !== 'global-unicast')) {
     throw new Error('SSRF_FORBIDDEN_DESTINATION_IP');
   }
-  return { url: parsed, pinnedIp: records[0].address };
+  return { url: parsed, pinnedIp: first.address };
 }
 ```
+The adapter must parse IPs, normalize mapped forms and reject multicast, reserved, link-local and non-global ranges using a maintained registry. Bind the connection to the selected address, preserve TLS hostname validation and compare actual peer before sending data. Reapply the policy on each redirect or refuse redirects. Offline samples cannot demonstrate runtime enforcement. Header checks assume a no-framing profile and modern CSP support.
+
 Offline SSRF regression test command:
 ```powershell
 python "shadow-sec/scripts/appsec_control_verifier.py" --check-ssrf-url "https://2130706433/admin"

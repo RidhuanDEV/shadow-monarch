@@ -150,11 +150,21 @@ def check_metrics_config(config: Any) -> list[dict[str, str]]:
             else:
                 keep_5xx = strict_bool(tail_policy.get("keep_5xx", False), "tail_sampling.keep_5xx")
                 keep_slow = strict_bool(tail_policy.get("keep_slow_traces", False), "tail_sampling.keep_slow_traces")
-                if isinstance(head_rate, (int, float)) and head_rate < 1.0 and not (keep_5xx and keep_slow):
-                    violations.append({
-                        "code": "HEAD_SAMPLING_DROPS_ERRORS",
-                        "detail": "Head sampling < 1.0 requires tail-based retention of errors and slow traces.",
-                    })
+                scope = sampling.get("retention_claim_scope", "end_to_end")
+                if type(head_rate) not in (float, int) or not 0 <= head_rate <= 1 or scope not in ("collector", "end_to_end"):
+                    violations.append({"code": "INVALID_SAMPLING", "detail": "Require rate in [0,1] and declared scope."})
+                elif scope == "end_to_end":
+                    if head_rate < 1:
+                        violations.append({"code": "HEAD_SAMPLING_DROPS_ERRORS", "detail": "Tail cannot restore discarded spans."})
+                    if (not keep_5xx or not keep_slow or sampling.get("head_sample_rate") != 1
+                            or sampling.get("upstream_unsampled") is not True
+                            or sampling.get("capacity_verified") is not True):
+                        violations.append({"code": "INCOMPLETE_RETENTION", "detail": "Check parent chain, capacity and tail policy."})
+                    if any(type(sampling.get(k)) is not int or sampling[k] != 0
+                           for k in ("dropped_spans", "refused_spans", "late_spans")):
+                        violations.append({"code": "RETENTION_DEGRADED", "detail": "Missing or nonzero loss counters."})
+                elif not (keep_5xx and keep_slow):
+                    violations.append({"code": "INCOMPLETE_RETENTION", "detail": "Check collector tail policy."})
 
     return violations
 
@@ -257,7 +267,7 @@ def run_self_test() -> dict[str, Any]:
             }
         ],
         "otel_sampling": {
-            "head_sample_rate": 0.1,
+            "head_sample_rate": 0.1, "retention_claim_scope": "collector",
             "tail_sampling": {"keep_5xx": True, "keep_slow_traces": True},
         },
     })

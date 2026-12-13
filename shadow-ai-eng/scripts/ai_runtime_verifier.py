@@ -20,13 +20,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-FORBIDDEN_LLM_TOOL_ARGS = {
+FORBIDDEN_LLM_TOOL_ARGS = {name.replace("_", "") for name in (
     "tenant_id",
-    "tenantid",
     "org_id",
     "organization_id",
     "user_id",
-    "userid",
     "actor_id",
     "role",
     "sql",
@@ -35,7 +33,9 @@ FORBIDDEN_LLM_TOOL_ARGS = {
     "where_clause",
     "shell_command",
     "command",
-}
+    "idempotency_key",
+    "actor_sub",
+)}
 VOLATILE_PREFIX_RE = re.compile(
     r"(?:current_timestamp|now\(\)|Date\.now|uuid4|randomUUID|request_id\s*[:=]\s*\{|\{\{\s*(?:now|timestamp|request_id|uuid)\s*\}\})",
     re.IGNORECASE,
@@ -46,8 +46,8 @@ def check_tool_spec(spec: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
 
-    max_steps = int(spec.get("max_steps", 0))
-    if max_steps <= 0 or max_steps > 20:
+    max_steps = spec.get("max_steps")
+    if type(max_steps) is not int or not 1 <= max_steps <= 20:
         errors.append(f"Agent max_steps={max_steps} must be explicitly bounded in [1, 20] (prevents OWASP LLM06:2026 Unbounded Consumption runaway loops).")
 
     if spec.get("server_injected_tenant_context") is not True:
@@ -56,30 +56,39 @@ def check_tool_spec(spec: dict[str, Any]) -> dict[str, Any]:
     tools = spec.get("tools", [])
     if not isinstance(tools, list) or len(tools) == 0:
         errors.append("Tool spec must declare >= 1 tool.")
-        return {"check": "ai_tool_spec", "passed": False, "errors": errors, "warnings": warnings}
+        return {"check": "ai_tool_spec", "runtime": "NOT_RUN", "passed": False, "errors": errors, "warnings": warnings}
 
+    names = set()
     for tool in tools:
-        if not isinstance(tool, dict):
+        if not isinstance(tool, dict) or type(tool.get("mutating_or_financial")) is not bool:
+            errors.append("Each tool needs an explicit boolean mutating_or_financial classification.")
             continue
-        name = str(tool.get("name", "<unnamed>"))
-        args = [str(a).strip().lower() for a in tool.get("llm_supplied_args", [])]
-        bad_args = [a for a in args if a in FORBIDDEN_LLM_TOOL_ARGS]
+        name = tool.get("name")
+        if not isinstance(name, str) or not name or name.strip() != name or name in names:
+            errors.append("Each tool needs a unique, nonempty name.")
+            continue
+        names.add(name)
+        args = tool.get("llm_supplied_args")
+        if not isinstance(args, list) or any(not isinstance(a, str) or not a.strip() for a in args):
+            errors.append(f"Tool '{name}' needs a list of argument names.")
+            continue
+        bad_args = [a for a in args if a.strip().lower().replace("_", "") in FORBIDDEN_LLM_TOOL_ARGS]
         if bad_args:
             errors.append(
                 f"Tool '{name}' exposes forbidden LLM-supplied argument(s) {bad_args} (tenant/identity spoofing or SQL/command injection risk)."
             )
         if tool.get("runtime_schema_validated") is not True:
             errors.append(f"Tool '{name}' must validate parsed arguments via strict runtime schema (Zod/Pydantic).")
-        timeout_ms = int(tool.get("timeout_ms", 0))
-        if timeout_ms <= 0 or timeout_ms > 60000:
+        timeout_ms = tool.get("timeout_ms")
+        if type(timeout_ms) is not int or not 1 <= timeout_ms <= 60000:
             errors.append(f"Tool '{name}' must set bounded timeout_ms in (0, 60000] (got {timeout_ms}).")
         if tool.get("mutating_or_financial") is True:
             if tool.get("requires_hitl_confirmation") is not True:
                 errors.append(f"High-impact mutating/financial tool '{name}' MUST enforce HITL confirmation (OWASP LLM03:2026 Excessive Agency).")
             if tool.get("supports_idempotency_key") is not True:
-                warnings.append(f"Mutating tool '{name}' should carry an idempotency_key to prevent duplicate retries.")
+                errors.append(f"Mutating tool '{name}' must carry an idempotency_key to prevent duplicate retries.")
 
-    return {"check": "ai_tool_spec", "passed": len(errors) == 0, "errors": errors, "warnings": warnings}
+    return {"check": "ai_tool_spec", "runtime": "NOT_RUN", "passed": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 
 def check_prompt_layout(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -117,9 +126,12 @@ def check_mcp_config(cfg: dict[str, Any]) -> dict[str, Any]:
             errors.append("MCP stdio server MUST NEVER write debug logs to stdout (corrupts JSON-RPC framing); log redacted diagnostics to stderr only.")
         if cfg.get("graceful_stdin_eof_exit") is not True:
             errors.append("MCP stdio server should exit cleanly on stdin EOF / SIGINT / SIGTERM to prevent orphan processes (Rule #29).")
-    if cfg.get("reads_local_files") is True and cfg.get("canonical_path_jail_enforced") is not True:
-        errors.append("MCP server reading local files MUST enforce canonical realpath workspace containment (blocks symlink/path traversal).")
-    return {"check": "mcp_config", "passed": len(errors) == 0, "errors": errors}
+    for flag in ("reads_local_files", "writes_local_files"):
+        if flag in cfg and type(cfg[flag]) is not bool:
+            errors.append(f"{flag} must be a boolean.")
+    if (cfg.get("reads_local_files") or cfg.get("writes_local_files")) and cfg.get("canonical_path_jail_enforced") is not True:
+        errors.append("MCP server accessing local files MUST enforce canonical realpath workspace containment (blocks symlink/path traversal).")
+    return {"check": "mcp_config", "runtime": "NOT_RUN", "passed": len(errors) == 0, "errors": errors}
 
 
 def run_self_test() -> dict[str, Any]:

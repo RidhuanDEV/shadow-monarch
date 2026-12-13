@@ -26,7 +26,6 @@ class AuditTextTests(unittest.TestCase):
 
     def test_masked_or_non_nik_numbers_are_not_flagged(self) -> None:
         for text in (
-            'masked = mask("3174012345670001")',
             'display = "3174********0001"',
             "order_id = 9912345678901234",
             "trace = 0x3174012345670001",
@@ -38,7 +37,10 @@ class AuditTextTests(unittest.TestCase):
     def test_logging_sensitive_fields_without_redaction(self) -> None:
         self.assertIn("UU_PDP_PASAL_35_UNMASKED_PII_LOG", rules("logger.info(f'user nik={user.nik}')"))
         self.assertIn("UU_PDP_PASAL_35_UNMASKED_PII_LOG", rules("console.log('diagnosis', patient.diagnosis)"))
-        self.assertNotIn("UU_PDP_PASAL_35_UNMASKED_PII_LOG", rules("logger.info(f'nik={mask(user.nik)}')"))
+        for sink in ("logger.info(user.nik, token='redacted')", "logger.error({'data': {'id': u.nik}}) # mask",
+                     "captureException(err, {extra: user.nik})", "logger.info(hash(user.nik))"):
+            self.assertIn("UU_PDP_PASAL_35_UNMASKED_PII_LOG", rules(sink))
+        self.assertIn("UU_PDP_PASAL_4_35_RAW_NIK", rules('logger.info("3174012345670001", token="redacted")'))
         self.assertNotIn("UU_PDP_PASAL_35_UNMASKED_PII_LOG", rules("logger.info('order created')"))
 
     def test_specific_data_tables_need_an_encryption_marker(self) -> None:

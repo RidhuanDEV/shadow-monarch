@@ -8,7 +8,7 @@ Classify personal data fields accurately under Indonesia **UU No. 27 Tahun 2022 
 
 ## 3. Technical Principles & Constraints
 - **Mandatory Statutory Classification (`UU PDP Pasal 4` / `GDPR Art. 4 & 9`):**
-  - **Data Pribadi yang Bersifat Spesifik (`Pasal 4 Ayat (2)`):** Health/medical records (`rekam_medis`, diagnoses), biometric data (fingerprints, face embeddings), genetic data, criminal records, children's data, **personal financial data** (`nomor_rekening`, card/credit profiles, salaries), and other statutory sensitive data -> mandates **field/envelope encryption (`AES-256-GCM` + KMS)**, strict RBAC, masked UI display, zero plaintext in logs/analytics, and **DPIA (`Pasal 34`)** when processed at scale!
+  - **Data Pribadi yang Bersifat Spesifik (`Pasal 4 Ayat (2)`):** Health/medical records (`rekam_medis`, diagnoses), biometric data (fingerprints, face embeddings), genetic data, criminal records, children's data, **personal financial data** (`nomor_rekening`, card/credit profiles, salaries), and other statutory sensitive data require DPIA under Pasal 34 independently of scale. The project engineering baseline uses **field/envelope encryption (`AES-256-GCM` + KMS)**, strict RBAC, masked UI display, zero plaintext in logs/analytics. Document key rotation, revocation and restoration evidence separately from the legal requirement.
   - **Data Pribadi yang Bersifat Umum (`Pasal 4 Ayat (3)`):** Full name, gender, nationality, religion, marital status, and combined identifying data (`NIK`, `NPWP`, phone, email, address, IP/device IDs) -> mandates TLS 1.2+/1.3, encryption at rest, purpose limitation, log redaction, and retention TTL.
 - **6 Explicit Lawful Bases (`UU PDP Pasal 20 Ayat (2)` / `GDPR Art. 6`):** Every field/table MUST map to at least one documented lawful basis BEFORE collection:
   1. `huruf a` — Explicit valid Consent (`Pasal 21–26`),
@@ -71,7 +71,7 @@ export function validateFieldPrivacyContract(meta: FieldPrivacyMetadata): readon
 | Marketing newsletters / behavioral analytics | **`CONSENT`** (`Pasal 20(2)(a)`) | Optional; MUST allow granular opt-in & instant withdrawal (`Pasal 9`) |
 
 ## 7. Real Production Scenario
-A clinic booking app stores `nik`, `diagnosis`, and `nomor_rekening` in plaintext columns, logs `logger.info({ patient })` on every booking, and bundles marketing consent inside the mandatory Terms of Service checkbox. Running `privacy_pdp_auditor.py --scan .` flags unencrypted `Pasal 4(2)` specific data and raw PII logs; splitting granular consent, adding `AES-256-GCM` column encryption, and redacting logger paths closes both statutory exposures.
+A clinic booking app stores `nik`, `diagnosis`, and `nomor_rekening` in plaintext columns, logs `logger.info({ patient })` on every booking, and bundles marketing consent inside the mandatory Terms of Service checkbox. Inspect the serialized patient object in a synthetic test because a line scanner cannot see indirect fields. Split optional marketing consent, verify the project encryption baseline and redact every sink. Submit separate evidence to the privacy owner.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG:** Treating `NIK` or `nomor_rekening` as harmless "order metadata" and printing them in debug logs or sending them to analytics tools.

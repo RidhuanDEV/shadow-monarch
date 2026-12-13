@@ -16,31 +16,32 @@ Enforce zero-leakage multi-tenant and document-level authorization **inside** se
 - **Serving-Code Verification Over Trace-Only Trust:** Passing `search_relevance_acl_gate.py` proves that a given exported trace contained 0 unauthorized docs — it does **NOT** prove by itself that the production retrieval engine actually applied the pre-filter before top-K! Always verify the actual query builder + index mapping + freshness pipeline in the serving codebase independently (`shadow-auth` Module `08`).
 
 ## 4. Architecture & Implementation
+Use the same text-search configuration used to build search_tsv. This deterministic example includes an ID tie-break and may require exact sorting. For ANN retrieve an oversampled distance-ordered candidate set before stable reranking. Inspect the actual plan and measure filtered ANN recall against exact authorized results, especially for selective tenants.
 ```sql
 -- PostgreSQL Pre-Top-K Hybrid Retrieval (Strict Tenant + ACL Array + Active Tombstone Filter)
 WITH lexical AS (
-  SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('indonesian', $4)) DESC) AS r_lex
+  SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('simple', $4)) DESC, id) AS r_lex
   FROM doc_chunks
   WHERE tenant_id = $1
     AND deleted_at IS NULL
     AND acl_principals && $2::text[] -- Pre-filtered BEFORE top-K! (GIN indexed)
-    AND search_tsv @@ websearch_to_tsquery('indonesian', $4)
-  LIMIT 40
+    AND search_tsv @@ websearch_to_tsquery('simple', $4)
+  ORDER BY ts_rank_cd(search_tsv, websearch_to_tsquery('simple', $4)) DESC, id LIMIT 40
 ),
 semantic AS (
-  SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> $3::vector ASC) AS r_vec
+  SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> $3::vector ASC, id) AS r_vec
   FROM doc_chunks
   WHERE tenant_id = $1
     AND deleted_at IS NULL
     AND acl_principals && $2::text[] -- Identical strict pre-filter!
-  LIMIT 40
+  ORDER BY embedding <=> $3::vector ASC, id LIMIT 40
 )
 SELECT
   COALESCE(l.id, s.id) AS doc_id,
   COALESCE(1.0 / (60 + l.r_lex), 0) + COALESCE(1.0 / (60 + s.r_vec), 0) AS rrf_score
 FROM lexical l
 FULL OUTER JOIN semantic s ON l.id = s.id
-ORDER BY rrf_score DESC
+ORDER BY rrf_score DESC, doc_id
 LIMIT 10;
 ```
 OpenSearch / Elasticsearch pre-filtered kNN + BM25 query clause:

@@ -17,9 +17,9 @@ Activate this playbook when:
    - **`INVEST`** (`business_value >= 3.5` AND `tech_health >= 3.0`): Strategic core — fund roadmap enhancements, API exposure, and reuse across divisions.
    - **`MIGRATE`** (`business_value >= 3.5` AND `tech_health < 3.0`): Mission-critical legacy — hand directly to **`/shadow-modernize`** (due diligence + Strangler Fig TCO) or consolidate into a target platform.
    - **`TOLERATE`** (`business_value < 3.5` AND `tech_health >= 3.0`): Stable low-differentiation utility — maintain minimally with security patches (`/shadow-maintain`), zero major feature investment.
-   - **`ELIMINATE`** (`business_value < 3.5` AND `tech_health < 3.0`, OR redundant duplicate capability with `business_value < 4.0`): Schedule controlled data archival, user migration, and system decommission!
+   - **`ELIMINATE`** screens low value and poor health. Retirement requires an approved migration, consumer and retention review.
 2. **Automated Duplicate-Capability Detection (`EA-DUP-*`)**:
-   - Whenever `>= 2` applications map to the SAME `business_capability` (e.g., `SIMPEG-CORE` and `ABSEN-SILO` both owning `"Civil Servant Lifecycle"`), flag an explicit duplicate finding (`EA-DUP-*`) and designate ONE authoritative **System of Record (SoR)** while scheduling redundant siblings for `MIGRATE` / `ELIMINATE`.
+   - Shared capabilities are review candidates. Preserve all relationships with `business_capabilities`, report unmapped apps separately, and compare segment, jurisdiction, consumers and alternatives before consolidation.
 3. **Traceable Downstream Handoffs (`SYS-*` IDs)**:
    - Every TIME verdict flows directly with stable `SYS-*` IDs into execution skills:
      - `MIGRATE` -> **`/shadow-modernize`** (business-rule archaeology & Strangler Fig vs Rewrite TCO)
@@ -54,8 +54,13 @@ export function classifyTimePortfolio(
   apps: readonly PortfolioApp[],
 ): readonly RationalizedApp[] {
   const capCounts = new Map<string, number>();
+  const ids = new Set<string>();
   for (const app of apps) {
+    const id = app.systemId.trim();
+    if (!id || ids.has(id)) throw new Error('INVALID_SYSTEM_ID');
+    ids.add(id);
     const key = app.businessCapability.trim().toLowerCase();
+    if (!key || key === 'unmapped') continue;
     capCounts.set(key, (capCounts.get(key) ?? 0) + 1);
   }
 
@@ -68,7 +73,7 @@ export function classifyTimePortfolio(
     } else if (app.businessValue >= 3.5 && app.techHealth < 3.0) {
       quadrant = 'MIGRATE';
     } else if (app.businessValue < 3.5 && app.techHealth >= 3.0) {
-      quadrant = isDuplicate ? 'ELIMINATE' : 'TOLERATE';
+      quadrant = 'TOLERATE';
     } else {
       quadrant = 'ELIMINATE';
     }
@@ -113,7 +118,7 @@ export function classifyTimePortfolio(
 
 ## 7. Real Production Scenario
 **Context:** A regional government discovered it was paying Harwat maintenance fees across `34` separate departmental web apps—including `6` overlapping attendance apps and `4` separate e-letter tracking apps—consuming `70%` of its annual IT budget on repetitive patching.
-**Outcome:** Running `ea_portfolio_engine.py --analyze-portfolio` flagged `10` `EA-DUP-*` duplicates as `ELIMINATE`, designated `SIMPEG-CORE` and national `SRIKANDI` as authoritative Systems of Record (`INVEST`), routed 3 high-value aging revenue apps (`MIGRATE`) to `/shadow-modernize`, and instituted a mandatory ARB review gate blocking new silo procurements—freeing `38%` of annual IT OPEX over 24 months.
+**Review outcome**. Present candidate overlaps to the ARB. Record approved system-of-record decisions separately from TIME screening.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG (Marking systems `ELIMINATE` without checking archival/retention obligations or hidden external consumers):** Triggers data loss or breaks external finance/regulatory feeds on shutdown day.

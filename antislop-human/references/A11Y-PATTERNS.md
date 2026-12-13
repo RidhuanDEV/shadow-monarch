@@ -247,3 +247,12 @@ function showNotification(message, type = 'polite') {
 ```
 
 Clear the container before writing to ensure the same message triggers a new announcement.
+
+## Decision checks
+
+- MUST verify keyboard operation, not require every node to be a Tab stop.
+- MUST preserve valid roving focus and programmatic focus targets.
+- SHOULD use native controls or a documented APG pattern for custom widgets.
+- MUST distinguish WCAG requirements from stricter project preferences.
+- MUST apply contrast exceptions only to the elements and states they cover.
+- MUST NOT hide essential instructions by treating them as disabled decoration.

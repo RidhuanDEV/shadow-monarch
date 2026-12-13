@@ -34,7 +34,7 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
 
     # 1. RFC 9745 / RFC 8594 deprecation policy check
     dep = spec.get("deprecation")
-    if dep is not None and not isinstance(dep, dict):
+    if "deprecation" in spec and not isinstance(dep, dict):
         violations.append({"code": "INVALID_DEPRECATION", "detail": "`deprecation` must be a JSON object."})
     if isinstance(dep, dict):
         dep_hdr = str(dep.get("Deprecation", "")).strip()
@@ -67,7 +67,7 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
                     "code": "INVALID_RFC8594_SUNSET",
                     "detail": f"`Sunset` header (`{sunset_hdr}`) must be a valid IMF-fixdate in GMT (e.g. `Wed, 31 Dec 2026 23:59:59 GMT`).",
                 })
-        else:
+        elif dep.get("profile") != "deprecated_supported":
             violations.append({
                 "code": "MISSING_SUNSET_HEADER",
                 "detail": "Deprecated endpoint should declare an RFC 8594 `Sunset` header.",
@@ -80,7 +80,7 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
             })
 
         retired_status = dep.get("post_sunset_status")
-        if retired_status is not None and int(retired_status) != 410:
+        if retired_status is not None and (type(retired_status) is not int or retired_status != 410):
             violations.append({
                 "code": "WRONG_POST_SUNSET_STATUS",
                 "detail": f"Post-sunset retired endpoint returned `{retired_status}`; emit HTTP `410 Gone` (not `404`).",
@@ -88,9 +88,20 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
 
     # 2. Contract diff breaking-change check
     diff = spec.get("contract_diff")
-    if diff is not None and not isinstance(diff, dict):
+    if "contract_diff" in spec and not isinstance(diff, dict):
         violations.append({"code": "INVALID_CONTRACT_DIFF", "detail": "`contract_diff` must be a JSON object."})
     if isinstance(diff, dict):
+        fields = {f"{side}_{direction}_fields" for side in ("old", "new") for direction in ("response", "request")}
+        if not any(diff.get(key) for key in fields):
+            violations.append({"code": "EMPTY_COMPARISON", "detail": "Supply comparable field evidence."})
+        for key in sorted(fields & diff.keys()):
+            mapping = diff[key]
+            if not isinstance(mapping, dict) or any(not isinstance(m, dict) for m in mapping.values()):
+                return [{"code": "INVALID_INPUT", "detail": key}]
+            if any("$ref" in m or not isinstance(m.get("type"), str) or not m["type"].strip() for m in mapping.values()):
+                violations.append({"code": "INCOMPLETE", "detail": f"Missing type or unresolved reference in {key}"})
+            if ("new_" if key.startswith("old_") else "old_") + key[4:] not in diff:
+                violations.append({"code": "INCOMPLETE", "detail": f"Missing comparison for {key}"})
         old_res = diff.get("old_response_fields", {})
         new_res = diff.get("new_response_fields", {})
         for field, old_meta in old_res.items():
@@ -106,6 +117,8 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
                     "code": "BREAKING_RESPONSE_TYPE_CHANGED",
                     "detail": f"Response field `{field}` changed type `{old_meta.get('type')}` -> `{new_meta.get('type')}`.",
                 })
+            if old_meta.get("enum") != new_meta.get("enum"):
+                violations.append({"code": "UNKNOWN_CONSUMER_COMPATIBILITY", "detail": field})
             was_nullable = strict_bool(old_meta.get("nullable", False), f"old.response.{field}.nullable")
             now_nullable = strict_bool(new_meta.get("nullable", False), f"new.response.{field}.nullable")
             if not was_nullable and now_nullable:
@@ -116,6 +129,13 @@ def check_compat_spec(spec: Any) -> list[dict[str, str]]:
 
         old_req = diff.get("old_request_fields", {})
         new_req = diff.get("new_request_fields", {})
+        for field, old_meta in old_req.items():
+            if field not in new_req:
+                violations.append({"code": "REQUEST_FIELD_REMOVED", "detail": field})
+            elif old_meta.get("type") != new_req[field].get("type"):
+                violations.append({"code": "BREAKING_REQUEST_TYPE_CHANGED", "detail": field})
+            elif any(old_meta.get(k) != new_req[field].get(k) for k in ("enum", "minimum", "maximum", "nullable", "pattern", "default")):
+                violations.append({"code": "REQUEST_CONSTRAINT_REVIEW", "detail": field})
         for field, new_meta in new_req.items():
             was_required = strict_bool(old_req.get(field, {}).get("required", False), f"old.request.{field}.required")
             now_required = strict_bool(new_meta.get("required", False), "required")
@@ -151,8 +171,8 @@ def run_self_test() -> dict[str, Any]:
                 "id": {"type": "string", "nullable": False},
                 "loyalty_points": {"type": "number", "nullable": True},
             },
-            "old_request_fields": {"amount": {"required": True}},
-            "new_request_fields": {"amount": {"required": True}, "note": {"required": False}},
+            "old_request_fields": {"amount": {"type": "number", "required": True}},
+            "new_request_fields": {"amount": {"type": "number", "required": True}, "note": {"type": "string", "required": False}},
         },
     })
     probes.append(("PRECISION-1: RFC 9745 @unix, RFC 8594 Sunset, 410 Gone & additive fields pass", len(v) == 0))
@@ -201,8 +221,8 @@ def run_self_test() -> dict[str, Any]:
         "contract_diff": {
             "old_response_fields": {"total": {"type": "number", "nullable": False}},
             "new_response_fields": {"total": {"type": "number", "nullable": True}},
-            "old_request_fields": {"amount": {"required": True}},
-            "new_request_fields": {"amount": {"required": True}, "tax_id": {"required": True}},
+            "old_request_fields": {"amount": {"type": "number", "required": True}},
+            "new_request_fields": {"amount": {"type": "number", "required": True}, "tax_id": {"required": True}},
         }
     })
     codes = {x["code"] for x in v}

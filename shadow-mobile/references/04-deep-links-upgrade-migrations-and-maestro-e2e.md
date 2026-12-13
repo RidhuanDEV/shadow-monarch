@@ -17,6 +17,7 @@ Activate this playbook when:
 1. **Verified HTTPS Deep Links Over Unverified Custom Schemes**:
    - Prefer **iOS Universal Links** and **Android App Links** (`android:autoVerify="true"`) over custom URI schemes (`myapp://`) for auth callbacks, magic links, and sensitive actions because any third-party app on a device can hijack an unverified custom scheme.
    - Serve `/.well-known/apple-app-site-association` over HTTPS (`200 OK`, zero redirects, `Content-Type: application/json`, `<= 128 KB`, no `.json` file extension).
+   - For modern Universal Links match the app's signed Associated Domains entitlement to the host and the AASA app identifier and allowed paths. Verify both accepted and excluded links after deployment. A separate AASA signature is unnecessary. See [Apple associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains).
    - Serve `/.well-known/assetlinks.json` over HTTPS (`200 OK`, zero redirects, `application/json`) containing the exact **Google Play App Signing SHA-256** fingerprint (plus CI/internal track fingerprint if distinct).
    - Validate every incoming deep-link path, query parameter, and auth state against a strict allowlist before navigating — never open arbitrary URLs or execute unauthenticated privileged mutations from a deep link!
 2. **In-Place Upgrade & Interrupted-Migration Safety**:

@@ -155,3 +155,13 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | Canonical Schema, 20-Template Catalog & Full v2.0 PRD/SRS | [schemas/canonical-document.schema.json](schemas/canonical-document.schema.json), [TEMPLATE_CATALOG.md](TEMPLATE_CATALOG.md) & [requirements/SHADOW_DOC_V2_PRD_SRS.md](requirements/SHADOW_DOC_V2_PRD_SRS.md) |
 | Core Engine, Generator Discovery & Citation Safety Verifier Scripts | [scripts/doc_scaffold.py](scripts/doc_scaffold.py), [scripts/doc_orchestrator.py](scripts/doc_orchestrator.py) & [scripts/reference_verifier.py](scripts/reference_verifier.py) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
+
+## Decision checks
+
+- MUST reject unresolved evidence references even when the source registry is empty.
+- MUST distinguish an existing evidence identifier from verified evidence supporting the current claim.
+- MUST enforce expected-version comparison inside the same persistence critical section as publication.
+- MUST NOT overwrite a newer document revision during retry or backup restoration.
+- MUST use unique temporary paths and a concurrency-safe recovery protocol.
+- MUST bind executed evidence to artifact revision, environment, command and result where relevant.
+- MUST NOT infer APPROVED, PASS or RELEASED from schema validity alone.

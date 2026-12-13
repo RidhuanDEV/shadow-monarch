@@ -38,7 +38,7 @@ WHERE slot_type = 'logical';
 Debezium / CDC PostgreSQL mandatory guard configuration (`postgresql.conf`):
 ```ini
 wal_level = logical
-max_slot_wal_keep_size = '32GB'   # Hard ceiling prevents crashed CDC consumer from filling primary disk!
+max_slot_wal_keep_size = '32GB'   # Example checkpoint-enforced slot retention limit, not a disk quota.
 ```
 
 ## 5. Platform / Vendor Variations
@@ -56,13 +56,13 @@ max_slot_wal_keep_size = '32GB'   # Hard ceiling prevents crashed CDC consumer f
 | Nightly small BI table sync (`< 1M` rows) | **Keyset/Watermark Batch ELT** | Simplest, zero streaming infra to operate |
 
 ## 7. Real Production Scenario
-A payments company enables a PostgreSQL logical replication slot for Debezium to stream transactions into BigQuery without configuring `max_slot_wal_keep_size`. When a network policy change blocks the Kafka Connect pod over a holiday weekend, the inactive slot pins `480 GB` of WAL segments, exhausting the primary SSD and halting production transactions on Sunday morning. Setting `max_slot_wal_keep_size = '32GB'`, alerting when `active = false` for `> 10m` or `retained_wal_size > 10 GB`, and documenting automated snapshot re-sync eliminates disk-exhaustion outages permanently.
+A payments company enables a PostgreSQL logical replication slot for Debezium to stream transactions into BigQuery without configuring `max_slot_wal_keep_size`. When a network policy change blocks the Kafka Connect pod over a holiday weekend, the inactive slot pins `480 GB` of WAL segments, exhausting the primary SSD and halting production transactions on Sunday morning. Setting `max_slot_wal_keep_size = '32GB'`, alerting when `active = false` for `> 10m` or `retained_wal_size > 10 GB`, and documenting automated snapshot re-sync reduces risk. Monitor free space, WAL generation rate, checkpoint delay and archive backlog independently. If required WAL is lost, stop consumption, re-snapshot with a matching CDC offset and reconcile before serving.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG:** Doing `ON CONFLICT (id) DO UPDATE SET ...` **without** a `WHERE EXCLUDED.source_version > target.source_version` monotonicity guard (an out-of-order delayed CDC/queue retry silently reverts a `PAID` order back to `PENDING`!).
-- **RIGHT:** Guard every projection upsert with monotonic `source_version` (or `updated_at` + LSN tie-breaker).
+- **RIGHT:** Guard every projection upsert with monotonic `source_version` per entity, including retained delete tombstones.
 - **WRONG:** Writing `updated_at`-based incremental polling without overlap buffer (`WHERE updated_at > last_max_updated_at` misses uncommitted concurrent transactions whose `updated_at` timestamp was assigned before commit!).
-- **RIGHT:** Use a tiny overlap lookback window (e.g., `>= last_watermark - INTERVAL '2 minutes'`) paired with idempotent monotonic `UPSERT`, or use logical LSN / monotonic sequence IDs.
+- **RIGHT:** Use commit-ordered CDC and persist offsets after durable effects. A sequence can allocate 10 before 11 yet commit 10 last. Never advance past unseen commits on MAX(id) alone. Timestamp overlap assumes a proven upper bound on commit delay and clock skew. Reconcile beyond that window or use pending outbox rows with durable acknowledgments.
 
 ## 9. Testing & Verification
 - Test out-of-order replay in integration tests: apply `version = 2` (`PAID`), then replay older `version = 1` (`PENDING`); assert projection remains `PAID` (`version = 2`) with zero regression!

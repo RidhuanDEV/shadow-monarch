@@ -36,3 +36,12 @@ the choice of skills does not depend on the router guessing.
 |---|---|
 | Questions, options and the skills each one loads | [MENU.md](references/MENU.md) |
 | Checking this skill | [evaluations.md](evaluations.md) |
+
+## Decision checks
+
+- MUST select specialists from both the task surface and domain context.
+- MUST NOT activate a UI-specific skill for a document or API task solely because the sector is governmental.
+- MUST treat None as mutually exclusive with substantive multi-select answers.
+- MUST validate the final reference set against available installation paths and report missing dependencies explicitly.
+- MUST preserve explicit user intent when menu shortcuts conflict or cannot represent it.
+- SHOULD ask only the smallest unresolved question and reuse answers already supplied.

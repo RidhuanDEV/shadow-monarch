@@ -29,7 +29,7 @@ flowchart LR
   Pol["Consumer Trust Policy\n(Allowed trusted_builds Tuples\n+ Platform)"] --> Gate
   Rec["Independent CI Verifier Receipt\n(Cosign / gh attestation verify\nstatus: VERIFIED + subject_sha256)"] --> Gate
   Man["Normalized SBOM + Lockfile\n+ Expiring Signed Waivers"] --> Gate
-  Gate -->|"All Match & Unexpired"| Pass["VERIFIED_RECEIPT\n(Ready for /shadow-release)"]
+  Gate -->|"All Match & Unexpired"| Pass["SUPPLYCHAIN_ELIGIBLE"]
   Gate -->|"Byte Swap / Untrusted Builder / Expired Waiver"| Fail["FAIL (Release BLOCKED)"]
   Gate -->|"Missing Receipt / Offline"| Inc["INCOMPLETE / OFFLINE\n(Never Synthesize PASS!)"]
 ```
@@ -62,6 +62,8 @@ python "shadow-supplychain/scripts/supplychain_sbom_gate.py" `
   "compensating_control": "CI rejects untrusted frontmatter; package upgrade tracked in SEC-219.",
   "owner": "platform-security",
   "expires_on": "2026-12-31",
+  "authority": "security-board",
+  "subject_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "signed_approval_ref": "sec-board/waivers/2026-041"
 }
 ```
@@ -74,7 +76,8 @@ python "shadow-supplychain/scripts/supplychain_sbom_gate.py" `
 
 | Verification Outcome | Meaning | Release Decision |
 | :--- | :--- | :--- |
-| **`VERIFIED_RECEIPT`** | Local artifact SHA-256 matches consumer-verified trusted `(issuer, builder_id, build_type, verifier)` + SBOM parity + unexpired waivers | **Eligible** for `/shadow-release` Gate 8 |
+| **`VERIFIED_RECEIPT`** | Artifact digest and trust tuple match | One dimension only |
+| **`SUPPLYCHAIN_ELIGIBLE`** | Current assessment, matching source and normalized inventory with authorized exceptions | Gate 8 input |
 | **`INCOMPLETE` / `OFFLINE`** | Manifest-only self-claim, missing receipt, or verifier unreachable | **Hold / Escalate** — NEVER claim verified! |
 | **`FAIL`** | Artifact byte mismatch, untrusted builder tuple, missing runtime SBOM component, or expired waiver | **HARD BLOCK** release immediately |
 
@@ -100,3 +103,8 @@ A release pipeline checked only that `release.tar.gz` existed and carried a prod
 
 ## 12. Limitations & When NOT to Use
 - `supplychain_sbom_gate.py` hashes local artifact bytes and reconciles consumer policy + verifier receipts; the actual asymmetric cryptographic signature verification MUST still be executed by an independent verifier (`cosign` / `gh attestation verify`) in a consumer-controlled channel!
+
+## Consumer inputs
+Independently obtain source_repository, exact source_revision, platform, external_parameters, lockfile_sha256 and sbom_sha256 in both policy and verifier receipt. Reject any unrecognized parameter. Receipt normalized_sha256 binds both ordered input arrays using [inventory_digest](../scripts/supplychain_sbom_gate.py). Validate raw input hashes and the normalization process in trusted CI. Never take a receipt from the manifest author. This offline consistency check cannot verify signatures itself.
+
+A trusted receipt must include waiver_approvals matching each entire waiver, with status AUTHORIZED and revoked false. See [synthetic tests](../tests/test_supplychain_cli.py).

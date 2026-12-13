@@ -5,7 +5,7 @@ description: "Use when isolating an unexpected error, intermittent runtime failu
 
 # `/shadow-debug` — Systematic Debugging, Production Forensics & Root-Cause Engineering
 
-- **Owner:** Causal diagnosis of software failures via `>= 2` competing hypotheses, falsification probes, minimal isolated reproduction, runtime/concurrency/drift forensics, and red-before/green-after proof.
+- **Owner:** Causal diagnosis of software failures via competing hypotheses, falsification probes, minimal isolated reproduction, runtime/concurrency/drift forensics, and red-before/green-after proof.
 - **Boundaries:** Post-prod SLA/Harwat triage & postmortems (`shadow-maintain`), OTel/SLO alerting platform setup (`shadow-observe`), Pre-UAT `k6` load testing (`shadow-perf`), broad code restructuring (`shadow-refactor`), and suite-wide test engineering (`shadow-test`).
 
 ## Reference Guide
@@ -35,8 +35,8 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 Read [`methodologies/SCIENTIFIC-DEBUGGING-AND-FAULT-TREES.md`](methodologies/SCIENTIFIC-DEBUGGING-AND-FAULT-TREES.md) and [`playbooks/DEBUG-REPORT-AND-REPRO-TEMPLATE.md`](playbooks/DEBUG-REPORT-AND-REPRO-TEMPLATE.md) when executing complex diagnosis:
 1. **Capture Symptom & Scope:** Expected vs actual behavior, severity, first occurrence, affected env/version.
 2. **Build Redacted Timeline:** Correlate logs, W3C `traceparent` / `requestId`, commits (`git bisect`), and env drift; redact tokens/DSNs/PII.
-3. **Rank Testable Hypotheses (`>= 2`):** Pair each hypothesis with explicit **disconfirming observations** and safe probes (never stop at the first plausible log line).
-4. **Minimal Isolated Reproduction:** Create a minimal deterministic test or concurrency barrier fixture reproducing the failure (`FAIL` exit code != `0`).
+3. **Rank testable hypotheses.** Record probe_result and disconfirming_observation for each confirmed cause. A single direct proof requires single_hypothesis_rationale.
+4. **Minimal isolated reproduction.** Match command, test_id and fixture across before_fix (ASSERTION_FAILED, exit 1) and after_fix (PASSED, exit 0). A runner error cannot demonstrate a regression.
 5. **Pinpoint Minimal Root Cause:** Separate symptom, contributing factor, and causal mechanism using targeted instrumentation, flamegraphs, lock graphs, or bisect.
 6. **Failing-Before Regression Test:** Record red-before run proving the test catches the exact bug.
 7. **Minimal Behavior-Preserving Fix:** Apply smallest consistent change; execute targeted + adjacent regression suites (`PASS` exit code == `0`).
@@ -45,7 +45,7 @@ Read [`methodologies/SCIENTIFIC-DEBUGGING-AND-FAULT-TREES.md`](methodologies/SCI
 ---
 
 ## 3. Deterministic Evidence Gate & Execution Boundaries (`L0`–`L4`)
-- **Must-Reject Condition:** Any report claiming root cause from a single coincidental log line, repeating symptom as root cause, leaking unredacted credentials/DSNs, or missing failing-before evidence is **BLOCKED** by `debug_hypothesis_gate.py`.
+- **Evidence boundary.** Reject unsupported root causes, repeated symptoms and exposed credentials. With reproduction_infeasible_reason, a passing mitigation remains MITIGATION_VERIFIED with RCA UNCONFIRMED.
 - Log/config/code diagnosis is `L0_READ_ONLY`; minimal local reproduction tests are bounded `L1_SAFE_VERIFICATION`. Debugging NEVER authorizes `L3` stress/load testing (`/shadow-perf`) or `L4` staging/production mutations without explicit 7-part approval (`shadow-monarch/scripts/execution_approval_gate.py`).
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-debug/scripts/..."`, and keep data paths relative to the project.
@@ -55,3 +55,11 @@ python "shadow-debug/scripts/debug_hypothesis_gate.py" --self-test
 python "shadow-debug/scripts/debug_hypothesis_gate.py" --validate-report path/to/debug-report.json
 python -m unittest discover -s shadow-debug/tests -v
 ```
+
+## Decision checks
+
+- MUST classify runner failures separately from failures of the target behavioral assertion.
+- MUST bind before/after evidence to the same test identity and fixture contract, recording both code revisions.
+- MUST NOT treat missing reproduction evidence as a proven root cause.
+- MUST record predicted, observed, and disconfirming results for each investigated hypothesis.
+- SHOULD preserve a provisional diagnosis when the environment prevents a discriminating experiment.

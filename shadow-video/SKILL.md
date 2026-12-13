@@ -57,7 +57,7 @@ Load only what the task needs:
    (cite `file:line`) or `snapshot` output, never from old manuals or guesses. Where the requested flow differs from
    the code, script what the code does and record the difference under `CATATAN PRODUKSI`.
 2. **Never production.** `BASE_URL` points to local or staging with a test database; `BLOCKED_HOSTS` must hold the
-   production host. Recording creates real data: only on disposable data, prefixed `Demo – `.
+   production host. The template restricts browser requests to one origin, with no redirects or WebSockets. Recording creates real data: only on disposable data, prefixed `Demo – `.
 3. **Secrets stay out of video, logs and chat.** Credentials only as `{{PREFIX_EMAIL}}` placeholders from `.env`;
    use `maskText`, `capture`, `fetchMail`, `openUrl` so tokens, passwords and inboxes never show. `.env`, `auth/`,
    `cache/` are git-ignored and never copied into this skill or shared.

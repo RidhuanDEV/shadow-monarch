@@ -23,7 +23,7 @@ Paths in these commands start at the skills folder. From a project, put that fol
 ```powershell
 python "shadow-sec/scripts/appsec_control_verifier.py" --self-test
 python "shadow-sec/scripts/appsec_control_verifier.py" --check-security-headers path/to/headers.json
-python "shadow-sec/scripts/appsec_control_verifier.py" --check-ssrf-url "https://partner.example/hook" --allow-host partner.example --resolved-ip "93.184.216.34"
+python "shadow-sec/scripts/appsec_control_verifier.py" --check-ssrf-url "https://partner.example/hook" --allow-host partner.example --resolved-ip "93.184.216.34" --peer-ip "93.184.216.34"
 python "shadow-sec/scripts/appsec_control_verifier.py" --check-finding-report path/to/findings.json
 python -m unittest discover -s "shadow-sec/tests" -v
 ```

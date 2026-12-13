@@ -122,3 +122,6 @@ A SaaS billing platform rolled out a rewritten tax-calculation engine behind `is
 ## 12. Limitations & When NOT to Use
 - Do NOT use a feature flag as a substitute for security authorization (`shadow-auth`) or for hiding incomplete destructive schema migrations (`02`).
 - Note that product-growth **A/B experiments** (requiring CUPED, SRM checks, and exposure tracking) belong in `/shadow-analytics` — release canaries here strictly guard operational stability!
+
+## Observable promotion decision
+Compare distinct deterministic cohort and control names for the same elapsed_seconds. Require both samples and control_samples to meet min_samples and the window_seconds minimum. Compute observed_5xx_delta_pct as candidate percentage minus control percentage in percentage points. Abort above max_5xx_delta_pct. Hold on missing, partial or empty telemetry. Verify latency, business outcomes and readiness separately.

@@ -13,7 +13,7 @@ Design hijacking-resistant browser sessions, hardened cookie attributes, CSRF de
 - **Session Fixation & Privilege-Elevation Rotation:** Always regenerate a brand-new session ID and invalidate the old one upon: (1) login, (2) MFA step-up, (3) role/privilege change, and (4) password reset.
 - **Idle + Absolute Timeouts:** Enforce BOTH an **idle timeout** (e.g., `30 min`–`24h` based on sensitivity) AND an **absolute lifetime** (e.g., `7–30 days`, `8–12 hours` for high-privilege admin/fintech portals).
 - **CSRF Defense-in-Depth:** Do not rely on `SameSite` alone for state-changing endpoints if subdomains or legacy browsers exist. Pair `SameSite=Lax` with:
-  - Strict `Origin` / `Sec-Fetch-Site` (`same-origin`) validation on `POST`/`PUT`/`PATCH`/`DELETE`, AND/OR
+  - Exact trusted Origin on unsafe requests. Check Fetch Metadata when present. Allow same-site portals only under the explicit origin policy and token validation,
   - Synchronizer CSRF token bound to the server session (or double-submit HMAC-bound token),
   - Rejecting simple content-types (`text/plain`, `application/x-www-form-urlencoded`) on JSON APIs.
 - **Immediate Revocation Propagation:** Logout, password change, account disablement, or role downgrade MUST synchronously delete/invalidate the server session record (or increment `user.auth_version` checked in Redis) AND publish a revocation event to terminate active WebSocket/SSE connections (`/shadow-realtime`).
@@ -45,14 +45,13 @@ export function isCsrfOriginAllowed(
   method: string,
   originHeader: string | undefined,
   secFetchSite: string | undefined,
-  allowedOrigins: ReadonlySet<string>
+  allowedOrigins: ReadonlySet<string>,
+  validCsrfToken: boolean
 ): boolean {
   const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
   if (safeMethods.has(method.toUpperCase())) return true;
-  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
-    return false;
-  }
-  if (!originHeader) return false;
+  if (!originHeader || originHeader === 'null' || !validCsrfToken) return false;
+  if (secFetchSite !== undefined && !['same-origin', 'same-site', 'none'].includes(secFetchSite)) return false;
   return allowedOrigins.has(originHeader);
 }
 ```
@@ -62,7 +61,9 @@ export function isCsrfOriginAllowed(
 | :--- | :--- | :--- |
 | **Monolith / BFF (`Next.js`, `Laravel`, `Django`, `Express`)** | Server-side Redis/Postgres opaque session + `__Host-sid` cookie | **Instant (`< 100ms`)** |
 | **Hybrid SPA + Microservices** | BFF terminates cookie -> mints short-lived internal JWT (`<= 5m`) + Redis `auth_version` check on sensitive actions | Instant on BFF; `<= 5m` or instant via Redis check |
-| **Cross-Subdomain Portal (`app.x.com` + `api.x.com`)** | Same-site `Domain=.x.com` (cannot use `__Host-`) + mandatory `Origin` allowlist + synchronizer CSRF token | Instant via shared Redis session store |
+| **Cross-Subdomain Portal (`app.x.com` + `api.x.com`)** | Host-only API `__Host-sid`, Secure, Path=/, no Domain, exact credentialed CORS + mandatory `Origin` allowlist + synchronizer CSRF token | Instant via shared Redis session store |
+
+Use exact trusted Origin entries even when Fetch Metadata is absent. Keep the BFF allowlist same-origin. Cross-site embeds need a separate explicit policy with token validation and browser cookie restrictions tested.
 
 ## 6. Decision Matrix & Trade-Offs
 | Session Strategy | Instant Revocation | Payload Size | Horizontal Scaling |

@@ -128,3 +128,7 @@ export function evaluateSliceCutoverGate(
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** `/shadow-modernize` to execute live production traffic cutovers without explicit `L4` release governance (`/shadow-release`).
 - **Do NOT use** for tender commercial BoQ/Perpres 46/2025 pricing — route commercial tender bids to `/shadow-presales`.
+
+## Offline verifier scope
+
+The optional coefficients object overrides the reported model defaults. All weights sum to one. Missing evidence prevents ranking. Rerun with measured coexistence bounds and compare winner_cost_increase_to_tie against the credible cost range. Characterization remains a prerequisite when high rule complexity lacks tests.

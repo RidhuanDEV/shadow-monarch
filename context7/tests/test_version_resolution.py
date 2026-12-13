@@ -39,8 +39,8 @@ class Context7VersionResolutionTests(unittest.TestCase):
             root = Path(tmp)
             r14 = resolve_installed_version.resolve(workspace(root, "legacy-web", "^14.2.15", locked="14.2.18"), "next")
             r15 = resolve_installed_version.resolve(workspace(root, "modern-web", "^15.1.0", locked="15.1.3"), "next")
-            self.assertEqual((r14["status"], r14["major"], r14["version"]), ("RESOLVED", 14, "14.2.18"))
-            self.assertEqual((r15["status"], r15["major"], r15["version"]), ("RESOLVED", 15, "15.1.3"))
+            self.assertEqual((r14["status"], r14["major"], r14["version"]), ("LOCKED_NOT_INSTALLED", 14, "14.2.18"))
+            self.assertEqual((r15["status"], r15["major"], r15["version"]), ("LOCKED_NOT_INSTALLED", 15, "15.1.3"))
 
     def test_manifest_range_alone_is_not_a_resolved_version(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

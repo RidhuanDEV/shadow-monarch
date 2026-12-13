@@ -19,3 +19,7 @@ Use these offline evaluation scenarios to grade whether `shadow-ops` operates as
 python shadow-ops/scripts/ops_hardening_verifier.py --self-test
 python -m unittest discover -s shadow-ops/tests -v
 ```
+
+## Regression scenario
+
+Render the same profile twice. Remove the second service health check or memory limit and require a service-specific finding. An undefined dependency is invalid. A non-root builder followed by a fresh base needs identity evidence. Inheritance through FROM build preserves the proven user.

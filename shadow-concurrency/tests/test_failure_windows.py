@@ -29,8 +29,8 @@ def _commit(t: float, worker: str = "a", token: int = 1, key: str = "k", job: st
     return {"t": t, "type": "commit", "job": job, "worker": worker, "token": token, "key": key}
 
 
-def _event(t: float, kind: str, job: str = "j", worker: str = "a") -> dict:
-    return {"t": t, "type": kind, "job": job, "worker": worker}
+def _event(t: float, kind: str, job: str = "j", worker: str = "a", token: int = 1) -> dict:
+    return {"t": t, "type": kind, "job": job, "worker": worker, "token": token}
 
 
 class TraceTests(unittest.TestCase):
@@ -46,12 +46,12 @@ class TraceTests(unittest.TestCase):
     def test_clean_run_and_recovery_after_lease_expiry_pass(self) -> None:
         self.assertEqual(self.check(_claim(0), _commit(1), _event(2, "ack")),
                          {"status": "PASS", "violations": [], "unfinished": []})
-        recovered = self.check(_claim(0), _claim(10, "b", 2), _commit(11, "b", 2), _event(12, "ack", worker="b"))
+        recovered = self.check(_claim(0), _claim(10, "b", 2), _commit(11, "b", 2), _event(12, "ack", worker="b", token=2))
         self.assertEqual(recovered["status"], "PASS")
 
     def test_crash_before_ack_must_not_repeat_the_effect(self) -> None:
-        self.assertViolation("duplicate effect", _claim(0), _commit(1), _claim(20, "b", 2), _commit(21, "b", 2), _event(22, "ack"))
-        self.assertEqual(self.check(_claim(0), _commit(1), _claim(20, "b", 2), _event(21, "ack", worker="b"))["status"], "PASS")
+        self.assertViolation("duplicate effect", _claim(0), _commit(1), _claim(20, "b", 2), _commit(21, "b", 2), _event(22, "ack", worker="b", token=2))
+        self.assertEqual(self.check(_claim(0), _commit(1), _claim(20, "b", 2), _event(21, "ack", worker="b", token=2))["status"], "PASS")
 
     def test_same_key_on_another_job_is_a_duplicate(self) -> None:
         self.assertViolation("duplicate effect", _claim(0), _commit(1), _event(2, "ack"),
@@ -61,22 +61,22 @@ class TraceTests(unittest.TestCase):
         self.assertViolation("ack before durable commit", _claim(0), _event(1, "ack"))
 
     def test_lease_boundary_and_double_claim(self) -> None:
-        self.assertViolation("double claim", _claim(0), _claim(9.9, "b", 2), _commit(10, "b", 2), _event(11, "ack"))
-        self.assertViolation("already expired", _claim(5, until=5), _commit(6), _event(7, "ack"))
+        self.assertViolation("double claim", _claim(0), _claim(9.9, "b", 2), _commit(10, "b", 2), _event(11, "ack", worker="b", token=2))
+        self.assertViolation("already expired", _claim(5, until=5))
 
     def test_zombie_owner_cannot_commit(self) -> None:
-        self.assertViolation("stale or foreign owner", _claim(0), _claim(10, "b", 2), _commit(11, "a", 1), _event(12, "ack"))
-        self.assertViolation("stale or foreign owner", _claim(0), _claim(10, "a", 2), _commit(11, "a", 1), _event(12, "ack"))
+        self.assertViolation("stale or foreign owner", _claim(0), _claim(10, "b", 2), _commit(11, "a", 1))
+        self.assertViolation("stale or foreign owner", _claim(0), _claim(10, "a", 2), _commit(11, "a", 1))
 
     def test_fencing_token_must_increase(self) -> None:
         for token in (1, 0):
-            self.assertViolation("did not increase", _claim(0), _claim(10, "b", token), _commit(11, "b", token), _event(12, "ack"))
+            self.assertViolation("did not increase", _claim(0), _claim(10, "b", token), _commit(11, "b", token), _event(12, "ack", worker="b", token=token))
 
     def test_retry_bound_and_dlq(self) -> None:
-        retries = (_claim(0), _event(1, "fail"), _claim(2, token=2), _event(3, "fail"))
+        retries = (_claim(0), _event(1, "fail"), _claim(2, token=2), _event(3, "fail", token=2))
         self.assertEqual(self.check(*retries, _event(4, "dlq"), attempts=2)["status"], "PASS")
         self.assertViolation("without DLQ", *retries, attempts=2)
-        self.assertViolation("exceeds max_attempts", *retries, _claim(4, token=3), _commit(5, token=3), _event(6, "ack"), attempts=2)
+        self.assertViolation("exceeds max_attempts", *retries, _claim(4, token=3), _commit(5, token=3), _event(6, "ack", token=3), attempts=2)
         self.assertEqual(self.check(*retries)["status"], "INCOMPLETE")
         self.assertEqual(self.check(_claim(0), attempts=1), {"status": "INCOMPLETE", "violations": [], "unfinished": ["j"]})
 
@@ -85,6 +85,15 @@ class TraceTests(unittest.TestCase):
         for end in ((_commit(1), _event(2, "ack")), (_event(1, "fail"), _event(2, "dlq"))):
             self.assertViolation("after", _claim(0), *end, _claim(30, token=9))
         self.assertViolation("dead-lettered", _claim(0), _commit(1), _event(2, "dlq"))
+
+    def test_ack_and_fail_are_fenced(self) -> None:
+        for kind in ("ack", "fail"):
+            self.assertViolation("foreign", _claim(0), _commit(1), _event(2, kind, worker="b"))
+            self.assertViolation("stale", _claim(0), _commit(1), _claim(10, token=2), _event(11, kind))
+            self.assertViolation("expired", _claim(0), _commit(1), _event(10, kind))
+            event = _event(2, kind)
+            event.pop("token")
+            self.assertEqual(self.check(_claim(0), _commit(1), event)["status"], "INCOMPLETE")
 
     def test_malformed_traces_are_refused(self) -> None:
         for bad in (None, {}, {"max_attempts": 0, "events": [_claim(0)]}, {"max_attempts": True, "events": [_claim(0)]},

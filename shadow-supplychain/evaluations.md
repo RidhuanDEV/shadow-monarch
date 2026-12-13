@@ -18,3 +18,7 @@ Use these offline evaluation scenarios to grade whether `shadow-supplychain` enf
 python shadow-supplychain/scripts/supplychain_sbom_gate.py --self-test
 python -m unittest discover -s shadow-supplychain/tests -v
 ```
+
+## Regression scenario
+
+Start with the independently built synthetic receipt. Change the source revision, build parameters, normalized inventory, raw source hashes or waiver revocation one at a time. Only exact current evidence can be eligible. Missing signature verification stays incomplete.

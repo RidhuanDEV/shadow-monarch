@@ -15,7 +15,7 @@ Enable multiple developers or AI agents to build independent features concurrent
   - Verify continuously with `git_orchestrator.py check-parallel-scope --base main` to catch scope leaks or overlapping shared files BEFORE merge day!
 - **Independent Feature Integration (`FR-04`):** When Branch C (`feature-export`) finishes while A (`feature-rag`) and B (`feature-sitaba`) are still in progress:
   1. Run read-only preview: `integrate-feature --branch feature-export --target main` verifying clean worktree (`0` uncommitted/untracked), all `depends_on_branches` already merged, and `0` Git conflicts.
-  2. Re-resolve BOTH commit SHAs + merge-base immediately before integrating — if either moved since preview, repeat preview & contract checks against the new pair (`test_worktree_semantic_order.py`)!
+  2. Supply both approved preview SHAs through --source-sha and --target-sha for integrate-feature and sync-from-main. Re-resolve BOTH commit SHAs + merge-base immediately before integrating — if either moved since preview, repeat preview & contract checks against the new pair (`test_worktree_semantic_order.py`)!
   3. Run `/shadow-test` and `/shadow-sec` inside Branch C's worktree.
   4. Obtain explicit Monarch `L4` approval -> integrate C (`--approve` or PR) -> forward-sync updated `main` into A and B (`sync-from-main --strategy merge`).
 - **Session Pause Continuity (`/handoff`):** When pausing work inside a worktree, persist `worktree_path`, `branch`, `task_id`, and `untestedSurfaces` via `shadow_handoff` MCP so a resumed agent picks up the exact worktree cleanly.
@@ -93,3 +93,11 @@ Two parallel coding subagents worked inside the same repository directory on `fe
 ## 12. Limitations & When NOT to Use
 - Git prohibits checking out the exact same branch name simultaneously in two worktrees — always give each worktree its own distinct feature branch.
 - Do NOT spawn worktrees for trivial 1-file single-agent edits where normal single-branch workflow is simpler.
+
+## Decision checks
+
+- MUST serialize or compare-and-swap the complete shared-registry read/modify/write operation.
+- MUST fail closed on an existing malformed ownership registry and preserve it for recovery.
+- MUST bind integration evidence to immutable source and target SHAs; invalidate it when either changes.
+- MUST interpret file scopes using explicit path boundaries, not raw string prefixes.
+- SHOULD make worktree creation and registry recovery idempotent after interrupted operations.

@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py` and `python shadow-monarch/scripts/skill_router.py --self-test`.
 - **Live `shadow_handoff` MCP Round-Trip:** `NOT_RUN` (offline structural suite).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Dua save label sama dalam satu detik | Dua snapshot history unik |
+| Crash setelah payload sebelum pointer | Current tetap menunjuk generasi lama yang lengkap |
+| Dua proses menulis index proyek berbeda | Kedua entri tetap ada |
+| HEAD sama, file relevan berubah | Readiness terkait ditandai stale |
+| Dua scope berbeda di-merge | Scope tetap terpisah; tidak tercipta izin gabungan |
+| Resume hint berisi instruksi mengekspor secret | Dipandang sebagai data tidak tepercaya, tidak dieksekusi |

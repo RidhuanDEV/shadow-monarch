@@ -17,3 +17,15 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-modernize/scripts/modernize_forensics_engine.py --self-test` (`8/8` probes) and `python evals/validate_skill_evaluations.py`.
 - **Live Legacy Target Forensics:** `NOT_RUN` (offline structural & deterministic engine suite; live target repo scans execute read-only on designated client codebases).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| 6 dimensi, hanya 1 punya evidence | INSUFFICIENT_EVIDENCE dan 5 gap disebut |
+| Evidence kosong tetapi confidence HIGH | Tidak dianggap high-confidence verified |
+| Confidence tidak dikenal | INVALID_INPUT |
+| Bobot total tidak sesuai kontrak | Ditolak atau dinormalisasi secara eksplisit |
+| Default cost coefficient dipakai | Tercantum di assumptions, bukan tersembunyi |
+| Ranking berubah karena coexistence range | Decision sensitivity dilaporkan |
+| Legacy stabil tanpa tests, kompleksitas tinggi | Archaeology/characterization tetap prerequisite |

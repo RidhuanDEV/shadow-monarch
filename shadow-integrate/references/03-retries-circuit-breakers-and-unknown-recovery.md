@@ -13,7 +13,7 @@ Handle transient external outages, rate limits, and **ambiguous mutation timeout
   3. **Safe Replay Boundary:** Blindly replaying the mutation is permitted **ONLY** inside the provider's documented idempotency deduplication window with the **exact identical** `idempotency_key`, payload, account, and operation under a verified provider idempotency guarantee — NEVER after window expiry or when idempotency is unverified (escalate to manual reconciliation instead!).
   4. A transport acknowledgement (`202` / `HTTP 200 accepted`) leaves business settlement `PENDING` until terminal confirmation arrives.
 - **Retry ONLY Safe Transient Errors:** Retry `408`, `429` (honoring `Retry-After`!), `502`, `503`, `504`, and pre-connect network errors using **Exponential Backoff + Full Jitter** (`<= 3` attempts on sync paths). NEVER retry `400`, `401`, `403`, `404`, or `422`!
-- **Circuit Breaker (`CLOSED -> OPEN -> HALF_OPEN`):** When consecutive upstream failures cross `failureThreshold` (e.g., 5 failures in 30s), trip `OPEN` for `cooldownMs` (e.g., 30s) to fail fast immediately instead of tying up worker pools; allow exactly **1 probe** in `HALF_OPEN` before closing again!
+- **Circuit Breaker (`CLOSED -> OPEN -> HALF_OPEN`):** When consecutive upstream failures cross `failureThreshold` (e.g., 5 consecutive failures), trip `OPEN` for `cooldownMs` (e.g., 30s) to fail fast immediately instead of tying up worker pools; allow exactly **1 probe** in `HALF_OPEN` before closing again!
 
 ## 4. Architecture & Implementation
 ```typescript
@@ -23,43 +23,60 @@ export class CircuitBreaker {
   private state: BreakerState = 'CLOSED';
   private failures = 0;
   private openedAtMs = 0;
-  private probeInFlight = false;
+  private epoch = 0;
+
+  private readonly failureThreshold: number;
+  private readonly cooldownMs: number;
+  private readonly isOutage: (error: unknown) => boolean;
+  private readonly now: () => number;
 
   public constructor(
-    private readonly failureThreshold: number,
-    private readonly cooldownMs: number
-  ) {}
+    failureThreshold: number,
+    cooldownMs: number,
+    isOutage: (error: unknown) => boolean,
+    now: () => number = () => performance.now()
+  ) {
+    if (!Number.isSafeInteger(failureThreshold) || failureThreshold < 1 ||
+        !Number.isFinite(cooldownMs) || cooldownMs < 0) throw new RangeError('Invalid breaker limits');
+    this.failureThreshold = failureThreshold;
+    this.cooldownMs = cooldownMs;
+    this.isOutage = isOutage;
+    this.now = now;
+  }
 
-  public async execute<T>(fn: () => Promise<T>, nowMs: number = Date.now()): Promise<T> {
-    if (this.state === 'OPEN') {
-      if (nowMs - this.openedAtMs < this.cooldownMs) {
-        throw new Error('CIRCUIT_OPEN: upstream quarantined');
-      }
-      if (this.probeInFlight) {
-        throw new Error('CIRCUIT_HALF_OPEN_BUSY: single probe active');
-      }
+  public async execute<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.state === 'HALF_OPEN') throw new Error('CIRCUIT_HALF_OPEN_BUSY');
+    const probe = this.state === 'OPEN';
+    if (probe) {
+      if (this.now() - this.openedAtMs < this.cooldownMs) throw new Error('CIRCUIT_OPEN');
       this.state = 'HALF_OPEN';
-      this.probeInFlight = true;
     }
-
+    const permit = this.epoch;
     try {
       const result = await fn();
-      this.failures = 0;
-      this.state = 'CLOSED';
-      return result;
-    } catch (err: unknown) {
-      this.failures += 1;
-      if (this.state === 'HALF_OPEN' || this.failures >= this.failureThreshold) {
-        this.state = 'OPEN';
-        this.openedAtMs = Date.now();
+      if (permit === this.epoch) {
+        this.failures = 0;
+        this.state = 'CLOSED';
+        if (probe) this.epoch++;
       }
-      throw err;
-    } finally {
-      this.probeInFlight = false;
+      return result;
+    } catch (error: unknown) {
+      if (permit === this.epoch) {
+        const outage = this.isOutage(error);
+        if (outage) this.failures++;
+        if (probe || this.failures >= this.failureThreshold) {
+          this.state = 'OPEN';
+          this.openedAtMs = this.now();
+          this.epoch++;
+        }
+      }
+      throw error;
     }
   }
 }
 ```
+Use a nonthrowing outage classifier and bounded operations. The probe is exclusive per breaker instance. A fleet-wide limit needs a shared permit and generation check. A failed or inconclusive probe reopens the circuit.
+
 Offline ambiguous-mutation decision verifier (`L0`/`L1`, zero external network calls):
 ```powershell
 python "shadow-integrate/scripts/reconcile_unknown.py" --self-test

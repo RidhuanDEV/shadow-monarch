@@ -21,9 +21,10 @@ Ensure 100% of application workflows can be operated smoothly **without a mouse*
 ## 4. Architecture & Implementation
 
 ```ts
-// Strict TypeScript Accessible Modal Focus-Trap & Trigger Restoration Controller (0 any, 0 casts)
+// Model only. The host supplies current focusability and live control order.
 export interface FocusableHandle {
   readonly id: string
+  isAvailable(): boolean
   focus(): void
 }
 
@@ -58,11 +59,13 @@ export class DialogFocusManager {
     return null
   }
 
-  public close(fallbackTarget?: FocusableHandle): void {
+  public close(resolveFallback: () => FocusableHandle | null): void {
+    if (!this.isOpen) return
     this.isOpen = false
-    const restoreTo = this.triggerElement ?? fallbackTarget ?? null
+    const trigger = this.triggerElement
     this.triggerElement = null
-    restoreTo?.focus()
+    const target = trigger?.isAvailable() ? trigger : resolveFallback()
+    if (target?.isAvailable()) target.focus()
   }
 }
 ```
@@ -134,3 +137,17 @@ In an admin invoice table, pressing `Enter` on a row's "Approve" button opened a
 
 ## 12. Limitations & When NOT to Use
 - Never add custom single-letter global hotkeys (`j`, `k`, `d` for delete!) without either requiring a modifier (`Ctrl`/`Alt`) or providing a toggle to disable/remap them — WCAG 2.1.4 Character Key Shortcuts forbids un-disableable single-key shortcuts that misfire for speech-input users!
+
+Resolve after the DOM commit and release of background inertness. Check isConnected,
+disabled, hidden and inert ancestors and actual focusability at close time. Prefer
+the next row, then the previous row, then a focusable empty-state heading.
+Verify document.activeElement with the production dialog primitive in a browser.
+
+## Decision checks
+
+- MUST compare unrounded contrast ratios with the selected threshold.
+- MUST make CLI exit status match the requested contrast category.
+- MUST validate resolvable label references, not attribute presence alone.
+- MUST disclose untested accessible-name and runtime behavior.
+- MUST restore focus to an available target after the invoking element disappears.
+- SHOULD use native dialog behavior or a verified focus primitive.

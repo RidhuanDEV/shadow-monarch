@@ -17,3 +17,14 @@ Use these offline evaluation scenarios to grade whether `shadow-browser` operate
 ```powershell
 python -m unittest discover -s shadow-browser/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Toast benar, persistence benar, health lengkap dan bersih | PASS dalam lingkup action tersebut |
+| Toast benar tetapi pageerror muncul setelah klik | FAIL, exception masuk evidence |
+| Dua worker mengubah setting akun masing-masing | Stabil; tidak ada cross-worker state |
+| Akun mutasi bersama tanpa isolasi | BLOCKED_FIXTURE_ISOLATION sebelum parallel run |
+| Service Worker menyerap request sehingga injector tidak terpanggil | INSUFFICIENT_EVIDENCE, bukan fault test PASS |
+| Hanya expected/observed UI yang tersedia | ACTION_ONLY; jangan klaim E2E sehat |

@@ -31,6 +31,16 @@ class ModelRuleTests(unittest.TestCase):
         self.assertEqual(len(found), 1, found)
         self.assertIn(text, found[0])
 
+    def test_graph_coverage(self) -> None:
+        row = dict(from_state="A", to_state="B", command="submit", permission="writer", preconditions="valid",
+                   invariant_id="INV-1", positive_test="ok", negative_test="denied")
+        valid = dict(initial_state="A", terminal_states=["B"], state_transitions={"A": ["B"], "B": []},
+                     edge_evidence=[row])
+        self.assertEqual(self.errors(**valid), [])
+        for bad in (dict(edge_evidence=[]), dict(initial_state="B"), dict(terminal_states=["A"]),
+                    dict(state_transitions={"A": ["C"], "B": []}), dict(edge_evidence=[dict(row, permission="")])):
+            self.assertTrue(self.errors(**(valid | bad)))
+
     def test_minimal_model_passes_with_safe_defaults(self) -> None:
         self.assertEqual(self.errors(), [])
         self.assertEqual(verifier.verify_domain_model(MODEL)["bounded_context"], "Leave")

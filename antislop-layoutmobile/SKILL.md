@@ -170,3 +170,12 @@ Run these alongside the core Delivery Gate when the task is mobile or responsive
 - [ ] Is the layout verified at mobile breakpoints? (R-35)
 
 > **Evaluation Suite:** [evaluations.md](evaluations.md)
+
+## Decision checks
+
+- MUST preserve meaningful reading and focus order across layout changes.
+- MUST NOT use visual reordering as proof that keyboard order is correct.
+- MUST test text resize and zoom/reflow separately from phone viewport width.
+- MUST NOT disable user zoom or clip essential content to satisfy overflow checks.
+- SHOULD use relative typography while verifying the actual zoom behavior.
+- MUST document localized two-dimensional scrolling exceptions.

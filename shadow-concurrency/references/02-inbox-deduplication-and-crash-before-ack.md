@@ -10,7 +10,9 @@ Design consumers and workers that remain 100% correct under duplicate deliveries
 - **The Crash-Before-Ack Failure Window:** Every queue consumer executes two separate systems: (1) local work / external side effect, and (2) `ack()` to the queue/outbox. If the worker crashes or loses network connectivity **between (1) and (2)**, the queue MUST redeliver the job to another worker!
   - **For Internal DB Consumers (Inbox Pattern):** Achieve **effectively-once** state changes by inserting `message_id` into `inbox_dedup (consumer_name, message_id)` with a `PRIMARY KEY` **inside the EXACT SAME DB transaction** as the domain mutation! If redelivered, `ON CONFLICT DO NOTHING` returns 0 inserted rows -> skip work cleanly and `ack()`!
   - **For External Side Effects (SMTP, Payment API, Webhook):** Pass the exact persistent **`idempotency_key`** to the external receiver (e.g., Resend `Idempotency-Key`, Stripe `Idempotency-Key`, or `Message-ID`). If the external protocol lacks idempotency (raw SMTP!), persist an atomic state guard (`DISPATCHING` -> check provider inquiry/logs before blindly resending) and **NEVER claim "guaranteed zero-duplicate raw SMTP"**!
-- **Ordering & Monotonic State Guards:** Even partitioned queues can deliver retries out of order relative to newer events. Guard consumer projections with monotonic version/timestamp checks (`WHERE EXCLUDED.aggregate_version > target.last_applied_version`) so a delayed retry of `OrderCreated (v1)` NEVER overwrites `OrderPaid (v2)`!
+- **Replacement snapshots only:** Even partitioned queues can deliver retries out of order relative to newer events. Guard consumer projections with monotonic version/timestamp checks (`WHERE EXCLUDED.aggregate_version > target.last_applied_version`) so a delayed retry of `OrderCreated (v1)` NEVER overwrites `OrderPaid (v2)`!
+
+For deltas, lock the projection and require the next contiguous sequence. On a gap, durably buffer or fetch missing events, then apply each delta with its inbox record. Never mark an unapplied delta processed. Namespace effect keys by tenant, operation, intent, effect kind and ordinal when repeated.
 
 ## 4. Architecture & Implementation
 ```sql

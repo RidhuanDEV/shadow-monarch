@@ -7,9 +7,9 @@ Load when designing or debugging multi-language/multi-region websites (`id-ID`, 
 Modules `01`–`04` and `/shadow-accessibility` (`04-i18n-rtl-and-cognitive-accessibility.md`).
 
 ## 3. Technical Principles & Constraints
-- **Reciprocity Invariant:** Every page in an `hreflang` cluster MUST reference itself AND every sibling locale, AND every sibling MUST link back, plus an `x-default` fallback. One missing return link breaks reciprocity.
+- **Reciprocity Invariant:** Every page in an `hreflang` cluster MUST reference itself AND every sibling locale, AND every sibling MUST link back. Consider an optional `x-default` fallback for unmatched users. One missing return link breaks reciprocity.
 - **Self-Canonical Invariant:** `/id/harga` MUST canonicalize to `/id/harga` (NEVER to `/en/pricing`). Cross-locale canonicalization tells Google to drop the localized URL from the index.
-- **Valid BCP-47 / ISO Codes Only:** Use ISO 639-1 language (`id`, `en`) + optional ISO 3166-1 Alpha-2 region (`id-ID`, `en-GB`). Invalid codes like `en-UK` or `in-ID` are silently ignored.
+- **[Google profile](https://developers.google.com/search/docs/specialty/international/localized-versions):** Normalize case for comparison. A general BCP 47 tag such as `es-419` can be unsupported. The offline checker recognizes a subset of ISO 15924 scripts and requests independent review for others. Use ISO 639-1 language (`id`, `en`) + optional ISO 3166-1 Alpha-2 region (`id-ID`, `en-GB`). Invalid codes like `en-UK` or `in-ID` are silently ignored.
 - **No Geo-IP Auto-Redirects:** Googlebot predominantly crawls from US IPs; forcing IP-based `302` redirects away from `/id/` prevents indexing of Indonesian pages.
 
 ## 4. Architecture & Implementation

@@ -8,7 +8,7 @@ Audits release manifests against the 8 Pre-Flight Release Gates:
   4. Recovery point / pre-deploy backup verified
   5. Expand-only migration-before-code ordering (no destructive DDL during rolling deploy)
   6. Environment parity confirmed
-  7. Pinned immutable rollback tag/digest (`PREV_TAG`, forbids `:latest`)
+  7. Pinned distinct rollback digest
   8. SBOM + SLSA provenance artifact present
 Plus SemVer major-bump consistency for breaking changes and deterministic canary abort thresholds.
 Zero external dependencies (Python stdlib only).
@@ -19,6 +19,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import math
+from datetime import datetime, timezone
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,16 +28,34 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
 from shadow_input import InvalidInput, run_checked_cli, strict_bool
 
-SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
-FLOATING_TAG_RE = re.compile(r"(?::latest\b|@main\b|@master\b|\blatest\b)", re.IGNORECASE)
+SEMVER_RE = re.compile(
+    r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
+    r"(?:-([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?"
+)
+DIGEST = re.compile(r"(?:[^\s@]+@)?sha256:[0-9a-f]{64}")
 DESTRUCTIVE_DDL_RE = re.compile(r"\b(?:DROP\s+(?:TABLE|COLUMN)|ALTER\s+TABLE\s+\S+\s+DROP|TRUNCATE)\b", re.IGNORECASE)
 
 
-def _parse_semver(tag: str) -> tuple[int, int, int] | None:
-    m = SEMVER_RE.match(tag.strip())
+def _parse_semver(tag: str) -> tuple | None:
+    m = SEMVER_RE.fullmatch(tag)
     if not m:
         return None
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    pre = []
+    for token in m[4].split(".") if m[4] else []:
+        if token.isdigit() and len(token) > 1 and token.startswith("0"):
+            return None
+        pre.append((0, len(token), token) if token.isdigit() else (1, 0, token))
+    return (*((len(s), s) for s in m.groups()[:3]), not pre, tuple(pre))
+
+
+def _fresh(receipt: dict) -> bool:
+    if "expires_at" not in receipt:
+        return True
+    try:
+        expiry = datetime.fromisoformat(receipt["expires_at"].replace("Z", "+00:00"))
+        return expiry.tzinfo is not None and expiry > datetime.now(timezone.utc)
+    except (ValueError, AttributeError):
+        return False
 
 
 def check_release_manifest(manifest: Any) -> list[dict[str, str]]:
@@ -50,7 +70,7 @@ def check_release_manifest(manifest: Any) -> list[dict[str, str]]:
     cur_sv = _parse_semver(version)
     prev_sv = _parse_semver(prev_version) if prev_version else None
     breaking_changes = strict_bool(manifest.get("has_breaking_changes", False), "has_breaking_changes")
-    if cur_sv is None:
+    if cur_sv is None or (prev_version and prev_sv is None):
         violations.append({"code": "INVALID_SEMVER", "detail": f"Release `version` (`{version}`) is not valid SemVer 2.0.0."})
     elif prev_sv is not None:
         if cur_sv <= prev_sv:
@@ -64,10 +84,15 @@ def check_release_manifest(manifest: Any) -> list[dict[str, str]]:
     # Image / artifact pinning (zero :latest)
     artifact_ref = str(manifest.get("artifact_ref", "")).strip()
     rollback_ref = str(manifest.get("rollback_ref", "")).strip()
-    if not artifact_ref or FLOATING_TAG_RE.search(artifact_ref):
+    kind = manifest.get("artifact_kind")
+    if (kind not in ("oci", "file") or any(("@sha256:" in ref) != (kind == "oci")
+                                           for ref in (artifact_ref, rollback_ref))
+            or artifact_ref.split("@")[-1] == rollback_ref.split("@")[-1]):
+        violations.append({"code": "INVALID_ARTIFACT_KIND_OR_TARGET", "detail": "Require a distinct rollback target of matching kind."})
+    if not artifact_ref or not DIGEST.fullmatch(artifact_ref):
         violations.append({"code": "FLOATING_OR_MISSING_ARTIFACT", "detail": f"`artifact_ref` (`{artifact_ref}`) must be an immutable SHA/digest, never `:latest`."})
-    if not rollback_ref or FLOATING_TAG_RE.search(rollback_ref):
-        violations.append({"code": "FLOATING_OR_MISSING_ROLLBACK", "detail": f"`rollback_ref` (`{rollback_ref}`) must pin the previous immutable tag/digest."})
+    if not rollback_ref or not DIGEST.fullmatch(rollback_ref):
+        violations.append({"code": "FLOATING_OR_MISSING_ROLLBACK", "detail": f"`rollback_ref` (`{rollback_ref}`) must pin the previous digest."})
 
     # Gate checks
     gates = manifest.get("gates", {})
@@ -87,6 +112,18 @@ def check_release_manifest(manifest: Any) -> list[dict[str, str]]:
     for field, code, msg in required_bool_gates:
         if not strict_bool(gates.get(field, False), f"gates.{field}"):
             violations.append({"code": code, "detail": msg})
+
+    sha = manifest.get("release_sha")
+    receipts = manifest.get("receipts")
+    if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}([0-9a-f]{24})?", sha):
+        violations.append({"code": "INVALID_SUBJECT", "detail": "Require exact release_sha."})
+    for key, _, _ in required_bool_gates:
+        receipt = receipts.get(key) if isinstance(receipts, dict) else None
+        if (not isinstance(receipt, dict) or receipt.get("status") != "PASS" or not _fresh(receipt)
+                or receipt.get("artifact_ref") != artifact_ref or receipt.get("release_sha") != sha
+                or not isinstance(receipt.get("evidence"), str) or not receipt["evidence"].strip()
+                or (key == "rollback_command_tested" and receipt.get("rollback_ref") != rollback_ref)):
+            violations.append({"code": "STALE_OR_MISMATCHED_EVIDENCE", "detail": key})
 
     # Gate 5: Migration-before-code & expand-only during rolling deploy
     migration = manifest.get("migration", {})
@@ -116,12 +153,26 @@ def check_release_manifest(manifest: Any) -> list[dict[str, str]]:
                 "code": "NON_DETERMINISTIC_CANARY",
                 "detail": "Canary rollout must use `deterministic_hash` bucketing (never per-request Math.random).",
             })
-        if not canary.get("abort_thresholds"):
+        limits = canary.get("abort_thresholds")
+        def finite(value):
+            return type(value) in (int, float) and -100 <= value <= 100 and math.isfinite(value)
+        if (not isinstance(limits, dict) or not finite(limits.get("max_5xx_delta_pct"))
+                or limits["max_5xx_delta_pct"] < 0 or any(type(limits.get(k)) is not int or limits[k] <= 0
+                                                        for k in ("min_samples", "window_seconds"))):
             violations.append({
                 "code": "CANARY_MISSING_ABORT_THRESHOLDS",
-                "detail": "Canary rollout must define objective `abort_thresholds` (5xx delta, latency SLO, min sample size).",
+                "detail": "Canary rollout must define objective `abort_thresholds` (5xx delta, window, min sample size).",
             })
 
+        elif (not finite(canary.get("observed_5xx_delta_pct"))
+              or any(not isinstance(canary.get(k), str) or not canary[k].strip() for k in ("cohort", "control"))
+              or canary["cohort"] == canary["control"]
+              or type(canary.get("control_samples")) is not int or canary["control_samples"] < limits["min_samples"]
+              or type(canary.get("samples")) is not int or canary["samples"] < limits["min_samples"]
+              or type(canary.get("elapsed_seconds")) is not int or canary["elapsed_seconds"] < limits["window_seconds"]):
+            violations.append({"code": "HOLD_INCONCLUSIVE", "detail": "Missing canary window, traffic or telemetry."})
+        elif canary["observed_5xx_delta_pct"] > limits["max_5xx_delta_pct"]:
+            violations.append({"code": "CANARY_ABORT", "detail": "Halt promotion and assess compatibility."})
     return violations
 
 
@@ -132,8 +183,8 @@ def run_self_test() -> dict[str, Any]:
         "version": "1.4.0",
         "previous_version": "1.3.2",
         "has_breaking_changes": False,
-        "artifact_ref": "ghcr.io/org/api@sha256:abc123def456",
-        "rollback_ref": "ghcr.io/org/api@sha256:999888777666",
+        "artifact_ref": "app@sha256:" + "a"*64,
+        "rollback_ref": "app@sha256:" + "b"*64,
         "gates": {
             "quality_and_tests_passed": True,
             "security_audit_passed": True,
@@ -144,8 +195,14 @@ def run_self_test() -> dict[str, Any]:
             "sbom_and_provenance_verified": True,
         },
         "migration": {"has_schema_change": True, "order": "before_code", "destructive": False, "sql_preview": "ALTER TABLE orders ADD COLUMN note text;"},
-        "canary": {"enabled": True, "bucketing": "deterministic_hash", "abort_thresholds": {"max_5xx_delta_pct": 0.5, "min_samples": 500}},
+        "canary": {"enabled": True, "bucketing": "deterministic_hash", "abort_thresholds": {"max_5xx_delta_pct": 0.5, "min_samples": 500, "window_seconds": 60},
+                   "cohort": "candidate", "control": "stable", "control_samples": 502, "samples": 501, "elapsed_seconds": 60, "observed_5xx_delta_pct": 0.1},
     }
+    golden["artifact_kind"] = "oci"
+    golden["release_sha"] = "c"*40
+    golden["receipts"] = {k: dict(status="PASS", evidence=k, release_sha=golden["release_sha"],
+                                 artifact_ref=golden["artifact_ref"], rollback_ref=golden["rollback_ref"])
+                          for k in golden["gates"]}
     probes.append(("PRECISION-1: Complete 8-gate Expand-Only release with pinned digests & deterministic canary passes", len(check_release_manifest(golden)) == 0))
 
     # RECALL-1: Breaking change without MAJOR SemVer bump rejected

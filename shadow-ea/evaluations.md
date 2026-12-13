@@ -17,3 +17,14 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-ea/scripts/ea_portfolio_engine.py --self-test` (`8/8` probes) and `python evals/validate_skill_evaluations.py`.
 - **Live Institutional Blueprint Delivery:** `NOT_RUN` (offline structural & deterministic portfolio analyzer suite; live agency portfolios require client-verified `SYS-*` catalogs and ARB stakeholder sign-off).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Payroll dan Permit tanpa capability | Mapping gaps; tidak diklaim overlap |
+| ID aplikasi duplikat | Invalid input, bukan dua aplikasi berbeda |
+| Capability sama, segmen/jurisdiksi berbeda | Candidate review dengan perbedaan terdokumentasi |
+| Aplikasi mendukung beberapa capability | Relasi lengkap, tidak tertimpa satu label |
+| Duplikasi benar tetapi ada consumer kritis | Impact/migration plan dibutuhkan sebelum retirement recommendation |
+| SPBE domain hanya berupa enam nama | Status structural coverage saja, tidak assurance semantic lengkap |

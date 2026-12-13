@@ -116,27 +116,37 @@ class ScheduleTests(unittest.TestCase):
 
 
 class ChangeRequestTests(unittest.TestCase):
+    def test_no_clauses_and_ambiguous_exclusion(self) -> None:
+        item = {"listed_in_exclusion_register": True}
+        self.assertEqual(pmo.evaluate_change_request(item)["contract_precedence_checked"], [])
+        self.assertEqual(pmo.evaluate_change_request(item)["proposed_classification"], "SCOPE_CLARIFICATION_REVIEW")
+        item.update(contract_clause_ambiguous=True, required_for_signed_statutory_compliance=True,
+                    reviewed_clause_refs=["SOW 1"])
+        self.assertEqual(pmo.evaluate_change_request(item)["proposed_classification"], "SCOPE_CLARIFICATION_REVIEW")
+        schedule = pmo.analyze_schedule_and_evm(dict(deepcopy(WBS), monte_carlo_iterations=1))
+        self.assertEqual(schedule["schedule_evidence"]["precision"], "INSUFFICIENT")
+
     def test_net_new_is_paid_cr_candidate_with_human_gate(self) -> None:
-        res = pmo.evaluate_change_request({"cr_id": "CR-101", "introduces_net_new_workflow_or_integration": True})
+        res = pmo.evaluate_change_request({"reviewed_clause_refs": ["Contract 1.1"], "cr_id": "CR-101", "introduces_net_new_workflow_or_integration": True})
         self.assertEqual(res["proposed_classification"], "PAID_CHANGE_REQUEST_CANDIDATE")
         self.assertIs(res["requires_human_approval"], True)
         self.assertIs(res["is_binding_legal_verdict"], False)
 
-    def test_exclusion_register_overrides(self) -> None:
-        res = pmo.evaluate_change_request({"listed_in_exclusion_register": True, "violates_signed_acceptance_criteria": True})
-        self.assertEqual(res["proposed_classification"], "PAID_CHANGE_REQUEST_CANDIDATE")
+    def test_conflicting_exclusion_requires_clarification(self) -> None:
+        res = pmo.evaluate_change_request({"reviewed_clause_refs": ["AC 1"], "listed_in_exclusion_register": True, "violates_signed_acceptance_criteria": True})
+        self.assertEqual(res["proposed_classification"], "SCOPE_CLARIFICATION_REVIEW")
 
     def test_signed_ac_violation_is_defect(self) -> None:
-        res = pmo.evaluate_change_request({"violates_signed_acceptance_criteria": True, "within_warranty_period": True})
+        res = pmo.evaluate_change_request({"reviewed_clause_refs": ["AC 1"], "violates_signed_acceptance_criteria": True, "within_warranty_period": True})
         self.assertEqual(res["proposed_classification"], "IN_SCOPE_DEFECT")
-        net_new_bug = pmo.evaluate_change_request({"violates_signed_acceptance_criteria": True,
+        net_new_bug = pmo.evaluate_change_request({"reviewed_clause_refs": ["AC 1"], "violates_signed_acceptance_criteria": True,
                                                    "introduces_net_new_workflow_or_integration": True})
         self.assertNotEqual(net_new_bug["proposed_classification"], "IN_SCOPE_DEFECT")
 
     def test_statutory_vs_ambiguous(self) -> None:
-        statutory = pmo.evaluate_change_request({"required_for_signed_statutory_compliance": True})
+        statutory = pmo.evaluate_change_request({"reviewed_clause_refs": ["SOW 1"], "required_for_signed_statutory_compliance": True})
         self.assertEqual(statutory["proposed_classification"], "IMPLICIT_STATUTORY_OR_BASELINE_OBLIGATION")
-        ambiguous = pmo.evaluate_change_request({"required_for_signed_statutory_compliance": True, "contract_clause_ambiguous": True})
+        ambiguous = pmo.evaluate_change_request({"reviewed_clause_refs": ["SOW 1"], "required_for_signed_statutory_compliance": True, "contract_clause_ambiguous": True})
         self.assertEqual(ambiguous["proposed_classification"], "SCOPE_CLARIFICATION_REVIEW")
 
     def test_empty_request_routes_to_clarification(self) -> None:

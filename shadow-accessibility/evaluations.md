@@ -19,3 +19,14 @@ Use these offline evaluation scenarios to grade whether `shadow-accessibility` o
 python shadow-accessibility/scripts/a11y_html_verifier.py --self-test
 python -m unittest discover -s shadow-accessibility/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Rasio mentah 4.498… untuk teks normal | FAIL walaupun tampilan dibulatkan 4.50 |
+| Rasio cukup untuk UI tetapi kurang untuk teks normal | Exit/status sesuai kategori yang dipilih |
+| `aria-labelledby` menunjuk ID tak ada | Temuan label rusak |
+| Select/textarea tanpa nama | Temuan atau coverage eksplisit; tidak diam-diam dianggap diperiksa |
+| Pemicu dialog terhapus | Fokus menuju fallback logis yang tersedia |
+| Nama valid dari label yang dirujuk | Tidak dilaporkan sebagai kegagalan palsu |

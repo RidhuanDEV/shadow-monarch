@@ -12,8 +12,8 @@ Close the #1 security hole in long-lived WebSocket/SSE services — **stale auth
   - Unlike stateless HTTP where every request carries a fresh short-lived JWT check, a WebSocket or SSE connection can remain open for **12+ hours** after initial upgrade!
   - Enforce **Three-Layer Realtime Authorization**:
     1. **Handshake / Subscription Grant:** Verify signature, expiry, `tenant_id`, and exact `stream_id` ACL BEFORE joining any channel or replaying history.
-    2. **Push-Driven Instant Revocation Channel:** Subscribe every gateway node to `rt:control:revocations`. Whenever a user logs out, is removed from a tenant, or loses a permission scope, broadcast `{ principalId, tenantId, revokedAt }` — every node immediately disconnects or unsubscribes matching live connections (`WS close 4401/4403` or SSE `event: auth_revoked`) BEFORE dispatching the next event!
-    3. **Bounded Token/Lease Re-Validation Timer:** Re-check session validity or require silent token refresh every `5–15 minutes` as defense-in-depth in case a control-channel pub/sub event was missed during a brief network blip!
+    2. **Push revocation:** Broadcast scoped revocations. On receipt invalidate local leases and discard pending frames before dispatch. Measure propagation under normal load separately from channel loss.
+    3. **Bounded Token/Lease Re-Validation Timer:** Re-check session validity or require silent token refresh before the stream-specific lease expires. On control-channel loss enforce the lease at every send, including buffered frames. Fail closed on unknown authority. If the policy permits no stale sends, reauthorize synchronously or stop delivery.
 - **Presence Honesty (TTL Leases, Not Illusionary "Instant Exact Counts"):**
   - TCP does NOT notify servers immediately when a phone loses signal in an elevator or a laptop lid snaps shut ("half-open" zombie socket!).
   - Maintain presence strictly via **explicit heartbeat leases** (e.g., client sends app heartbeat every `20s`; server sets Redis key `presence:{tenant}:{user}` with `EX 45` -> grace window `25s`). Document the exact staleness bound (`<= 45s`) honestly in product specs rather than promising instant 0ms online accuracy!
@@ -30,14 +30,14 @@ sequenceDiagram
 
   GW->>Client: Authorized Event Stream (seq=1, seq=2)
   Admin->>Bus: Publish { type: "REVOKED", principalId: "u_9", tenantId: "t_1" }
-  Bus->>GW: Deliver Revocation Signal (< 50ms)
+  Bus->>GW: Deliver Revocation Signal (connected path)
   GW->>GW: Remove u_9 from tenant t_1 Dispatch Registry
   GW->>Client: Close 4403 / event: auth_revoked
   Note over GW,Client: Subsequent seq=3 emitted for t_1 is BLOCKED (0 leak!)
 ```
 
 ```ts
-// Strict TypeScript Active Connection Registry with Instant Mid-Stream Revocation & Zombie Sweep (0 any, 0 casts)
+// Strict TypeScript Active Connection Registry with Local Mid-Stream Revocation & Zombie Sweep (0 any, 0 casts)
 export interface ActiveSubscription {
   readonly connectionId: string
   readonly principalId: string
@@ -45,6 +45,7 @@ export interface ActiveSubscription {
   readonly streamId: string
   isAlive: boolean
   revoked: boolean
+  readonly authorizationCurrent: () => boolean // false on expired lease or unknown permission
   readonly closeWithReason: (code: number, reason: string) => void
   readonly sendFrame: (seq: number, payload: string) => void
 }
@@ -60,7 +61,7 @@ export class RealtimeAuthzDispatcher {
     this.connections.delete(connectionId)
   }
 
-  /** Instant revocation across all live sockets matching principal + optional tenant scope. */
+  /** Local revocation on receipt for live sockets matching principal + optional tenant scope. */
   public revokePrincipal(principalId: string, tenantId?: string): number {
     let closedCount = 0
     for (const [id, sub] of this.connections.entries()) {
@@ -86,7 +87,7 @@ export class RealtimeAuthzDispatcher {
     let blocked = 0
     for (const sub of this.connections.values()) {
       if (sub.tenantId !== tenantId || sub.streamId !== streamId) continue
-      if (sub.revoked) {
+      if (sub.revoked || !sub.authorizationCurrent()) {
         blocked += 1
         continue
       }
@@ -116,7 +117,7 @@ export class RealtimeAuthzDispatcher {
 
 ## 5. Platform/Vendor Variations
 - **Browser `WebSocket` Protocol Ping vs App-Level Ping:** Browsers automatically answer WebSocket RFC 6455 control `Ping` frames with `Pong`, yet browser JS cannot read RFC 6455 `Pong` events directly — send a tiny JSON/text app-level `{ "type": "ping" }` / `{ "type": "pong" }` frame too so the **client** also detects half-open server drops and initiates jittered reconnect!
-- **SSE Heartbeat & Re-Auth:** SSE is unidirectional, so the server sends `: keepalive\n\n` every `20s` AND enforces a bounded stream TTL (e.g., `15 minutes` or instant push revocation via `RealtimeAuthzDispatcher`) so the client refreshes its auth session cleanly on reconnect with `Last-Event-ID`.
+- **SSE Heartbeat & Re-Auth:** SSE is unidirectional, so the server sends `: keepalive\n\n` every `20s` AND enforces a bounded stream TTL (e.g., `15 minutes` plus push revocation via `RealtimeAuthzDispatcher`) so the client refreshes its auth session cleanly on reconnect with `Last-Event-ID`.
 - **Presence at Large Room Scale (`> 1,000` Users in 1 Channel):** Never broadcast a full 1,000-user member array every time 1 person joins or leaves (`O(N^2)` bandwidth meltdown!). Emit **aggregated online count** (`onlineCount: 1423`) every `5–10s` (debounced) or paginated join/leave diffs strictly for small rooms (`<= 100` users).
 
 ## 6. Decision Matrix & Trade-Offs
@@ -125,7 +126,7 @@ export class RealtimeAuthzDispatcher {
 | :--- | :--- | :--- | :--- |
 | **Handshake-Only JWT Check** | Hours (until tab closes!) | Trivial | **FAIL** (cross-tenant/revoked data leak!) |
 | **Periodic Lease Re-Check (`5m`) Alone** | Up to `5 minutes` | Low | Acceptable only for low-sensitivity public feeds |
-| **Push Revocation Channel + Periodic Lease Backup** | **`< 100ms`** | Low–Medium | **Production Standard** for multi-tenant & confidential streams |
+| **Push + lease** | Measured push latency when connected, remaining lease plus clock skew during partition | Medium | For zero stale tolerance check current authorization on every send and stop when unreachable |
 
 ## 7. Real Production Scenario
 During a security penetration test of a B2B support desk, an auditor opened a ticket-activity WebSocket tab as Agent A, then had an admin deactivate Agent A's account and remove them from Tenant Alpha. HTTP API calls immediately returned `403`, yet the open WebSocket tab kept displaying live private customer tickets for another 4 hours! Wiring `RealtimeAuthzDispatcher.revokePrincipal()` onto Redis `rt:control:revocations` + 10-minute lease verification closed active sockets in `38ms` and passed re-test with a verified `realtime_transport_verifier.py` revocation trace.

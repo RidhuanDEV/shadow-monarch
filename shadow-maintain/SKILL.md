@@ -49,7 +49,7 @@ After every `P0` or `P1` incident, generate `docs/incidents/RCA-YYYY-MM-DD-<slug
 - **Adaptive Maintenance**: OS/runtime security patches, expiring TLS certificate checks, third-party API adjustments.
 - **Perfective Maintenance**: Slow query index tuning (`/shadow-db`), disk/log cleanup, dependency security updates (`npm/pip/composer audit`), and monthly restore drill (`/shadow-resilience`).
 
-**Rollback helper:** `python "shadow-maintain/scripts/rollback_decision.py" --assess incident.json` returns `AWAITING_APPROVAL` until the incident commander approves, and `BLOCKED_INCOMPATIBLE_SCHEMA` when a migration is not expand-only (`--self-test` for probes).
+**Rollback helper** `python "shadow-maintain/scripts/rollback_decision.py" --assess incident.json` checks both digests, compatibility and approval independently of flag propagation. Follow the action matrix in reference 01. Expand-only migrations alone cannot qualify a binary rollback.
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-maintain/scripts/..."`, and keep data paths relative to the project.
 

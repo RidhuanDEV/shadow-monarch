@@ -29,6 +29,7 @@ class ElementRecord:
     attrs: dict[str, str]
     text_parts: list[str] = field(default_factory=list)
     line: int = 0
+    unavailable_ancestor: bool = False
 
     @property
     def text(self) -> str:
@@ -47,15 +48,20 @@ class ElementRecord:
         return self.attrs.get("role", "").lower() in {"button", "link", "menuitem", "tab"}
 
     @property
-    def is_keyboard_reachable(self) -> bool:
-        if not self.is_interactive:
+    def unavailable(self) -> bool:
+        style = "".join(self.attrs.get("style", "").lower().split())
+        return (self.unavailable_ancestor or "hidden" in self.attrs or "inert" in self.attrs
+                or self.attrs.get("aria-hidden", "").lower() == "true"
+                or self.tag in {"script", "style", "template"}
+                or "display:none" in style or "visibility:hidden" in style)
+
+    @property
+    def tab_candidate(self) -> bool:
+        if self.unavailable or "disabled" in self.attrs or not self.is_interactive:
             return False
-        if "disabled" in self.attrs or "hidden" in self.attrs:
+        if self.tag == "input" and self.attrs.get("type", "").lower() == "hidden":
             return False
-        if self.attrs.get("aria-hidden", "").lower() == "true":
-            return False
-        style = self.attrs.get("style", "").lower().replace(" ", "")
-        if "display:none" in style or "visibility:hidden" in style:
+        if self.tag not in INTERACTIVE_TAGS and "tabindex" not in self.attrs:
             return False
         tabindex = self.attrs.get("tabindex")
         if tabindex is not None:
@@ -93,6 +99,7 @@ class _DOMCollector(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr_map = {k.lower(): ("" if v is None else v) for k, v in attrs}
         rec = ElementRecord(tag=tag.lower(), attrs=attr_map, line=self.getpos()[0])
+        rec.unavailable_ancestor = bool(self._stack and self._stack[-1].unavailable)
         self.elements.append(rec)
         if tag.lower() not in {"input", "img", "br", "hr", "meta", "link"}:
             self._stack.append(rec)
@@ -105,8 +112,9 @@ class _DOMCollector(HTMLParser):
                 break
 
     def handle_data(self, data: str) -> None:
-        if self._stack and data.strip():
-            self._stack[-1].text_parts.append(data.strip())
+        if self._stack and data.strip() and not self._stack[-1].unavailable:
+            for parent in self._stack:
+                parent.text_parts.append(data.strip())
 
 
 def audit_html(html: str, primary_id: str | None = None) -> dict[str, Any]:
@@ -148,15 +156,17 @@ def audit_html(html: str, primary_id: str | None = None) -> dict[str, Any]:
                 break
 
     # Keyboard reachability check on primary action (DES-11)
-    if primary is not None and not primary.is_keyboard_reachable:
+    if primary is not None and not primary.tab_candidate:
+        roving = (primary.attrs.get("role") in {"tab", "menuitem", "radio", "option"}
+                  and primary.attrs.get("tabindex") == "-1" and not primary.unavailable)
         findings.append(
             {
-                "severity": "BLOCKER",
-                "code": "PRIMARY_ACTION_UNREACHABLE_BY_KEYBOARD",
+                "severity": "REVIEW" if roving else "BLOCKER",
+                "code": "VERIFY_ROVING_FOCUS" if roving else "PRIMARY_ACTION_UNREACHABLE_BY_KEYBOARD",
                 "line": primary.line,
                 "element": primary.attrs.get("id") or primary.tag,
                 "detail": (
-                    f"Primary control <{primary.tag}> ('{primary.text}') is removed from sequential "
+                    f"Primary control <{primary.tag}> ('{primary.text}') is outside static candidates for sequential "
                     f"keyboard focus (tabindex={primary.attrs.get('tabindex')!r}, "
                     f"disabled={'disabled' in primary.attrs}, aria-hidden={primary.attrs.get('aria-hidden')!r})."
                 ),
@@ -166,8 +176,11 @@ def audit_html(html: str, primary_id: str | None = None) -> dict[str, Any]:
     # Competing non-interactive emphasis check (DES-09) vs legitimate alarm retention (DES-10)
     primary_sig = primary.accent_signature() if primary else None
     for el in elements:
-        if el is primary:
+        if el is primary or el.unavailable:
             continue
+        if el.is_interactive and el.tag not in INTERACTIVE_TAGS and "tabindex" not in el.attrs:
+            findings.append({"severity": "HIGH", "line": el.line, "code": "ROLE_WITHOUT_TABINDEX",
+                             "detail": "Confirm focus entry and keyboard activation for this custom control."})
         if el.is_alarm:
             has_text = bool(el.text)
             if has_text:
@@ -214,12 +227,15 @@ def audit_html(html: str, primary_id: str | None = None) -> dict[str, Any]:
     tab_order = [
         {"tag": el.tag, "id": el.attrs.get("id", ""), "text": el.text[:60], "line": el.line}
         for el in elements
-        if el.is_keyboard_reachable
+        if el.tab_candidate
     ]
     return {
         "verdict": verdict,
+        "scope": "Static HTML only. reachable and tab_order denote candidates in source order.",
+        "runtime_keyboard": "NOT_RUN",
+        "not_measured": ["computed CSS", "actual focus order", "keyboard activation"],
         "primary_control": (
-            {"tag": primary.tag, "id": primary.attrs.get("id", ""), "text": primary.text[:60], "reachable": primary.is_keyboard_reachable}
+            {"tag": primary.tag, "id": primary.attrs.get("id", ""), "text": primary.text[:60], "reachable": primary.tab_candidate, "tab_candidate": primary.tab_candidate}
             if primary
             else None
         ),

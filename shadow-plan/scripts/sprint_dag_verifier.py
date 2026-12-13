@@ -43,10 +43,10 @@ HORIZONTAL_TITLE_RE = re.compile(
 
 def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
     """Audit a sprint plan dictionary and compute topological execution waves."""
-    raw_tasks = plan.get("tasks", [])
-    if not isinstance(raw_tasks, list):
+    raw_tasks = plan.get("tasks", []) if isinstance(plan, dict) else []
+    if not isinstance(raw_tasks, list) or not raw_tasks:
         return {
-            "status": "FAIL",
+            "status": "INVALID_INPUT",
             "is_acyclic": False,
             "waves": [],
             "finding_count": 1,
@@ -77,7 +77,7 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
             )
             continue
         task_id = str(task.get("task_id", "")).strip()
-        if not task_id:
+        if not isinstance(task.get("task_id"), str) or not task_id:
             findings.append(
                 {
                     "rule_id": "PLAN_INVALID_SCHEMA",
@@ -101,9 +101,21 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
         in_degree[task_id] = 0
         dependents[task_id] = []
 
+    def issue(rule: str, task_id: str, message: str) -> None:
+        findings.append({"rule_id": rule, "severity": "HIGH", "task_id": task_id, "message": message})
+
+    def strings(values: object) -> bool:
+        return isinstance(values, list) and all(isinstance(v, str) and v.strip() for v in values)
+
+    gates = []
+    baseline = plan.get("approved_reference_ids")
+    if baseline is not None and not strings(baseline):
+        issue("PLAN_INVALID_SCHEMA", "<root>", "Invalid approved_reference_ids")
+        baseline = []
     for task_id, task in by_id.items():
         deps = task.get("depends_on", [])
-        if not isinstance(deps, list):
+        if not strings(deps):
+            issue("PLAN_INVALID_SCHEMA", task_id, "depends_on must be an array of nonblank task IDs")
             deps = []
         seen_deps: set[str] = set()
         for dep in deps:
@@ -126,13 +138,21 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
 
         # Traceability check for non-gate / non-foundation feature tasks
         kind = str(task.get("kind", "feature")).strip().lower()
+        if kind == "enabler" and not strings([task.get("capability_or_risk_ref")]):
+            issue("PLAN_MISSING_TRACEABILITY", task_id, "Enablers need capability_or_risk_ref")
+        elif kind == "enabler" and baseline is not None and task["capability_or_risk_ref"] not in baseline:
+            issue("UNRESOLVED_REFERENCE", task_id, "Unknown enabler capability or risk")
         if kind not in {"gate", "enabler"}:
             fr_ref = str(task.get("fr_ref", "")).strip()
             story_id = str(task.get("story_id", "")).strip()
             ac_refs = task.get("ac_refs", [])
-            valid_acs = isinstance(ac_refs, list) and any(
+            valid_acs = strings(ac_refs) and ac_refs and all(
                 AC_ID_RE.match(str(a).strip()) for a in ac_refs
             )
+            if baseline is not None and valid_acs:
+                for ref in (fr_ref, story_id, *ac_refs):
+                    if ref not in baseline:
+                        issue("UNRESOLVED_REFERENCE", task_id, f"Unknown approved reference {ref}")
             missing_parts: list[str] = []
             if not FR_ID_RE.match(fr_ref):
                 missing_parts.append("fr_ref (FR-*)")
@@ -153,7 +173,7 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
         # DoR / DoD completeness check
         dor = task.get("definition_of_ready", [])
         dod = task.get("definition_of_done", [])
-        if not (isinstance(dor, list) and len(dor) > 0) or not (isinstance(dod, list) and len(dod) > 0):
+        if not (dor and dod and strings(dor) and strings(dod)):
             findings.append(
                 {
                     "rule_id": "PLAN_MISSING_DOR_DOD",
@@ -167,7 +187,10 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
         tier = str(task.get("approval_tier", "L1")).strip().upper()
         title = str(task.get("title", "")).strip()
         approval_required = strict_bool(task.get("approval_required", False), "approval_required")
-        if tier in APPROVAL_GATED_TIERS:
+        if tier not in APPROVAL_GATED_TIERS | {"L0", "L1", "L0_READ_ONLY", "L1_SAFE_VERIFICATION"}:
+            issue("PLAN_INVALID_SCHEMA", task_id, "Unknown approval tier")
+        if tier in APPROVAL_GATED_TIERS or approval_required:
+            gates.append(task_id)
             has_tag = "[APPROVAL-REQUIRED" in title.upper()
             if not (approval_required and has_tag):
                 findings.append(
@@ -208,7 +231,21 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
                     next_frontier.append(child)
         frontier = sorted(next_frontier)
 
-    cyclic_nodes = sorted(tid for tid, deg in remaining_deg.items() if deg > 0)
+    remaining = {tid for tid, deg in remaining_deg.items() if deg > 0}
+
+    def reaches_self(start: str) -> bool:
+        seen = set()
+        todo = list(dependents[start])
+        while todo:
+            node = todo.pop()
+            if node == start:
+                return True
+            if node not in seen:
+                seen.add(node)
+                todo.extend(dependents[node])
+        return False
+
+    cyclic_nodes = sorted(tid for tid in remaining if reaches_self(tid))
     is_acyclic = visited == len(by_id) and len(cyclic_nodes) == 0
     if not is_acyclic:
         findings.append(
@@ -221,10 +258,16 @@ def audit_sprint_plan(plan: dict[str, Any]) -> dict[str, Any]:
         )
 
     return {
-        "status": "PASS" if not findings else "FINDINGS_DETECTED",
+        "status": "INVALID_INPUT" if any(f["rule_id"] == "PLAN_INVALID_SCHEMA" for f in findings)
+                  else "FINDINGS_DETECTED" if findings else "PASS",
+        "reference_resolution": "NOT_MEASURED" if baseline is None else
+                                "INVALID" if findings else "RESOLVED",
+        "pending_gates": gates,
+        "blocked_by_cycle": sorted(remaining - set(cyclic_nodes)),
         "is_acyclic": is_acyclic,
         "task_count": len(by_id),
-        "waves": waves,
+        "waves": [] if findings else waves,
+        "executable_waves": [] if findings or gates or baseline is None else waves,
         "cyclic_nodes": cyclic_nodes,
         "finding_count": len(findings),
         "findings": findings,
@@ -238,7 +281,7 @@ def run_self_test() -> dict[str, Any]:
             {
                 "task_id": "TASK-000",
                 "title": "Define Order OpenAPI & Schema Expand Contract",
-                "kind": "enabler",
+                "kind": "enabler", "capability_or_risk_ref": "FR-ORD-001",
                 "approval_tier": "L1",
                 "depends_on": [],
                 "definition_of_ready": ["FR-ORD-001 locked"],
@@ -308,7 +351,7 @@ def run_self_test() -> dict[str, Any]:
             {
                 "task_id": "T-A",
                 "title": "Auth Claims Slice",
-                "kind": "enabler",
+                "kind": "enabler", "capability_or_risk_ref": "FR-ORD-001",
                 "approval_tier": "L1",
                 "depends_on": ["T-B"],
                 "definition_of_ready": ["Spec ready"],
@@ -317,7 +360,7 @@ def run_self_test() -> dict[str, Any]:
             {
                 "task_id": "T-B",
                 "title": "Audit Envelope Slice",
-                "kind": "enabler",
+                "kind": "enabler", "capability_or_risk_ref": "FR-ORD-001",
                 "approval_tier": "L1",
                 "depends_on": ["T-A"],
                 "definition_of_ready": ["Spec ready"],

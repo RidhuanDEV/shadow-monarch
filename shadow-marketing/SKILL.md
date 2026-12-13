@@ -44,3 +44,24 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | [marketing-product-marketing](references/external-upstreams/marketing-product-marketing/SKILL.md) | product marketing (borrowed, MIT) | The task is product marketing |
 | [marketing-social](references/external-upstreams/marketing-social/SKILL.md) | social (borrowed, MIT) | The task is social |
 | [evaluations.md](evaluations.md) | Graded scenarios (`MKT-EVAL-01..04`) | Auditing this skill's behavior |
+
+## Local overrides for borrowed material
+
+For vendor aliases, route `signup` to the [form playbook](references/external-upstreams/marketing-cro/references/form.md)
+and shadow-design for onboarding. Route `popups` to shadow-design for interaction
+and shadow-accessibility for focus. Use shadow-analytics for `ab-testing`.
+For a pricing change, load the [customer sequence](references/external-upstreams/marketing-emails/references/price-change-sequence.md).
+On upstream refresh, retain the local pricing link and both budget corrections.
+
+With a Rp100 million all-in ceiling, a 70/20/10 split reserves Rp10 million
+for tests. Include fixed costs before splitting the remainder. Label unmeasured
+CAC as an assumption and recompute the plan at lower and higher CAC.
+
+## Decision checks
+
+- MUST resolve borrowed-skill names to available local modules or explicit handoffs.
+- MUST keep internal relative links valid after vendoring or renaming.
+- MUST honor an explicit total budget ceiling and stated team capacity.
+- MUST distinguish allocation within a budget from a proposal to increase it.
+- MUST label unmeasured CAC, retention, and conversion assumptions.
+- SHOULD preserve corrected cohort and retained-base calculations.

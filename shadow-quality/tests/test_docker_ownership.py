@@ -32,7 +32,8 @@ class DockerOwnershipTests(unittest.TestCase):
         self.inspect_count = {}
         self.restart_on_recheck = False
         self.fail_after_remove = False
-        self.docker = patch.object(subprocess, "run", side_effect=self.fake_docker).start()
+        self.docker = patch.object(shadow_gate, "docker_command",
+                                   side_effect=lambda *args: self.fake_docker(["docker", *args])).start()
         self.addCleanup(patch.stopall)
 
     def row(self, cid, repo, run):
@@ -117,7 +118,8 @@ class DockerOwnershipTests(unittest.TestCase):
 
     def test_unscoped_cli_check_preserves_code_result_and_marks_docker_unmeasured(self):
         output = io.StringIO()
-        argv = ["shadow_gate.py", "--repo", str(self.repo), "--files", "--check-docker-leaks"]
+        (self.repo / "clean.py").write_text("VALUE = 1\n", encoding="utf-8")
+        argv = ["shadow_gate.py", "--repo", str(self.repo), "--files", "clean.py", "--check-docker-leaks"]
         with patch.object(sys, "argv", argv), redirect_stdout(output):
             self.assertEqual(shadow_gate.main(), 0)
         result = json.loads(output.getvalue())

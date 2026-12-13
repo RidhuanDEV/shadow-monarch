@@ -16,3 +16,14 @@ Use these offline evaluation scenarios to grade whether `modern-web-guidance` ch
 ```powershell
 python evals/validate_skill_evaluations.py
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Popover berisi link navigasi biasa | Semantik native dipertahankan; tidak dipaksa menjadi menu composite |
+| Widget berperan `menu` | Key map dan fokus sesuai pola yang dipilih |
+| Viewport kecil dan DPR berbeda memilih gambar lain | Tidak ada preload hero yang tak dipakai tanpa alasan terukur |
+| Chunk size `0`, `-1`, `NaN`, pecahan | Ditolak sebelum loop |
+| Input pencarian berubah saat batch berjalan | Hasil lama tidak menimpa hasil baru |
+| Mapper tunggal sangat mahal | Dilaporkan perlu pemecahan/worker, bukan hanya menaikkan yield |

@@ -1,8 +1,8 @@
 """Check an observed job trace for lost work, duplicate effects, stale owners and unbounded retries.
 
 Trace JSON: {"max_attempts": 3, "events": [...]} in observed order. Every event has `t` (number, not decreasing),
-`type` and `job`. Types: `claim` (worker, token, lease_until), `commit` (worker, token, key), `ack` (worker),
-`fail` (worker), `dlq`. The result covers the supplied trace only.
+`type` and `job`. Types: `claim` (worker, token, lease_until), `commit` (worker, token, key), `ack` (worker, token),
+`fail` (worker, token), `dlq`. The result covers the supplied trace only.
 """
 import argparse
 import json
@@ -43,6 +43,7 @@ def check(trace: object) -> dict[str, object]:
     max_attempts, events = _validate(trace)
     violations: list[str] = []
     jobs: dict[str, dict] = {}
+    incomplete: set[str] = set()
     committed_keys: dict[str, str] = {}
     for event in events:
         kind, name = event["type"], event["job"]
@@ -51,6 +52,16 @@ def check(trace: object) -> dict[str, object]:
         if job["state"] != "OPEN":
             violations.append(f"{name}: {kind} after {job['state']}")
             continue
+        if kind in ("ack", "fail", "commit"):
+            if event["worker"] != job["owner"] or event["t"] >= job["lease"]:
+                violations.append(f"{name}: {kind} by a stale or foreign owner (foreign worker or expired lease)")
+                continue
+            if "token" not in event:
+                incomplete.add(name)
+                continue
+            if type(event["token"]) is not int or event["token"] != job["token"]:
+                violations.append(f"{name}: {kind} by a stale or foreign owner")
+                continue
         if kind == "claim":
             if job["owner"] is not None and event["t"] < job["lease"]:
                 violations.append(f"{name}: double claim while the lease is live")
@@ -63,9 +74,7 @@ def check(trace: object) -> dict[str, object]:
                 violations.append(f"{name}: attempt {job['attempts']} exceeds max_attempts")
             job.update(owner=event["worker"], token=event["token"], lease=event["lease_until"])
         elif kind == "commit":
-            if event["worker"] != job["owner"] or event["token"] != job["token"]:
-                violations.append(f"{name}: commit by a stale or foreign owner")
-            if event["key"] in committed_keys:
+            if job["committed"] or event["key"] in committed_keys:
                 violations.append(f"{name}: duplicate effect for key {event['key']}")
             committed_keys[event["key"]] = name
             job["committed"] = True
@@ -74,14 +83,12 @@ def check(trace: object) -> dict[str, object]:
                 violations.append(f"{name}: ack before durable commit")
             job["state"] = "ACKED"
         elif kind == "fail":
-            if event["worker"] != job["owner"]:
-                violations.append(f"{name}: failure reported by a foreign worker")
             job["owner"] = None
         else:
             if job["committed"]:
                 violations.append(f"{name}: dead-lettered after its effect was committed")
             job["state"] = "DLQ"
-    unfinished = sorted(name for name, job in jobs.items() if job["state"] == "OPEN")
+    unfinished = sorted(incomplete | {name for name, job in jobs.items() if job["state"] == "OPEN"})
     exhausted = [name for name in unfinished if jobs[name]["attempts"] >= max_attempts and jobs[name]["owner"] is None]
     violations += [f"{name}: attempts exhausted without DLQ" for name in exhausted]
     status = "FAIL" if violations else "INCOMPLETE" if unfinished else "PASS"

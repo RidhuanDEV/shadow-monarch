@@ -6,7 +6,7 @@ Offline L0/L1 validator for:
 1. DNS Authentication records (SPF <= 10 DNS lookup limit, DMARC policy/alignment, DKIM key bit minimum)
 2. RFC 8058 One-Click Unsubscribe applicability (mandatory + DKIM-signed on bulk marketing; warns/rejects forcing unsubscribe on security OTP/reset transactional mail)
 3. Email template quality (Gmail <= 95KB clip safety cap, plain-text presence, no <svg>/data:image, no unresolved {{vars}}, no CRLF header injection)
-4. Enhanced DSN bounce classification (5.x.x permanent suppress vs 5.7.x reputation alert vs 4.x.x bounded backoff)
+4. Enhanced DSN bounce classification (5.1.1 invalid mailbox vs 5.7.x reputation alert vs 4.x.x bounded backoff)
 """
 
 from __future__ import annotations
@@ -270,7 +270,9 @@ def classify_dsn_bounce(dsn_code: str, event_type: str = "BOUNCE") -> dict[str, 
         return {"dsn_code": code, "disposition": "ACCEPTED", "retry": False, "alert": False}
     if code.startswith("5.7."):
         return {"dsn_code": code, "disposition": "ALERT_REPUTATION_POLICY", "retry": False, "alert": True}
-    if match[1] == "5":
+    if match[1] == "5" and code != "5.1.1":
+        return {"dsn_code": code, "disposition": "PERMANENT_MESSAGE_FAILURE", "retry": False, "alert": True}
+    if code == "5.1.1":
         return {"dsn_code": code, "disposition": "SUPPRESS_PERMANENT", "retry": False, "alert": False}
     return {"dsn_code": code, "disposition": "RETRY_BOUNDED_BACKOFF", "retry": True, "alert": False}
 

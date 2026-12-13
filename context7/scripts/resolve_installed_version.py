@@ -33,20 +33,43 @@ def _exact(value: object) -> str | None:
 
 
 def resolve(workspace: Path, package: str) -> dict[str, object]:
-    """Return RESOLVED with an exact version, RANGE_ONLY, NOT_DECLARED, or UNRESOLVED."""
+    """Report the nearest installation separately from a lock-only version."""
     result: dict[str, object] = {"package": package, "workspace": str(workspace)}
-    installed = _read_json(workspace / "node_modules" / package / "package.json")
-    if isinstance(installed, dict) and (version := _exact(installed.get("version"))):
-        return {**result, "status": "RESOLVED", "version": version, "major": int(version.split(".")[0]), "source": "node_modules"}
-    lock = _read_json(workspace / "package-lock.json")
-    if isinstance(lock, dict):
+    if not re.fullmatch(r"(?:@[\w.-]+/)?[\w-][\w.-]*", package):
+        return {**result, "status": "INVALID_PACKAGE"}
+    workspace = workspace.resolve()
+    roots = []
+    for folder in (workspace, *workspace.parents):
+        roots.append(folder)
+        package_file = folder / "node_modules" / package / "package.json"
+        if package_file.is_file():
+            installed = _read_json(package_file)
+            if not isinstance(installed, dict) or not (version := _exact(installed.get("version"))):
+                return {**result, "status": "UNRESOLVED", "reason": "Unreadable nearest package or version"}
+            return {**result, "status": "RESOLVED", "version": version, "major": int(version.split(".")[0]),
+                    "source": "node_modules", "path": str(package_file.resolve()),
+                    "actual_name": installed.get("name"), "exports": installed.get("exports")}
+        if (folder / ".git").exists():
+            break
+    for root in roots:
+        lock = _read_json(root / "package-lock.json")
+        if not isinstance(lock, dict):
+            continue
         packages = lock.get("packages")
-        entry = packages.get(f"node_modules/{package}") if isinstance(packages, dict) else None
-        if not isinstance(entry, dict):
-            dependencies = lock.get("dependencies")
-            entry = dependencies.get(package) if isinstance(dependencies, dict) else None
-        if isinstance(entry, dict) and (version := _exact(entry.get("version"))):
-            return {**result, "status": "RESOLVED", "version": version, "major": int(version.split(".")[0]), "source": "package-lock.json"}
+        for folder in roots[:roots.index(root) + 1]:
+            key = (folder.relative_to(root) / "node_modules" / package).as_posix()
+            entry = packages.get(key) if isinstance(packages, dict) else None
+            if folder == root and not isinstance(packages, dict):
+                dependencies = lock.get("dependencies")
+                entry = dependencies.get(package) if isinstance(dependencies, dict) else None
+            if isinstance(entry, dict) and (version := _exact(entry.get("version"))):
+                return {**result, "status": "LOCKED_NOT_INSTALLED", "version": version,
+                        "major": int(version.split(".")[0]), "source": str(root / "package-lock.json")}
+        break
+    for root in roots:
+        for filename in ("pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"):
+            if (root / filename).is_file():
+                return {**result, "status": "UNSUPPORTED_LOCKFILE", "source": filename}
     manifest = _read_json(workspace / "package.json")
     if not isinstance(manifest, dict):
         return {**result, "status": "UNRESOLVED", "reason": "No readable package.json, lockfile or installed package."}
@@ -73,7 +96,7 @@ def self_test() -> list[str]:
             failures.append("range-only manifest must not resolve")
         (root / "package-lock.json").write_text(json.dumps({"packages": {"node_modules/next": {"version": "14.2.18"}}}), encoding="utf-8")
         got = resolve(root, "next")
-        if got.get("version") != "14.2.18":
+        if got.get("version") != "14.2.18" or got["status"] != "LOCKED_NOT_INSTALLED":
             failures.append(f"lockfile resolution failed: {got}")
         if resolve(root, "react")["status"] != "NOT_DECLARED":
             failures.append("undeclared package must be NOT_DECLARED")

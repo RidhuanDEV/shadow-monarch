@@ -24,20 +24,22 @@ Build, secure, and troubleshoot **Model Context Protocol (MCP)** servers (stdio 
 ```typescript
 import fs from 'node:fs';
 import path from 'node:path';
-
-// 1. Canonical Workspace Path Jail for MCP File Tools (Blocks ../ AND Symlink Escape)
+// Trusted, stable parent tree only. For hostile concurrent writers require OS-enforced
+// handle-relative no-follow opens or deny. Create with exclusive 'wx', never truncate.
 export function resolveJailedWorkspacePath(allowedRootDir: string, requestedRelPath: string): string {
-  if (requestedRelPath.includes('\0')) {
-    throw new Error('MCP_PATH_JAIL_NULL_BYTE');
+  if (!requestedRelPath || path.isAbsolute(requestedRelPath) || requestedRelPath.includes('\0') ||
+      requestedRelPath.includes(':')) throw new Error('INVALID_RELATIVE_PATH')
+  const root = fs.realpathSync(allowedRootDir)
+  const candidate = path.resolve(root, requestedRelPath)
+  const parent = fs.realpathSync(path.dirname(candidate))
+  const relative = path.relative(root, parent)
+  if (path.isAbsolute(relative) || relative === '..' || relative.startsWith('..' + path.sep)) {
+    throw new Error('MCP_PATH_JAIL_VIOLATION')
   }
-  const realRoot = fs.realpathSync(allowedRootDir);
-  const candidate = path.resolve(realRoot, requestedRelPath);
-  const realCandidate = fs.existsSync(candidate) ? fs.realpathSync(candidate) : candidate;
-  const rootWithSep = realRoot.endsWith(path.sep) ? realRoot : `${realRoot}${path.sep}`;
-  if (realCandidate !== realRoot && !realCandidate.startsWith(rootWithSep)) {
-    throw new Error('MCP_PATH_JAIL_VIOLATION: path escapes authorized workspace root');
-  }
-  return realCandidate;
+  const target = path.join(parent, path.basename(candidate))
+  const entry = fs.lstatSync(target, { throwIfNoEntry: false })
+  if (entry && !entry.isFile()) throw new Error('UNSUPPORTED_FILE_TYPE')
+  return target
 }
 
 // 2. Redacted stderr-only logger + graceful stdin-EOF shutdown (prevents JSON-RPC corruption & orphan RAM leaks)

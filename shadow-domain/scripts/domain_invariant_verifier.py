@@ -3,7 +3,7 @@
 Shadow Domain Invariant & Boundary Verifier (domain_invariant_verifier.py)
 
 Deterministic checker ensuring:
-1. Business invariants hold across concurrent transition checks (no illegal terminal mutations)
+1. Declared transitions match supplied commands and optional graph evidence
 2. Heavy DDD is rejected on trivial CRUD unless justified
 3. Contradictory/ambiguous business policies are escalated rather than silently invented
 """
@@ -18,6 +18,40 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
 from shadow_input import run_checked_cli, strict_bool
+
+
+def graph_errors(spec: dict) -> list[str]:
+    edges = spec["state_transitions"]
+    initial = spec.get("initial_state")
+    terminal = spec.get("terminal_states")
+    if initial not in edges or not isinstance(terminal, list) or not set(terminal) <= edges.keys():
+        return ["Invalid initial or terminal state"]
+    errors = []
+    expected = {(a, b) for a, targets in edges.items() for b in targets}
+    if any(b not in edges for _, b in expected):
+        errors.append("Unknown target")
+    if set(terminal) != {a for a, targets in edges.items() if not targets}:
+        errors.append("Terminal has outgoing edges or nonterminal dead end")
+    reached = {initial}
+    pending = [initial]
+    while pending:
+        for target in edges.get(pending.pop(), []):
+            if target not in reached:
+                reached.add(target)
+                pending.append(target)
+    if edges.keys() - reached:
+        errors.append("Unreachable states")
+    ids = {rule["id"] for rule in spec["invariants"]}
+    fields = ("command", "permission", "preconditions", "invariant_id", "positive_test", "negative_test")
+    for row in spec.get("edge_evidence", []):
+        edge = (row["from_state"], row["to_state"])
+        if (edge not in expected or any(not isinstance(row.get(k), str) or not row[k].strip() for k in fields)
+                or row["invariant_id"] not in ids or row["positive_test"] == row["negative_test"]):
+            errors.append("Invalid edge evidence")
+        expected.discard(edge)
+    if expected:
+        errors.append("Missing edge evidence")
+    return errors
 
 
 def verify_domain_model(spec: dict[str, Any]) -> dict[str, Any]:
@@ -41,6 +75,17 @@ def verify_domain_model(spec: dict[str, Any]) -> dict[str, Any]:
     if not invariants:
         errors.append("Missing explicit 'invariants' list.")
 
+    graph = any(key in spec for key in ("initial_state", "terminal_states", "edge_evidence"))
+    if not isinstance(transitions, dict) or any(not isinstance(v, list) or any(not isinstance(t, str) for t in v)
+                                               for v in transitions.values()):
+        errors.append("Malformed transition map")
+        transitions = {}
+    elif graph:
+        try:
+            errors.extend(graph_errors(spec))
+        except (KeyError, TypeError, AttributeError):
+            errors.append("Malformed graph manifest")
+
     # Simulate test transitions declared in spec
     for tx in spec.get("simulated_commands", []):
         from_state = str(tx.get("from_state", ""))
@@ -58,6 +103,8 @@ def verify_domain_model(spec: dict[str, Any]) -> dict[str, Any]:
         errors.append("Unresolved policy conflicts exist without escalation marker ('escalated_to_owner: true').")
 
     return {
+        "graph": ("FAIL" if errors else "PASS") if graph else "NOT_MEASURED",
+        "semantic_enforcement": "NOT_MEASURED",
         "skill_id": "shadow-domain",
         "bounded_context": spec.get("bounded_context", "UNKNOWN"),
         "status": "PASS" if not errors else "FAIL",

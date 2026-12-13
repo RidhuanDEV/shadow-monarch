@@ -80,6 +80,8 @@ def walk(questions: dict[str, dict], answers: list[str]) -> dict:
             raise ValueError(f"question {question_id} takes one answer")
         if any(not 1 <= pick <= len(question["options"]) for pick in picks):
             raise ValueError(f"question {question_id} has options 1 to {len(question['options'])}")
+        if len(set(picks)) > 1 and any(question["options"][i-1]["label"] == "Tidak ada" for i in picks):
+            raise ValueError("Tidak ada cannot be combined with another answer")
         following = None
         for pick in sorted(set(picks)):
             option = question["options"][pick - 1]
@@ -88,7 +90,15 @@ def walk(questions: dict[str, dict], answers: list[str]) -> dict:
             following = following or option["next"]
         question_id = following
     if question_id is None:
-        paths = [path.relative_to(SKILL.parent).as_posix() for token in refs for path in resolve_ref(token, SKILL.parent)]
+        paths = []
+        for skill in load:
+            if not (SKILL.parent / skill / "SKILL.md").is_file():
+                raise ValueError(f"Missing skill: {skill}")
+        for token in refs:
+            matches = resolve_ref(token, SKILL.parent)
+            if len(matches) != 1:
+                raise ValueError(f"Missing or ambiguous reference: {token}")
+            paths.append(matches[0].relative_to(SKILL.parent).as_posix())
         return {"done": True, "load": load, "references": paths, "brief": BRIEF}
     question = questions[question_id]
     return {"done": False, "load": load, "references": refs, "question": {"id": question_id, "mode": question["mode"],

@@ -57,65 +57,13 @@ export class BulkheadSemaphore {
   }
 }
 
-export type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN'
+```
 
-export class CircuitOpenError extends Error {
-  public constructor(name: string) {
-    super(`CIRCUIT_OPEN: dependency '${name}' is temporarily short-circuited`)
-  }
-}
+The [runnable circuit breaker](../scripts/circuit_breaker.ts) demonstrates consecutive failures and one half-open probe per process. Choose thresholds and cooldown from measured workload. Bound each task with its own deadline and cancellation signal. Classify only confirmed infrastructure faults as dependency failures. A caller abort, business rejection or unclassified failure cannot prove recovery. An ignored probe releases its own permit for a new probe. A late result from an older epoch has no effect.
 
-export class CircuitBreaker {
-  private state: CircuitState = 'CLOSED'
-  private consecutiveFailures = 0
-  private openedAtMs = 0
-  private halfOpenProbesInFlight = 0
-
-  public constructor(
-    private readonly name: string,
-    private readonly failureThreshold: number,
-    private readonly cooldownMs: number,
-    private readonly now: () => number = Date.now,
-  ) {}
-
-  public getState(): CircuitState {
-    if (this.state === 'OPEN' && this.now() - this.openedAtMs >= this.cooldownMs) {
-      return 'HALF_OPEN'
-    }
-    return this.state
-  }
-
-  public async execute<T>(work: () => Promise<T>): Promise<T> {
-    const current = this.getState()
-    if (current === 'OPEN') {
-      throw new CircuitOpenError(this.name)
-    }
-    if (current === 'HALF_OPEN') {
-      if (this.halfOpenProbesInFlight >= 1) {
-        throw new CircuitOpenError(this.name)
-      }
-      this.state = 'HALF_OPEN'
-      this.halfOpenProbesInFlight += 1
-    }
-    try {
-      const result = await work()
-      this.consecutiveFailures = 0
-      this.state = 'CLOSED'
-      return result
-    } catch (err: unknown) {
-      this.consecutiveFailures += 1
-      if (this.state === 'HALF_OPEN' || this.consecutiveFailures >= this.failureThreshold) {
-        this.state = 'OPEN'
-        this.openedAtMs = this.now()
-      }
-      throw err
-    } finally {
-      if (this.halfOpenProbesInFlight > 0) {
-        this.halfOpenProbesInFlight -= 1
-      }
-    }
-  }
-}
+```ts
+const breaker = new CircuitBreaker(3, 15_000, classifyDependencyFailure)
+const result = await breaker.execute(fetchWithDeadline)
 ```
 
 ## 5. Platform/Vendor Variations

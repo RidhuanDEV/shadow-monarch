@@ -88,7 +88,7 @@ A logistics dispatch app allows admins to edit `driver_id` on any schedule row v
 
 ## 9. Testing & Verification
 - Generate an exhaustive **State Transition Matrix Unit Test** iterating over ALL `N × N` pairs of `(fromState, toState)` verifying every allowed edge succeeds and every forbidden edge returns `INVALID_STATE`!
-- Run `python shadow-domain/scripts/domain_invariant_verifier.py --verify-model <model.json>` to check unreachable states, deadlocks, missing maker-checker, and conflicting rules offline.
+- Run `python shadow-domain/scripts/domain_invariant_verifier.py --verify-model <model.json>` to lint the supplied declarations and simulated commands. For graph checks include `initial_state`, `terminal_states`, all states in `state_transitions` (including empty terminal lists), and `edge_evidence` entries with from_state, to_state, command, permission, preconditions, invariant_id, positive_test, negative_test. Test IDs identify cases. Execute them separately to establish authorization, maker-checker and concurrency semantics.
 
 ## 10. Operational Considerations
 - Persist a dedicated `state_transitions` audit table (`entity_id`, `from_status`, `to_status`, `actor_id`, `reason`, `occurred_at`) on critical business workflows so support and auditors reconstruct exact lifecycle timelines in seconds.

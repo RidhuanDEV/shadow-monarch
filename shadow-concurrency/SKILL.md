@@ -11,8 +11,8 @@ description: "Use when designing durable queues, outbox/inbox, duplicate deliver
 ## 1. Core Invariants & Non-Claims
 
 1. **No False Exactly-Once Claims:** External side effects (SMTP, payment APIs, webhooks) cannot guarantee unassisted "exactly-once"; engineer for **At-Least-Once Delivery + Idempotent Deduplication**.
-2. **Durable Commit Before Ack (`commit -> outbox -> dispatch -> ack`):** Insert domain state + `outbox_events` inside one ACID DB transaction; claim via `FOR UPDATE SKIP LOCKED` with lease expiry; deduplicate consumers atomically inside `inbox_dedup` in the same DB transaction as state updates.
-3. **Bounded Backoff, Backpressure & DLQ:** Classify transient vs permanent failures, apply exponential backoff + full jitter, cap concurrency & drain cleanly on `SIGTERM`, and route poison messages to DLQ with audited throttled replay.
+2. **Durable Commit Before Ack (`commit -> outbox -> dispatch -> ack`):** Insert domain state + `outbox_events` inside one ACID DB transaction; claim via `FOR UPDATE SKIP LOCKED` with lease expiry, generation and owner checks on commit, ACK and failure; deduplicate consumers atomically inside `inbox_dedup` in the same DB transaction as state updates.
+3. **Bounded Backoff, Backpressure & DLQ:** Classify transient vs permanent failures, apply exponential backoff + full jitter, preserve Retry-After as a lower bound, cap concurrency & drain cleanly on `SIGTERM`, and route poison messages to DLQ with audited throttled replay.
 4. **Monotonic Fencing Tokens & Right-Sized Brokers:** Start with Postgres `SKIP LOCKED` (`< 500` jobs/s) before Kafka; pair distributed lease locks with storage-checked monotonic `fencing_token` guards (`WHERE fencing_token < $token`).
 
 ## 2. Playbooks & Deterministic Replay Checker

@@ -34,8 +34,11 @@ EXPECTED_LOGIN: dict[str, Any] = {
 }
 
 
+CLEAN_HEALTH: dict[str, Any] = {"uncaughtPageErrors": [], "consoleErrors": []}
+
+
 def _observed(**overrides: object) -> dict[str, Any]:
-    observed: dict[str, Any] = dict(EXPECTED_LOGIN, environment="reachable")
+    observed: dict[str, Any] = dict(EXPECTED_LOGIN, environment="reachable", **CLEAN_HEALTH)
     observed.update(overrides)
     return observed
 
@@ -90,8 +93,13 @@ class SessionResponseTests(unittest.TestCase):
 
     def test_c08_expected_401_rejection_passes(self) -> None:
         expected = dict(EXPECTED_LOGIN, httpStatus=401, sessionPresent=False, visibleState="session expired alert")
-        observed = dict(expected, environment="reachable")
+        observed = dict(expected, environment="reachable", **CLEAN_HEALTH)
         self.assertEqual(compare_action.assess(expected, observed)["status"], "PASS")
+
+    def test_matching_capture_without_health_is_action_only(self) -> None:
+        observed = _observed()
+        del observed["consoleErrors"]
+        self.assertEqual(compare_action.assess(dict(EXPECTED_LOGIN), observed)["status"], "ACTION_ONLY")
 
     def test_string_and_int_lookalikes_fail(self) -> None:
         for field, value in (("httpStatus", "200"), ("httpStatus", 200.0), ("sessionPresent", "true"), ("sessionPresent", 1)):

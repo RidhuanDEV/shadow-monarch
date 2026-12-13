@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { credentials, PATHS } from "./config.ts";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { credentials } from "./config.ts";
 import { isRoleVar } from "./project.ts";
 
 /**
@@ -8,22 +8,22 @@ import { isRoleVar } from "./project.ts";
  *  - LOGIN_EMAIL, LOGIN_PASSWORD and <PREFIX>_* for every prefix in video.config.json rolePrefixes, from .env (never logged)
  *  - TOMORROW_DATE / TOMORROW_0800         computed (local time), for date & datetime-local inputs
  *  - NOW_PLUS_1H, NOW_PLUS_2H              computed datetime-local
- *  - anything stored by a `capture` action (cache/vars.json, e.g. DRIVER_URL)
+ *  - anything stored by a `capture` action (current run, e.g. DRIVER_URL)
  * Captured values may be secrets (tokens in links); they are never printed.
  */
-const varsFile = path.join(PATHS.cache, "vars.json");
+const run = new AsyncLocalStorage<{ id: string; origin: string; values: Map<string, string> }>();
 const PLACEHOLDER = /\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}/g;
 
-function readVars(): Record<string, string> {
-  if (!existsSync(varsFile)) return {};
-  return JSON.parse(readFileSync(varsFile, "utf8")) as Record<string, string>;
+export function inRun<T>(tutorial: string, base: string, action: () => Promise<T>): Promise<T> {
+  return run.run({ id: tutorial + "-" + randomUUID(), origin: new URL(base).origin, values: new Map() }, action);
 }
 
 export function saveVar(name: string, value: string): void {
-  const all = readVars();
-  all[name] = value;
-  mkdirSync(path.dirname(varsFile), { recursive: true });
-  writeFileSync(varsFile, JSON.stringify(all, null, 2), "utf8");
+  const current = run.getStore();
+  if (!current || current.values.has(name) || builtin(name) !== undefined || isRoleVar(name)) {
+    throw new Error("Missing run or duplicate variable producer");
+  }
+  current.values.set(name, value);
 }
 
 const p2 = (n: number) => String(n).padStart(2, "0");
@@ -47,14 +47,13 @@ function builtin(name: string): string | undefined {
 }
 
 export function resolvePlaceholders(text: string): string {
-  let stored: Record<string, string> | undefined;
   return text.replace(PLACEHOLDER, (_m, name: string) => {
-    const v = builtin(name) ?? (stored ??= readVars())[name];
+    const v = builtin(name) ?? run.getStore()?.values.get(name);
     if (!v) {
       throw new Error(
         isRoleVar(name)
           ? `{{${name}}} used but ${name} is empty in .env`
-          : `Unknown or empty placeholder {{${name}}}. Built-ins: LOGIN_EMAIL, LOGIN_PASSWORD, TOMORROW_DATE, TOMORROW_0800, NOW_PLUS_1H, NOW_PLUS_2H; or record the tutorial that captures it first.`,
+          : `Unknown or empty placeholder {{${name}}}. Built-ins: LOGIN_EMAIL, LOGIN_PASSWORD, TOMORROW_DATE, TOMORROW_0800, NOW_PLUS_1H, NOW_PLUS_2H; or capture it earlier in this run.`,
       );
     }
     return v;

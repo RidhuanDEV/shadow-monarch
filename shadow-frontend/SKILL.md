@@ -27,6 +27,7 @@ Use this skill whenever product UI code is written or changed: a new screen, a c
 | [05-video-player.md](references/05-video-player.md) | Native controls, HLS, captions, playback states | Building or changing playback |
 | [06-ui-quality-gates.md](references/06-ui-quality-gates.md) | Component workshop, visual regression, budgets | Setting or reporting UI gates |
 | [07-asset-sources-and-licenses.md](references/07-asset-sources-and-licenses.md) | Icons, photos, fonts, posters and the license record | Adding any third-party asset |
+| [08-client-identity-and-mutations.md](references/08-client-identity-and-mutations.md) | Scoped query keys, session changes, optimistic conflicts and unknown outcomes | Session data, tenant changes or critical writes |
 | [Vercel React best practices](references/external-upstreams/vercel-react-best-practices/SKILL.md) (borrowed, MIT), [upstream notes](references/external-upstreams/vercel-react-best-practices/README.md) | Waterfalls, bundle size, re-renders, server rendering | Reviewing or tuning React or Next.js performance |
 | [Vercel composition patterns](references/external-upstreams/vercel-composition-patterns/SKILL.md) (borrowed, MIT), [upstream notes](references/external-upstreams/vercel-composition-patterns/README.md) | Compound components, avoiding boolean props | A component API is growing flags |
 | [evaluations.md](evaluations.md) | Graded scenarios (`FE-EVAL-01..04`) | Auditing this skill's behavior |

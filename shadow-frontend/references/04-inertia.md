@@ -24,3 +24,5 @@ Names below were read from the official source repositories on 2026-12-08 ([`use
 ## Verify
 
 First load, in-app navigation, back button, a validation failure, an expired session or `403`, and a double submit.
+
+For authenticated page props or competing mutations, follow [identity changes and mutation outcomes](08-client-identity-and-mutations.md). Preserve state only inside the same authorized scope.

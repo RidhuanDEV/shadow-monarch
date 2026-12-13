@@ -18,12 +18,10 @@ import argparse
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-INPUT_RE = re.compile(r"<input\b([^>]*)>", re.IGNORECASE)
-LABEL_FOR_RE = re.compile(r'<label\b[^>]*\bfor=["\']([^"\']+)["\'][^>]*>', re.IGNORECASE)
-WRAPPED_LABEL_RE = re.compile(r"<label\b[^>]*>[\s\S]*?<input\b[^>]*>[\s\S]*?</label>", re.IGNORECASE)
 CLICKABLE_NON_SEMANTIC_RE = re.compile(r"<(?:div|span)\b([^>]*\bonclick\s*=[^>]*)>", re.IGNORECASE)
 POSITIVE_TABINDEX_RE = re.compile(r'\btabindex=["\']?\s*([1-9]\d*)\s*["\']?', re.IGNORECASE)
 IMG_RE = re.compile(r"<img\b([^>]*)>", re.IGNORECASE)
@@ -36,13 +34,13 @@ NON_LABEL_INPUT_TYPES = frozenset({"hidden", "submit", "button", "reset", "image
 
 def _channel_to_linear(hex_val: int) -> float:
     srgb = hex_val / 255.0
-    return srgb / 12.92 if srgb <= 0.03928 else ((srgb + 0.055) / 1.055) ** 2.4
+    return srgb / 12.92 if srgb <= 0.04045 else ((srgb + 0.055) / 1.055) ** 2.4
 
 
 def relative_luminance(hex_color: str) -> float:
     if not isinstance(hex_color, str):
         raise ValueError(f"Invalid hex color: {hex_color!r}")
-    cleaned = hex_color.strip().lstrip("#")
+    cleaned = hex_color.strip().removeprefix("#")
     if len(cleaned) == 3:
         cleaned = "".join(c * 2 for c in cleaned)
     if len(cleaned) != 6 or not re.fullmatch(r"[0-9a-fA-F]{6}", cleaned):
@@ -57,7 +55,80 @@ def contrast_ratio(fg_hex: str, bg_hex: str) -> float:
     l1 = relative_luminance(fg_hex)
     l2 = relative_luminance(bg_hex)
     lighter, darker = max(l1, l2), min(l1, l2)
-    return round((lighter + 0.05) / (darker + 0.05), 2)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+class LabelIndex(HTMLParser):
+    """Resolve text labels in a static fragment. No computed accessibility tree."""
+
+    VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.tags: list[str] = []
+        self.attrs: list[dict[str, str]] = []
+        self.stack: list[int] = []
+        self.named: set[int] = set()
+        self.by_id: dict[str, list[int]] = {}
+        self.controls: list[int] = []
+        self.wrapped: dict[int, int] = {}
+        self.explicit: dict[str, list[int]] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        index = len(self.tags)
+        fields = {k: v or "" for k, v in attrs}
+        self.tags.append(tag)
+        self.attrs.append(fields)
+        if fields.get("id"):
+            self.by_id.setdefault(fields["id"], []).append(index)
+        if tag == "label" and fields.get("for"):
+            self.explicit.setdefault(fields["for"], []).append(index)
+        if tag in ("input", "select", "textarea"):
+            kind = fields.get("type", "").lower() if tag == "input" else ""
+            if kind not in NON_LABEL_INPUT_TYPES:
+                self.controls.append(index)
+            if kind != "hidden":
+                for parent in reversed(self.stack):
+                    if self.tags[parent] == "label" and "for" not in self.attrs[parent]:
+                        self.wrapped.setdefault(parent, index)
+                        break
+        if tag not in self.VOID:
+            self.stack.append(index)
+
+    def handle_endtag(self, tag: str) -> None:
+        for pos in range(len(self.stack) - 1, -1, -1):
+            if self.tags[self.stack[pos]] == tag:
+                del self.stack[pos:]
+                return
+
+    def handle_data(self, data: str) -> None:
+        if data.strip():
+            for index in reversed(self.stack):
+                if self.tags[index] in ("select", "textarea", "script", "style", "template"):
+                    break
+                self.named.add(index)
+
+    def findings(self) -> list[dict[str, str]]:
+        errors = []
+        wrapped = {ctrl for label, ctrl in self.wrapped.items() if label in self.named}
+        for index in self.controls:
+            fields = self.attrs[index]
+            ids = fields.get("aria-labelledby", "").split()
+            if "aria-labelledby" in fields:
+                if not ids or any(len(self.by_id.get(key, [])) != 1 for key in ids):
+                    errors.append({"code": "BROKEN_LABEL_REFERENCE",
+                                   "detail": "aria-labelledby requires unique, existing ID references."})
+                    continue
+                if any(self.by_id[key][0] in self.named for key in ids):
+                    continue
+            key = fields.get("id", "")
+            if index in wrapped or fields.get("aria-label", "").strip():
+                continue
+            if self.by_id.get(key) == [index] and any(i in self.named for i in self.explicit.get(key, [])):
+                continue
+            errors.append({"code": "UNLABELED_INPUT",
+                           "detail": f"{self.tags[index]} missing programmatic label (placeholder alone is insufficient)."})
+        return errors
 
 
 def audit_html(html: str) -> list[dict[str, str]]:
@@ -75,23 +146,10 @@ def audit_html(html: str) -> list[dict[str, str]]:
         })
 
     # 2. Programmatic labels on form inputs
-    explicit_fors = set(LABEL_FOR_RE.findall(html))
-    wrapped_spans = [m.span() for m in WRAPPED_LABEL_RE.finditer(html)]
-    for match in INPUT_RE.finditer(html):
-        attrs = match.group(1)
-        type_match = re.search(r'\btype=["\']([^"\']+)["\']', attrs, re.IGNORECASE)
-        if type_match and type_match.group(1).strip().lower() in NON_LABEL_INPUT_TYPES:
-            continue
-        pos = match.start()
-        is_wrapped = any(start <= pos <= end for start, end in wrapped_spans)
-        id_match = re.search(r'\bid=["\']([^"\']+)["\']', attrs, re.IGNORECASE)
-        has_for_label = bool(id_match and id_match.group(1) in explicit_fors)
-        has_aria = bool(re.search(r'\b(?:aria-label|aria-labelledby)=["\'][^"\']+["\']', attrs, re.IGNORECASE))
-        if not (is_wrapped or has_for_label or has_aria):
-            violations.append({
-                "code": "UNLABELED_INPUT",
-                "detail": f"Input missing programmatic label (placeholder alone is insufficient): {match.group(0)}",
-            })
+    labels = LabelIndex()
+    labels.feed(html)
+    labels.close()
+    violations.extend(labels.findings())
 
     # 3. Non-semantic clickable <div>/<span onclick>
     for match in CLICKABLE_NON_SEMANTIC_RE.finditer(html):
@@ -203,6 +261,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--self-test", action="store_true", help="Run built-in precision/recall falsification probes.")
     parser.add_argument("--check-html", type=Path, help="Path to HTML file to audit.")
     parser.add_argument("--check-contrast", nargs=2, metavar=("FG_HEX", "BG_HEX"), help="Compute WCAG contrast ratio.")
+    thresholds = {"normal": 4.5, "large": 3.0, "ui": 3.0, "aaa-normal": 7.0}
+    parser.add_argument("--category", choices=thresholds, default="normal", help="Contrast target (default normal).")
     args = parser.parse_args(argv)
 
     if args.self_test:
@@ -212,22 +272,36 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check_contrast:
         fg, bg = args.check_contrast
-        ratio = contrast_ratio(fg, bg)
+        try:
+            ratio = contrast_ratio(fg, bg)
+        except ValueError as error:
+            parser.error(str(error))
+        threshold = thresholds[args.category]
         result = {
             "fg": fg,
             "bg": bg,
             "ratio": ratio,
+            "ratio_display": f"{ratio:.2f}",
+            "threshold": threshold,
+            "category": args.category,
+            "status": "PASS" if ratio >= threshold else "FAIL",
             "pass_aa_normal_text_4_5": ratio >= 4.5,
             "pass_aa_large_or_ui_3_0": ratio >= 3.0,
             "pass_aaa_normal_text_7_0": ratio >= 7.0,
         }
         print(json.dumps(result, indent=2))
-        return 0 if ratio >= 3.0 else 1
+        return 0 if ratio >= threshold else 1
 
     if args.check_html:
         html = args.check_html.read_text(encoding="utf-8")
         violations = audit_html(html)
-        output = {"status": "PASS" if not violations else "FAIL", "violation_count": len(violations), "violations": violations}
+        output = {
+            "status": "PASS" if not violations else "FAIL",
+            "scope": "Static HTML heuristics and text labels for inputs, selects and textareas",
+            "not_measured": ["computed accessible names", "shadow DOM", "keyboard", "screen reader", "computed styles"],
+            "violation_count": len(violations),
+            "violations": violations,
+        }
         print(json.dumps(output, indent=2))
         return 0 if not violations else 1
 

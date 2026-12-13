@@ -16,3 +16,14 @@ Use these offline evaluation scenarios to grade whether `shadow-bootstrap` enfor
 ```powershell
 python -m unittest discover -s shadow-bootstrap/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Target adalah symlink | Ditolak atau diarahkan ke pemeriksaan target nyata |
+| Ancestor symlink/junction mengarah keluar | Tidak PREVIEW aman secara diam-diam |
+| Tujuan berubah setelah preview | Mutation diblokir atau di-plan ulang |
+| Registry latest berubah setelah audit | Eksekusi tetap memakai versi pin |
+| Generator gagal setengah jalan | File lama tetap utuh dan hasil parsial dicatat |
+| Staging milik task lain | Tidak dihapus, dipindah, atau diadopsi |

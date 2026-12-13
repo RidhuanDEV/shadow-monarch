@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py`.
 - **Live Viewport Verification:** `NOT_RUN` (offline structural suite; verify live `375px`/`768px`/`1440px` viewports via `/shadow-browser`).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Grid berubah dari tiga kolom menjadi satu tanpa mengubah makna | Lulus setelah urutan baca dan Tab diperiksa |
+| CSS `order` membuat fokus melompat jauh dari urutan visual | Temuan; sesuaikan struktur/presentasi |
+| Dua tombol breakpoint dengan ID sama | Gagal; satu kontrak kontrol yang konsisten diperlukan |
+| Halaman reflow 320 CSS px | Konten utama terbaca tanpa scroll dua arah yang tidak diperlukan |
+| Tabel data dua dimensi dalam area scroll berlabel | Boleh, selama seluruh data/kontrol dapat diakses |
+| Text resize 200% dan label panjang | Tidak terpotong; tidak menonaktifkan zoom |

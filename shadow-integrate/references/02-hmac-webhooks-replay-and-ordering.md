@@ -9,12 +9,14 @@ Receive inbound webhooks from payment gateways, couriers, and SaaS platforms (`M
 ## 3. Technical Principles & Constraints
 - **5-Step Inbound Webhook Hardening Protocol (Non-Negotiable):**
   1. **Raw-Body Cryptographic Verification:** Compute HMAC-SHA256 (or provider RSA/SHA-512 signature per exact versioned vendor spec) strictly over the **exact unparsed raw request bytes** — NEVER re-serialize `JSON.stringify(req.body)`! Compare signatures with **`crypto.timingSafeEqual`** (constant-time) supporting **dual active secrets (`[current, previous]`)** for zero-downtime secret rotation!
-  2. **Replay-Attack Protection:** Verify provider timestamp field/unit against a bounded skew window (e.g., `<= 300s` where signed timestamps exist, matching the provider's documented retry/skew spec!). Where a provider lacks signed timestamps (e.g., Midtrans SHA-512), pair signature checks with unique `(provider, provider_event_id)` deduplication + amount/status cross-check!
-  3. **Durable Atomic Accept Before `200 OK`:** Persist `(provider, provider_event_id, payload, status='ACCEPTED')` with a `UNIQUE (provider, provider_event_id)` constraint **BEFORE returning `200 OK`**!
-     - If duplicate `provider_event_id` arrives: distinguish whether effect is already `APPLIED` (return `200 OK` idempotent no-op!) vs `PENDING` (ensure enqueued, return `200 OK`).
+  2. **Replay-Attack Protection:** Verify provider timestamp field/unit against a bounded skew window (e.g., `<= 300s` where signed timestamps exist, matching the provider's documented retry/skew spec!). Where a provider lacks signed timestamps (e.g., Midtrans SHA-512), pair signature checks with unique `(provider, provider_account, provider_event_id)` deduplication + amount/status cross-check!
+  3. **Durable Atomic Accept Before `200 OK`:** Persist `(provider, provider_account, provider_event_id, payload_sha256, raw_payload, status='PENDING')` with a `UNIQUE (provider, provider_account, provider_event_id)` constraint **BEFORE returning `200 OK`**!
+     - On duplicate ID, compare the exact signed body digest against the durable `processed_sha256` entry. Hold missing or conflicting digests. For a match, distinguish whether effect is already `APPLIED` (return `200 OK` idempotent no-op!) vs `PENDING` (ensure enqueued, return `200 OK`).
      - If DB write fails: intentionally return **`500`** so the provider retries safely! NEVER return `200 OK` and drop the event in memory!
   4. **Out-of-Order & Monotonic State Protection (CRITICAL):** Providers frequently deliver `PENDING` *after* `SETTLED` due to retries! NEVER allow a stale/reordered notification to revert an already-`SETTLED`/`PAID` transaction back to `PENDING` or `EXPIRED` unless a distinct verified reversal/refund/chargeback event explicitly permits it!
   5. **Amount & Identity Cross-Verification:** Before settling any invoice/order from a webhook, assert `webhook.orderId === dbOrder.id`, `webhook.currency === dbOrder.currency`, AND `webhook.amountMinor === dbOrder.totalMinor`!
+
+The offline adapter in `webhook_inbox.py` parses only signed bytes. Select secrets by trusted provider route. Scope event IDs by provider and account, bind tenant, order, operation and original provider transaction, and compare payload digest on duplicates before ACK. The fixture uses full-value refunds from SETTLED only. Reconcile skipped states and unsupported events. Partial refunds require a distinct refund ID and atomic cumulative amount guard.
 
 ## 4. Architecture & Implementation
 ```typescript
@@ -56,8 +58,8 @@ export function isValidPaymentWebhookTransition(
     return incomingEvent === 'PAYMENT_REFUNDED';
   }
   if (current === 'REFUNDED') return false;
-  if (current === 'FAILED') return incomingEvent === 'PAYMENT_SETTLED'; // Late settlement recovery requires audit
-  return incomingEvent === 'PAYMENT_SETTLED' || incomingEvent === 'PAYMENT_FAILED' || incomingEvent === 'PAYMENT_PENDING';
+  if (current === 'FAILED') return false; // Reconcile late settlement separately.
+  return incomingEvent === 'PAYMENT_SETTLED' || incomingEvent === 'PAYMENT_FAILED';
 }
 ```
 Durable webhook inbox deduplication table:
@@ -65,13 +67,15 @@ Durable webhook inbox deduplication table:
 CREATE TABLE webhook_inbox_events (
   id                 UUID PRIMARY KEY,
   provider           TEXT NOT NULL,
+  provider_account   TEXT NOT NULL,
+  payload_sha256     TEXT NOT NULL,
   provider_event_id  TEXT NOT NULL,
   order_ref          TEXT,
   status             TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPLIED', 'IGNORED_STALE', 'DEAD_LETTER')),
   raw_payload        JSONB NOT NULL,
   received_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   applied_at         TIMESTAMPTZ,
-  UNIQUE (provider, provider_event_id)
+  UNIQUE (provider, provider_account, provider_event_id)
 );
 ```
 
@@ -90,7 +94,7 @@ CREATE TABLE webhook_inbox_events (
 | **Run heavy PDF + Email + ERP sync inline before `200`** | High (`> 5–10s` triggers provider retry storm!) | Poor | **Avoid** |
 
 ## 7. Real Production Scenario
-A payment webhook times out at 8s on the first attempt (because the handler synchronously generated a PDF invoice and sent SMTP email inside the HTTP request). The payment gateway retries the exact same webhook twice; without `UNIQUE (provider, provider_event_id)`, the system ships 3 digital gift cards for 1 payment — AND an earlier delayed `PENDING` retry overwrites the order back to `PENDING`! Switching to raw-body HMAC verification -> atomic `webhook_inbox_events` insert -> fast `200` -> async worker with `isValidPaymentWebhookTransition` stops duplicate fulfillment and stale overwrites completely.
+A payment webhook times out at 8s on the first attempt (because the handler synchronously generated a PDF invoice and sent SMTP email inside the HTTP request). The payment gateway retries the exact same webhook twice; without `UNIQUE (provider, provider_account, provider_event_id)`, the system ships 3 digital gift cards for 1 payment — AND an earlier delayed `PENDING` retry overwrites the order back to `PENDING`! Switching to raw-body HMAC verification -> atomic `webhook_inbox_events` insert -> fast `200` -> async worker with `isValidPaymentWebhookTransition` stops duplicate fulfillment and stale overwrites completely.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG:** Comparing webhook signatures with `sig === expected` (timing side-channel) or running `express.json()` globally BEFORE capturing `rawBody` (re-stringifying alters whitespace/key order and breaks HMAC!).

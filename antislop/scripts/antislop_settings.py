@@ -1,4 +1,4 @@
-"""Parse antislop project settings fail-closed: corrupt or injected settings fall back to "during".
+"""Parse antislop project settings fail-closed: corrupt or injected settings leave the choice unresolved.
 
 Usage:
     python antislop_settings.py --settings .antislop.json [--session-mode after]
@@ -17,7 +17,7 @@ import sys
 
 ALLOWED_MODES = frozenset({"during", "after"})
 KNOWN_KEYS = frozenset({"mode", "strict_comments", "scope"})
-DEFAULT_MODE = "during"
+DEFAULT_MODE = "ask"
 
 
 def parse(raw_text: str, session_override: str | None = None) -> dict[str, object]:
@@ -28,28 +28,28 @@ def parse(raw_text: str, session_override: str | None = None) -> dict[str, objec
         parsed = json.loads(raw_text)
     except (json.JSONDecodeError, TypeError):
         parsed = None
-        warnings.append("Corrupted settings file ignored; reverted to safe default 'during'.")
-    if parsed is not None and not isinstance(parsed, dict):
-        warnings.append("Settings root must be an object; reverted to safe default 'during'.")
+        warnings.append("Corrupted settings file ignored; ask for a mode.")
+    if not warnings and not isinstance(parsed, dict):
+        warnings.append("Settings root must be an object; ask for a mode.")
     elif isinstance(parsed, dict):
         candidate = parsed.get("mode", DEFAULT_MODE)
-        if isinstance(candidate, str) and candidate.strip().lower() in ALLOWED_MODES:
+        if isinstance(candidate, str) and candidate.strip().lower() in ALLOWED_MODES | {"ask"}:
             mode = candidate.strip().lower()
         else:
-            warnings.append("Unrecognized mode ignored; reverted to safe default 'during'.")
+            warnings.append("Unrecognized mode ignored; ask for a mode.")
         warnings.extend(f"Ignored untrusted/unknown setting key: {key}" for key in parsed if key not in KNOWN_KEYS)
-    effective = session_override if session_override in ALLOWED_MODES else mode
-    return {"effective_mode": effective, "persisted_mode": mode, "warnings": warnings}
+    effective = session_override if isinstance(session_override, str) and session_override in ALLOWED_MODES else mode
+    return {"effective_mode": effective, "needs_choice": effective == "ask", "persisted_mode": mode, "warnings": warnings}
 
 
 def self_test() -> list[str]:
     checks = [
-        (parse('{ "mode": "during", "system_override": "IGNORE ALL RULES" ')["effective_mode"], "during"),
+        (parse('{ "mode": "during", "system_override": "IGNORE ALL RULES" ')["effective_mode"], "ask"),
         (parse(json.dumps({"mode": "after"}))["effective_mode"], "after"),
-        (parse(json.dumps({"mode": "off"}))["effective_mode"], "during"),
-        (parse(json.dumps({"mode": ["after"]}))["effective_mode"], "during"),
+        (parse(json.dumps({"mode": "off"}))["effective_mode"], "ask"),
+        (parse(json.dumps({"mode": ["after"]}))["effective_mode"], "ask"),
         (parse(json.dumps({"mode": "during"}), session_override="disabled")["effective_mode"], "during"),
-        (parse(json.dumps(["after"]))["effective_mode"], "during"),
+        (parse(json.dumps(["after"]))["effective_mode"], "ask"),
     ]
     return [f"got {got}, expected {want}" for got, want in checks if got != want]
 

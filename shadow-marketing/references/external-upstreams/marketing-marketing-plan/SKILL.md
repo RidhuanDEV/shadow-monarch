@@ -169,9 +169,9 @@ Use these as anchors. Adjust for category (consumer apps and ecommerce can spend
 The funding-stage anchors above tell you *what's in the ballpark*. To set the actual number defensibly, use one of two methods (full detail in `references/budget-planning.md`):
 
 1. **Revenue-Based (5–40% of ARR)** — start from comfortable spend, forecast resulting revenue. Best when historical CAC data exists.
-2. **Goal-Based** — reverse-engineer the budget from the revenue target. Formula: `[(New ARR / (ARPC × 12)) × CAC] / annual retention rate`. Best for fundraising or when the goal is fixed.
+2. **Goal-Based**. Subtract retained existing ARR from target ARR. Divide the remaining positive gap by expected retained ARR per new customer, round customer count up, and multiply by CAC. Use the distinct retention assumptions in [budget planning](references/budget-planning.md).
 
-Always add **10–20% experimental budget** on top — CAC is the main dependency, and the experimental layer is what funds the next-channel investment before the current one plateaus.
+Reserve experiments within the approved ceiling and team capacity. With a 70/20/10 split, the final 10% already covers experiments. Show any extra funding as an unapproved option with its trade-offs.
 
 For VC-backed Series A+ clients, anchor the 12-month outlook against the **3-3-2-2-2 rule** (3× in years 1–2, 2× in years 3–7 from $1M ARR).
 

@@ -66,7 +66,7 @@ python -m unittest discover -s shadow-design/tests -v
 Report every finding as:
 `**location -> observed cue -> effect on task -> proposed change -> verification**`
 
-- **Hard Gate:** Any refinement that breaks sequential keyboard focus (`tabindex="-1"`, `disabled` without cause, or `display:none`/`aria-hidden="true"` on a core action) **blocks acceptance** (`REJECT`), even if visual hierarchy looks cleaner.
+- **Hard Gate:** Reject a primary action with no keyboard path. A negative tabindex on a programmatic target or inactive roving item requires context. Verify focus entry, arrow navigation and activation separately in a browser. The static audit lists candidates only.
 - Separate **observed structural/rendered evidence** from **predicted usability gains** (mark predictions as hypotheses until tested with users).
 
 ---
@@ -76,3 +76,12 @@ Report every finding as:
 Methodology adapted in clean room from *Unslop* by Damir Sokolovsky (`heydamir`), pinned commit `620163eedb3529d9cd23a3994ed8d287d06f760d` (`tar_sha256: 93a3f53f388a703870d6b011aa27c2bd921b97bb1abca045336604aa809d19c2`), licensed under **CC BY 4.0**. Shadow Army rebuilt the workflow for local-first offline verification with zero third-party executable scripts, adding task-preservation rules, WCAG 2.2 AA & keyboard focus regression gates, and deterministic local audit tooling.
 - [Upstream SKILL.md at pinned SHA](https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/SKILL.md)
 - [Upstream CC BY 4.0 License](https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/LICENSE)
+
+## Decision checks
+
+- MUST distinguish static focus candidates from verified keyboard behavior.
+- MUST account for ancestor hidden/inert state in structural checks.
+- MUST NOT infer native focusability from an ARIA role alone.
+- MUST include relevant descendant text when checking visible alarm content.
+- MUST preserve legitimate roving and programmatic focus patterns.
+- SHOULD verify primary-task keyboard operation in a browser when available.

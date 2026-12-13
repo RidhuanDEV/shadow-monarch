@@ -26,11 +26,16 @@ export function HeroCanvas() {
 
     let cachedRect = canvas.getBoundingClientRect()
     renderer.resize(cachedRect.width, cachedRect.height, window.devicePixelRatio || 1)
-    renderer.start()
+    let intersecting = false
+    let disposed = false
+    const syncVisibility = (): void => {
+      if (!disposed) renderer.setVisibility(intersecting && !document.hidden)
+    }
+    syncVisibility()
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0]
-      if (!entry) return
+      if (!entry || disposed) return
       cachedRect = canvas.getBoundingClientRect()
       renderer.resize(entry.contentRect.width, entry.contentRect.height, window.devicePixelRatio || 1)
     })
@@ -38,15 +43,19 @@ export function HeroCanvas() {
 
     const intersectionObserver = new IntersectionObserver((entries) => {
       const entry = entries[0]
-      if (entry) renderer.setVisibility(entry.isIntersecting && !document.hidden)
+      if (!entry || disposed) return
+      intersecting = entry.isIntersecting
+      syncVisibility()
     })
     intersectionObserver.observe(canvas)
 
     const onVisibilityChange = (): void => {
-      renderer.setVisibility(!document.hidden)
+      if (disposed) return
+      renderer.setReducedMotion(motionMedia.matches)
+      syncVisibility()
     }
     const onMotionChange = (event: MediaQueryListEvent): void => {
-      renderer.setReducedMotion(event.matches)
+      if (!disposed) renderer.setReducedMotion(event.matches)
     }
     const onPointerMove = (event: PointerEvent): void => {
       if (cachedRect.width <= 0 || cachedRect.height <= 0) return
@@ -60,6 +69,7 @@ export function HeroCanvas() {
     window.addEventListener('pointermove', onPointerMove, { passive: true })
 
     return () => {
+      disposed = true
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       document.removeEventListener('visibilitychange', onVisibilityChange)

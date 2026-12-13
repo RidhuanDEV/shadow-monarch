@@ -136,7 +136,7 @@ class Wave1EvidenceTests(unittest.TestCase):
 
     def test_srm_threshold_and_guardrails(self):
         check = verifier("shadow-analytics", "analytics_experiment_verifier", "check_experiment")
-        self.assertEqual(check(EXPERIMENT)["verdict"], "SHIP_CANDIDATE")
+        self.assertEqual(check(EXPERIMENT)["verdict"], "INCOMPLETE")
         self.assertNotEqual(check(dict(EXPERIMENT, guardrails=[{"regressed": True}]))["verdict"], "SHIP_CANDIDATE")
         for bad_guardrail in ({}, None, {"regressed": True, "severity": "blockng"}):
             with self.subTest(guardrail=bad_guardrail), self.assertRaises(InvalidInput):

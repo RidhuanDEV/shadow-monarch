@@ -3,6 +3,8 @@
 ## 1. Purpose & Activation Conditions
 Discover authoritative API documentation ownership, choose Code-First vs Contract-First workflows cleanly, prevent OpenAPI/viewer/collection drift, and integrate `shadow_api` MCP tools without creating competing specs. Load before creating, modifying, or documenting any backend endpoint.
 
+The offline diff compares declared OAS 3.0/3.1 paths, parameter locations and inheritance, request and response media, status codes, local component references, nested fields, requiredness, enum direction, nullability and boolean additionalProperties. Treat removed fields and changed response variants conservatively. Unsupported composition, recursive references and external references return INCOMPLETE. Validate the complete document independently, including security, headers, serialization and consumer behavior.
+
 ## 2. Prerequisites
 - Read-only `shadow_api` MCP (`discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`) or direct repository inspection when MCP is unavailable.
 

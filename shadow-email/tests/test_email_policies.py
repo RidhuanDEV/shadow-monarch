@@ -171,7 +171,8 @@ class ArtifactTests(unittest.TestCase):
 class BounceTests(unittest.TestCase):
     def test_codes_map_to_one_disposition(self) -> None:
         for code, disposition, retry, alert in (
-            ("5.1.1", "SUPPRESS_PERMANENT", False, False), ("550", "SUPPRESS_PERMANENT", False, False),
+            ("5.1.1", "SUPPRESS_PERMANENT", False, False), ("550", "PERMANENT_MESSAGE_FAILURE", False, True),
+            ("5.3.4", "PERMANENT_MESSAGE_FAILURE", False, True), ("5.6.0", "PERMANENT_MESSAGE_FAILURE", False, True),
             ("5.7.26", "ALERT_REPUTATION_POLICY", False, True), ("4.2.2", "RETRY_BOUNDED_BACKOFF", True, False),
             ("421", "RETRY_BOUNDED_BACKOFF", True, False), (" 4.7.1 ", "RETRY_BOUNDED_BACKOFF", True, False),
             ("2.0.0", "ACCEPTED", False, False), ("250", "ACCEPTED", False, False),
@@ -202,7 +203,7 @@ class CliTests(unittest.TestCase):
                     actual, output = self.run_cli(flag, str(path))
                     self.assertEqual(actual, code)
                     self.assertEqual(json.loads(output)["passed"], code == 0)
-        self.assertEqual(json.loads(self.run_cli("--classify-dsn", "550")[1])["disposition"], "SUPPRESS_PERMANENT")
+        self.assertEqual(json.loads(self.run_cli("--classify-dsn", "550")[1])["disposition"], "PERMANENT_MESSAGE_FAILURE")
         self.assertIn("usage", self.run_cli()[1])
         code, output = self.run_cli("--self-test")
         report = json.loads(output)

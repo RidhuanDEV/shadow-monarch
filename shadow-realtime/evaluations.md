@@ -18,3 +18,7 @@ Use these offline evaluation scenarios to grade whether `shadow-realtime` operat
 python shadow-realtime/scripts/realtime_transport_verifier.py --self-test
 python -m unittest discover -s shadow-realtime/tests -v
 ```
+
+## Regression scenario
+
+Enqueue oversize frames with durable-only and multiple-droppable queues. Assert both limits after every result. Disconnect the revocation channel and bound final dispatch by lease. Replay an event arriving during a consistent snapshot exactly once.

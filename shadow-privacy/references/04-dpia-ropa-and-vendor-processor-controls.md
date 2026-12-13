@@ -8,12 +8,12 @@ Establish auditable privacy governance artifacts required by **UU PDP (`Pasal 31
 
 ## 3. Technical Principles & Constraints
 - **ROPA (`UU PDP Pasal 31` / `GDPR Art. 30`):** Maintain a version-controlled `docs/privacy/ropa.yaml` mapping EVERY processing activity: `(activity_id, purpose, lawful_basis, data_categories, subject_categories, storage_stores, processors, retention_ttl, security_controls, owner)`.
-- **Mandatory DPIA Triggers (`UU PDP Pasal 34` / `GDPR Art. 35`):** Require a documented **Data Protection Impact Assessment** BEFORE production rollout whenever a feature involves ANY of:
+- **[UU PDP Pasal 34](https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf#page=15)**. Assess GDPR Art. 35 separately where applicable. Require a documented **Data Protection Impact Assessment** BEFORE production rollout whenever a feature involves ANY of:
   1. Automated decision-making / profiling with legal or significant impact (credit scoring, fraud bans, automated hiring — `Pasal 10`),
-  2. Processing **Data Spesifik (`Pasal 4(2)`)** at scale (health, biometrics, financial, children),
-  3. Systematic large-scale monitoring of public/user behavior (CCTV/location tracking, behavioral profiling),
+  2. Processing **Data Spesifik (`Pasal 4(2)`)** at any volume (health, biometrics, financial, children),
+  3. Large-scale processing, or systematic monitoring of public/user behavior (CCTV/location tracking, behavioral profiling),
   4. Merging/matching datasets from multiple sources,
-  5. Adopting **new high-risk technologies** (biometric liveness, facial recognition, LLM/GenAI processing personal data).
+  5. Restricting data subject rights, or adopting new technologies (biometric liveness, facial recognition, LLM/GenAI processing personal data).
 - **Processors & Sub-Processors (`Pasal 51–52` / `GDPR Art. 28`):** Every external vendor processing personal data on your behalf (cloud host, ESP, analytics SaaS, LLM API, payment gateway) requires a signed **DPA** enforcing purpose limitation, security safeguards, breach notification obligations, and **written Controller approval before onboarding sub-processors**.
 - **DPO (Pejabat/Petugas Pelindung Data Pribadi — `Pasal 53–54`):** Flag mandatory DPO appointment whenever core activities involve: (a) public service delivery, (b) core large-scale regular systematic monitoring, OR (c) core large-scale processing of Specific or criminal personal data.
 
@@ -44,19 +44,25 @@ activities:
 Automated DPIA trigger evaluator:
 ```typescript
 export interface FeaturePrivacyIntake {
-  readonly processesSpecificDataAtScale: boolean;
+  readonly largeScale: boolean;
+  readonly matchesDatasets: boolean;
+  readonly restrictsRights: boolean;
+  readonly processesSpecificData: boolean;
   readonly automatedLegalImpactDecision: boolean;
   readonly systematicMonitoring: boolean;
-  readonly usesNewBiometricOrAiOnPii: boolean;
+  readonly usesNewTechnologyOnPii: boolean;
   readonly dpiaDocumentRef: string | null;
 }
 
 export function checkDpiaGate(intake: FeaturePrivacyIntake): { readonly required: boolean; readonly blocked: boolean; readonly reasons: readonly string[] } {
   const reasons: string[] = [];
-  if (intake.processesSpecificDataAtScale) reasons.push('UU_PDP_PASAL_34_SPECIFIC_DATA_AT_SCALE');
+  if (intake.largeScale) reasons.push('LARGE_SCALE');
+  if (intake.matchesDatasets) reasons.push('DATA_MATCHING');
+  if (intake.restrictsRights) reasons.push('RESTRICTS_RIGHTS');
+  if (intake.processesSpecificData) reasons.push('UU_PDP_PASAL_34_SPECIFIC_DATA');
   if (intake.automatedLegalImpactDecision) reasons.push('UU_PDP_PASAL_34_AUTOMATED_PROFILING');
   if (intake.systematicMonitoring) reasons.push('UU_PDP_PASAL_34_SYSTEMATIC_MONITORING');
-  if (intake.usesNewBiometricOrAiOnPii) reasons.push('UU_PDP_PASAL_34_NEW_HIGH_RISK_TECH');
+  if (intake.usesNewTechnologyOnPii) reasons.push('UU_PDP_PASAL_34_NEW_HIGH_RISK_TECH');
   const required = reasons.length > 0;
   return { required, blocked: required && !intake.dpiaDocumentRef, reasons };
 }

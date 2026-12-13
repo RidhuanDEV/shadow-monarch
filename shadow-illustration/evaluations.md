@@ -138,3 +138,14 @@ Replay the Vasa gallery regression after regenerating its HTML from the existing
 ```text
 node shadow-illustration/scripts/verify_lottie_gallery.cjs <preview-dir> <playwright-module> <browser-exe> <results-dir>
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| WebGL software ditolak, 2D tersedia | Tier 2D tetap dapat dipilih melalui canvas yang sesuai |
+| WebGL tidak tersedia dan 2D tidak tersedia | Fallback statis tetap menampilkan komposisi utuh |
+| Canvas offscreen, dokumen hidden → visible | Loop tidak hidup kembali sampai elemen masuk viewport |
+| Reduced motion berubah saat tab kembali | Still frame dipertahankan sesuai preferensi |
+| Sampel kosong atau non-finite | Tidak lulus budget; status bukti jelas |
+| Unmount/remount berulang | Listener dan loop instance lama tidak tertinggal |

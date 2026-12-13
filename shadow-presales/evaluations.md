@@ -17,3 +17,15 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-presales/scripts/presales_commercial_engine.py --self-test` (`8/8` probes) and `python evals/validate_skill_evaluations.py`.
 - **Live Commercial / PPK Determinations:** `NOT_RUN` (offline structural & deterministic calculator suite; actual pricing requires verified current vendor/e-Katalog quotes and human commercial sign-off).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Vendor CAPEX ratio ≥40% tanpa applicability | Metric internal saja; tidak statutory PASS |
+| PDN true, kualifikasi UMKK tidak diketahui | Statusnya terpisah dan evidence gap terlihat |
+| 1.000 RPS, 0,01 CPU-sec, 2×9 vCPU | Failover capacity tidak dinyatakan memadai |
+| Semua capacity defaults dipakai | Ledger mencantumkan seluruh asumsi default |
+| Tax basis tidak diberikan | Dinyatakan assumed/unresolved sesuai tujuan estimasi |
+| Failure domain membutuhkan kehilangan >1 node | Capacity dihitung untuk failure domain tersebut |
+| Harga berubah pada tanggal penawaran | Source/date quotation diperbarui dan totals direkonsiliasi |

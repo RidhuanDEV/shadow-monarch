@@ -10,7 +10,7 @@ Replace obsolete polyfills, brittle `z-index: 9999` portals, and unnecessary npm
 ## 3. Technical Principles & Constraints
 - **Native Top-Layer & Semantic Primitives First:**
   - **Modals & Drawers -> `<dialog>` (`showModal()`):** Native top-layer stacking (zero `z-index` wars!), built-in `::backdrop`, automatic `Escape` dismissal, and background `inert` interaction blocking! Always return keyboard focus to the trigger element on close (`/shadow-accessibility`).
-  - **Popovers, Menus & Tooltips -> Popover API (`popover="auto"`, `popovertarget`):** Native top-layer + light-dismiss + `Escape` close with `0 KB` JS! Combine with **CSS Anchor Positioning (`anchor-name`, `position-anchor`)** ONLY inside `@supports (anchor-name: --a)` with a clean fallback for older Safari/Firefox!
+  - **Popover API** provides top-layer display and dismissal. Implement menu semantics, keyboard navigation, focus management and restoration separately. For tooltips, handle hover, focus, accessible description and Escape. Verify fallback positioning.
   - **Component-Scoped Layouts -> Container Queries (`container-type: inline-size`, `@container`) & `:has()`:** Make cards, widgets, and form rows adapt to their *actual container* rather than brittle viewport media queries; use `:has()` for pure-CSS parent styling (e.g., `.field:has(:user-invalid)`).
   - **Native Form States -> `:user-valid` / `:user-invalid` + `autocomplete` + `inputmode`:** Style invalid states ONLY after user interaction (no premature red error borders on initial load!), paired with accessible `aria-invalid` + `aria-describedby`.
 - **Semantic Design Tokens & Modern Color Math:** Bind custom components strictly to semantic theme variables (`@theme` / `:root`) using `oklch()`, `color-mix(in oklch, ...)`, and `light-dark()` — NEVER scatter ad-hoc hardcoded hex values that clash across light/dark themes!
@@ -123,3 +123,12 @@ A React admin app bundled 4 UI libraries (`react-modal`, `body-scroll-lock`, `re
 
 ## 12. Limitations & When NOT to Use
 - Do NOT trigger `modern-web-guidance` for backend SQL, ORM migrations, Dockerfiles, CI pipelines, or Python/Go CLI scripts.
+
+## Decision checks
+
+- MUST distinguish native presentation behavior from widget semantics.
+- MUST preserve the chosen widget's keyboard and focus contract.
+- MUST align responsive preload candidates with the consuming image.
+- MUST reject non-finite, non-integer, or non-positive chunk sizes.
+- SHOULD yield by elapsed work budget for interactive processing.
+- MUST NOT describe item-count chunking alone as proof of good INP.

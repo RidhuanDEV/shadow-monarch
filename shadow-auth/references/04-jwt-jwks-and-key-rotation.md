@@ -35,46 +35,20 @@ export interface RefreshTokenRow {
 }
 
 export interface RefreshStore {
-  findByHash(tokenHashHex: string): Promise<RefreshTokenRow | null>;
-  revokeEntireFamily(familyId: string, reason: string): Promise<void>;
-  rotateAtomically(oldHash: string, newRow: RefreshTokenRow): Promise<boolean>;
+  rotateOrRevoke(presentedHashHex: string): Promise<RefreshOutcome>;
 }
 
 export type RefreshOutcome =
-  | { readonly status: 'ROTATED'; readonly userId: string; readonly tenantId: string; readonly familyId: string }
+  | { readonly status: 'ROTATED'; readonly successor: string }
   | { readonly status: 'REPLAY_FAMILY_REVOKED' }
-  | { readonly status: 'INVALID_OR_EXPIRED' };
-
-export async function handleRefreshTokenRotation(
-  presentedHashHex: string,
-  nowMs: number,
-  store: RefreshStore,
-  nextRowBuilder: (prev: RefreshTokenRow) => RefreshTokenRow
-): Promise<RefreshOutcome> {
-  const existing = await store.findByHash(presentedHashHex);
-  if (!existing) return { status: 'INVALID_OR_EXPIRED' };
-
-  if (existing.revokedAtIso !== null || Date.parse(existing.expiresAtIso) <= nowMs) {
-    return { status: 'INVALID_OR_EXPIRED' };
-  }
-
-  // Reuse of an already-rotated token signals theft -> burn the entire session family immediately
-  if (existing.rotatedAtIso !== null) {
-    await store.revokeEntireFamily(existing.familyId, 'refresh_token_replay_detected');
-    return { status: 'REPLAY_FAMILY_REVOKED' };
-  }
-
-  const nextRow = nextRowBuilder(existing);
-  const rotated = await store.rotateAtomically(existing.tokenHashHex, nextRow);
-  if (!rotated) {
-    // Concurrent race on same refresh token -> treat as potential replay/race and revoke family safely
-    await store.revokeEntireFamily(existing.familyId, 'concurrent_refresh_conflict');
-    return { status: 'REPLAY_FAMILY_REVOKED' };
-  }
-
-  return { status: 'ROTATED', userId: existing.userId, tenantId: existing.tenantId, familyId: existing.familyId };
-}
+  | { readonly status: 'INVALID_OR_EXPIRED' | 'COMMIT_OUTCOME_UNKNOWN' };
 ```
+
+Implementation contract for rotateOrRevoke (strict replay policy)
+
+1. Start one transaction. Resolve the immutable family ID by hash, lock the family row first, then lock and re-read the matching token. Logout and reuse revocation take the same locks in that order. Check current family/session, tenant, expiry and revocation using database time on every use, including successors.
+2. On reuse, monotonically revoke the family and commit the revocation before returning the replay outcome. Clients use singleflight. The strict variant accepts forced reauthentication on duplicate refresh or response loss.
+3. CAS consume the active predecessor, require exactly one row, insert one successor hash with UNIQUE(predecessor_id) and inherited subject, tenant and family. Roll back both writes on conflict. Release the new secret only after confirmed commit. On ambiguous commit reconcile the original intent or reauthenticate. Never create another successor. Any grace replay must check revocation first and return only the same securely bound result.
 
 ## 5. Platform / Vendor Variations
 | Library / Stack | Recommended Verification Setup | Classic Pitfall |

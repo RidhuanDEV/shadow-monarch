@@ -106,7 +106,7 @@ class SecurityHeaderAndSsrfGateTests(unittest.TestCase):
         self.assertFalse(appsec.check_security_headers(wildcard)["passed"])
 
     def test_public_allowlisted_export_webhook_passes_and_internal_targets_fail(self) -> None:
-        ok = appsec.check_ssrf_url("https://exports.partner.example/t-alpha", {"exports.partner.example"}, ["93.184.216.34"])
+        ok = appsec.check_ssrf_url("https://exports.partner.example/t-alpha", {"exports.partner.example"}, ["93.184.216.34"], "93.184.216.34")
         self.assertTrue(ok["passed"], ok)
         for url, allowed, resolved in (
             ("http://exports.partner.example/t-alpha", {"exports.partner.example"}, []),

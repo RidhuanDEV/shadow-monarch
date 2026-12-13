@@ -43,7 +43,7 @@ tours), `backgroundColor` (the app page colour, avoids a white flash), `voice`, 
 | `setValue` | Native date/time inputs only. |
 | `press` (`key`) | Keyboard key such as `Escape`, `Tab`. |
 | `manual` (`untilUrl` or `untilSelector`) | Operator solves a captcha/OTP in a headed browser; the wait is cut from the video. |
-| `capture` (`clipboard`, `text`, `attr`, `url`) | Stores a value as `{{NAME}}` for later tutorials (`cache/vars.json`, never printed). |
+| `capture` (`clipboard`, `text`, `attr`, `url`) | Stores a value as `{{NAME}}` in memory for this run only. A producer must precede each dependent step. |
 | `fetchMail` (`otp` or `link`) | Reads the staging mail catcher (`MAILPIT_URL`) without showing it; the wait is cut. |
 | `openUrl` | Opens a URL mid-recording (e.g. a reset link); the navigation is cut. |
 | `maskText` | Blurs every on-screen occurrence of a text from now on (e.g. a generated password in a dialog). |

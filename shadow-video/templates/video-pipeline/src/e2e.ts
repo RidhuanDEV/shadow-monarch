@@ -1,16 +1,17 @@
+import { guardDestinations } from "./destinations.ts";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Page } from "playwright";
-import { baseUrl, launchOptions, PATHS, resolveUrl, settings } from "./config.ts";
-import { urlMatches } from "./recorder.ts";
+import { baseUrl, launchOptions, PATHS, uploadFile, resolveUrl, settings } from "./config.ts";
+import { captureValue, urlMatches } from "./recorder.ts";
 import type { Action, Tutorial } from "./schema.ts";
-import { resolvePlaceholders } from "./vars.ts";
+import { inRun, resolvePlaceholders } from "./vars.ts";
 
 /**
  * GUI end-to-end run of a scene file: the same actions as the video, without recording, TTS or the fake
  * cursor. Proves every selector and every waitFor before a recording, and doubles as a click-through
- * E2E test. Recording-only actions (maskText, capture, fetchMail, manual) are skipped and reported as SKIP.
+ * E2E test. A required manual or mail step blocks the run.
  * Locators are strict like the recorder: more than one match without `nth` fails.
  */
 const DEFAULT_TIMEOUT = 15_000;
@@ -48,11 +49,14 @@ export interface E2eReport {
   trace?: string;
 }
 
-const RECORDING_ONLY = new Set<Action["type"]>(["maskText", "capture", "fetchMail", "manual"]);
+const RECORDING_ONLY = new Set<Action["type"]>(["fetchMail", "manual"]);
 
 async function runAction(page: Page, base: string, action: Action): Promise<string> {
   const timeout = "timeout" in action && action.timeout !== undefined ? action.timeout : DEFAULT_TIMEOUT;
   switch (action.type) {
+    case "capture":
+      await captureValue(page, action, timeout);
+      return "captured";
     case "goto":
     case "openUrl":
       await page.goto(resolveUrl(base, resolvePlaceholders(action.url)), { waitUntil: "domcontentloaded", timeout });
@@ -104,7 +108,7 @@ async function runAction(page: Page, base: string, action: Action): Promise<stri
         const pattern = action.url;
         await page.waitForURL((u) => urlMatches(u.toString(), pattern), { timeout });
       }
-      if (action.networkIdle) await page.waitForLoadState("networkidle", { timeout }).catch(() => undefined);
+      if (action.networkIdle) await page.waitForLoadState("networkidle", { timeout });
       return action.selector ?? action.url ?? "networkIdle";
     case "press":
       await page.keyboard.press(action.key);
@@ -114,9 +118,7 @@ async function runAction(page: Page, base: string, action: Action): Promise<stri
       return `${action.ms} ms (shortened to 300 ms)`;
     case "upload": {
       // Real upload, so the validation and save steps after it are exercised too.
-      const files = action.files.map((file) => path.resolve(PATHS.assets, file));
-      const missing = files.filter((f) => !existsSync(f));
-      if (missing.length) throw new Error(`upload file(s) missing in assets/: ${missing.join(", ")}`);
+      const files = action.files.map(file => uploadFile(file));
       if (action.trigger) {
         const [chooser] = await Promise.all([
           page.waitForEvent("filechooser", { timeout }),
@@ -133,11 +135,15 @@ async function runAction(page: Page, base: string, action: Action): Promise<stri
   }
 }
 
-const firstLine = (e: unknown) => (e instanceof Error ? e.message : String(e)).split("\n")[0] ?? "";
-
 export async function e2e(t: Tutorial, opts: E2eOptions, base: string = baseUrl()): Promise<E2eReport> {
+  return inRun(t.id, base, () => executeRun(t, opts, base));
+}
+
+async function executeRun(t: Tutorial, opts: E2eOptions, base: string = baseUrl()): Promise<E2eReport> {
   const dir = path.join(PATHS.e2e, t.id);
   await mkdir(dir, { recursive: true });
+  const privateDir = path.join(PATHS.privateEvidence, t.id);
+  if (opts.trace || opts.shots) await mkdir(privateDir, { recursive: true });
   const report: E2eReport = {
     tutorialId: t.id, baseUrl: base, startedAt: new Date().toISOString(), headed: opts.headed,
     status: "PASS", passed: 0, failed: 0, skipped: 0, steps: [], screenshots: [],
@@ -147,7 +153,7 @@ export async function e2e(t: Tutorial, opts: E2eOptions, base: string = baseUrl(
     const useSession = !t.recordLogin;
     const session = t.session === "storageState" ? PATHS.storageState : path.join(PATHS.auth, `${t.session}.json`);
     if (useSession && !existsSync(session)) throw new Error(`Session ${session} missing. Run: npm run login -- --auto`);
-    const context = await browser.newContext({
+    const context = await browser.newContext({ serviceWorkers: "block",
       viewport: { width: t.viewport.width, height: t.viewport.height },
       isMobile: t.viewport.isMobile,
       hasTouch: t.viewport.hasTouch,
@@ -159,7 +165,9 @@ export async function e2e(t: Tutorial, opts: E2eOptions, base: string = baseUrl(
       }, t.localStorage);
     }
     if (opts.trace) await context.tracing.start({ screenshots: true, snapshots: true });
+    const assertPolicy = await guardDestinations(context, base);
     const page = await context.newPage();
+    const masks = [page.locator("input, textarea, [contenteditable], [data-sensitive]")];
     let stop = false;
     for (const scene of t.scenes) {
       if (stop) break;
@@ -169,40 +177,47 @@ export async function e2e(t: Tutorial, opts: E2eOptions, base: string = baseUrl(
           report.steps.push({ scene: scene.id, index, type: action.type, status, detail, ms: Date.now() - started });
           console.log(`${status.padEnd(4)} ${scene.id} #${index} ${action.type} ${detail}`);
         };
-        if (RECORDING_ONLY.has(action.type)) {
-          report.skipped++;
-          push("SKIP", "recording-only action");
-          continue;
-        }
         try {
-          push("PASS", await runAction(page, base, action));
-          report.passed++;
-        } catch (e: unknown) {
-          if (action.optional) {
+          assertPolicy();
+          if (RECORDING_ONLY.has(action.type)) {
+            if (!action.optional) throw new Error("Required dependency unavailable");
             report.skipped++;
-            push("SKIP", `optional: ${firstLine(e)}`);
+            push("SKIP", "optional recording action");
+            continue;
+          }
+          if (action.type === "maskText") {
+            masks.push(page.getByText(resolvePlaceholders(action.text)));
+          } else {
+            await runAction(page, base, action);
+          }
+          assertPolicy();
+          push("PASS", "completed");
+          report.passed++;
+        } catch {
+          if (action.optional && ["pause", "hover", "scroll"].includes(action.type)) {
+            report.skipped++;
+            push("SKIP", "optional decoration");
             continue;
           }
           report.failed++;
-          push("FAIL", `${firstLine(e)} @ ${page.url().replace(/([?&]token=)[^&]+/, "$1***")}`);
-          const shot = path.join(dir, `FAIL-${scene.id}-a${index}.png`);
-          await page.screenshot({ path: shot }).catch(() => undefined);
-          report.screenshots.push(shot);
+          push("FAIL", "action blocked or failed");
           // Later steps depend on this one; continuing would only produce follow-up failures.
           stop = true;
           break;
         }
       }
       if (opts.shots && !stop) {
-        const shot = path.join(dir, `${scene.id}.png`);
-        await page.screenshot({ path: shot }).catch(() => undefined);
+        const shot = path.join(privateDir, `${scene.id}.png`);
+        await page.screenshot({ path: shot, mask: masks });
         report.screenshots.push(shot);
       }
     }
     if (opts.trace) {
-      report.trace = path.join(dir, "trace.zip");
+      report.trace = path.join(privateDir, "trace.zip");
       await context.tracing.stop({ path: report.trace });
     }
+    await context.close();
+    assertPolicy();
   } finally {
     await browser.close();
   }

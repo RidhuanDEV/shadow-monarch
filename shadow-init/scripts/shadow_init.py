@@ -19,6 +19,9 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
+from atomic_publish import publish, snapshot
+
 BEGIN = "<!-- BEGIN shadow-init (optional) -->"
 END = "<!-- END shadow-init -->"
 TARGETS = ("AGENTS.md", "CLAUDE.md")
@@ -193,6 +196,31 @@ def read_json(path: Path) -> dict:
         return {}
 
 
+def declared_python_packages(path: Path) -> set[str]:
+    text = read_text(path)
+    if path.name == "pyproject.toml":
+        try:
+            import tomllib
+            config = tomllib.loads(text)
+        except (ImportError, ValueError):
+            return set()
+        def table(value: object) -> dict:
+            return value if isinstance(value, dict) else {}
+
+        project = table(config.get("project"))
+        poetry = table(table(config.get("tool")).get("poetry"))
+        groups = [project.get("dependencies"), *table(project.get("optional-dependencies")).values(),
+                  *table(config.get("dependency-groups")).values()]
+        lines = [entry for group in groups if isinstance(group, list) for entry in group]
+        for group in (poetry, *table(poetry.get("group")).values()):
+            lines.extend(table(table(group).get("dependencies")))
+        lines.extend(table(poetry.get("dev-dependencies")))
+    else:
+        lines = text.splitlines()
+    return {match[1].lower() for line in lines if isinstance(line, str)
+            and (match := re.match(r"^\s*([\w.-]+)(?=[\s\[<>=!~;@]|$)", line))}
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="ignore")
@@ -309,10 +337,10 @@ def detect(root: Path) -> dict:
                 if script in SCRIPT_PURPOSES:
                     command(f"composer {script}", SCRIPT_PURPOSES[script], folder)
         elif name == "pyproject.toml" or re.fullmatch(r"requirements.*\.txt", name):
-            text = read_text(path).lower()
+            packages = declared_python_packages(path)
             add(("Python", "Language", ("shadow-quality",), PY))
             for dep, entry in PYTHON_PACKAGES.items():
-                if re.search(rf"(?m)(?:^|[\"'\s]){re.escape(dep)}(?![\w-])", text):
+                if dep.lower() in packages:
                     add(entry)
             if name == "pyproject.toml" and folder == root:
                 project = re.search(r"(?ms)^\[(?:project|tool\.poetry)\]\s*$(.*?)(?=^\[|\Z)", read_text(path))
@@ -323,11 +351,11 @@ def detect(root: Path) -> dict:
             runner = "uv run " if (folder / "uv.lock").is_file() else "poetry run " if (folder / "poetry.lock").is_file() else ""
             if (folder / "manage.py").is_file():
                 command(f"{runner}python manage.py runserver", "start the development server", folder)
-            if re.search(r"(?m)(?:^|[\"'\s])pytest(?![\w-])", text):
+            if "pytest" in packages:
                 command(f"{runner}pytest", "run the tests", folder)
-            if re.search(r"(?m)(?:^|[\"'\s])ruff(?![\w-])", text):
+            if "ruff" in packages:
                 command(f"{runner}ruff check .", "lint", folder)
-            if re.search(r"(?m)(?:^|[\"'\s])mypy(?![\w-])", text):
+            if "mypy" in packages:
                 command(f"{runner}mypy .", "type-check", folder)
         elif name == "Cargo.toml":
             add(MARKERS[name])
@@ -430,7 +458,7 @@ def detect(root: Path) -> dict:
     if facts["ci"]:
         add(("CI pipeline", "CI/CD", ("shadow-ops", "shadow-release", "shadow-supplychain"), None))
     if "FastAPI" in found:
-        facts["api_specs"].append("FastAPI generates an OpenAPI schema at runtime (by default at `/openapi.json`).")
+        facts["api_specs"].append("FastAPI dependency detected. Verify the configured schema path and runtime availability before documenting an endpoint.")
     meta.setdefault("name", root.name)
     return {"components": found, "commands": commands, "facts": facts, "meta": meta}
 
@@ -825,9 +853,11 @@ def main(argv: list[str] | None = None) -> int:
     agents = root / "AGENTS.md"
     imports_agents = args.only != "CLAUDE.md" or (agents.is_file() and not agents.is_symlink())
 
+    originals = {}
     plans: list[tuple[str, str, bytes | None, dict]] = []
     for name in (args.only,) if args.only else TARGETS:
         path = root / name
+        originals[name] = None if path.is_symlink() else snapshot(path)
         if name == "AGENTS.md":
             plans.append((name, *plan_rules_file(path, sections, block, args.update)))
         else:
@@ -840,23 +870,21 @@ def main(argv: list[str] | None = None) -> int:
         path = root / name
         if advice:
             report["suggestions"][name] = advice
-        before = path.read_bytes() if new is not None and path.is_file() and not path.is_symlink() else b""
+        before = originals[name] or b""
         if new is not None and new.count(TODO.encode()) > before.count(TODO.encode()):
             report["fill"].append(name)
         if new is not None and not args.dry_run:
             if "update block" in action:
                 backup = path.with_name(f"{name}.shadow-init-{stamp}.bak")
                 with open(backup, "xb") as handle:
-                    handle.write(path.read_bytes())
+                    handle.write(before)
                 action += f" (previous copy: {backup.name})"
-            path.write_bytes(new)
+            publish(path, new, originals[name])
         report["files"].append({"path": name, "action": f"{'would ' if args.dry_run and new is not None else ''}{action}"})
     for relative, action, new in doc_plans:
         if new is not None and not args.dry_run:
             target = root / relative
-            target.parent.mkdir(exist_ok=True)
-            with open(target, "xb") as handle:
-                handle.write(new)
+            publish(target, new, None)
         if new is not None:
             report["fill"].append(relative)
         report["files"].append({"path": relative, "action": f"{'would ' if args.dry_run and new is not None else ''}{action}"})

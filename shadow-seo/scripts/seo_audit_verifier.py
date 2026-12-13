@@ -13,16 +13,43 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
-from shadow_input import run_checked_cli, strict_bool
+from shadow_input import InvalidInput, run_checked_cli, strict_bool
 
-BCP47_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$")
-INVALID_LOCALE_ALIASES = {"en-UK", "in-ID", "iw-IL", "zh-CH"}
+# Offline ISO 639-1 and ISO 3166-1 alpha-2 snapshot for the Google profile.
+LANGUAGES = frozenset("""
+aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy
+da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz
+ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv
+mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu
+rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty
+ug uk ur uz ve vi vo wa wo xh yi yo za zh zu
+""".split())
+REGIONS = frozenset("""
+ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz
+ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr
+ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp
+ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz
+na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw
+sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz
+ua ug um us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw
+""".split())
+SCRIPTS = frozenset("arab cyrl deva grek hans hant hebr jpan kore latn thai".split())
+
+
+def _locale_status(code: str) -> str:
+    parts = code.split("-")
+    if parts[0] not in LANGUAGES:
+        return "INVALID"
+    if len(parts) > 1 and len(parts[1]) == 4:
+        if parts[1] not in SCRIPTS:
+            return "UNVERIFIED"
+        parts.pop(1)
+    return "VALID" if len(parts) == 1 or (len(parts) == 2 and parts[1] in REGIONS) else "INVALID"
 
 
 def validate_redirect_map(redirects: dict[str, str]) -> dict[str, Any]:
@@ -53,40 +80,48 @@ def validate_redirect_map(redirects: dict[str, str]) -> dict[str, Any]:
 
 def validate_hreflang_cluster(pages: list[dict[str, Any]]) -> dict[str, Any]:
     errors: list[str] = []
-    by_url = {str(p["url"]): p for p in pages if "url" in p}
-
+    warnings = []
+    unverified = []
+    if not isinstance(pages, list) or not pages:
+        raise InvalidInput("Expected a nonempty page array")
+    by_url = {}
     for page in pages:
-        url = str(page.get("url", ""))
-        canonical = str(page.get("canonical_url", ""))
-        locale = str(page.get("locale", ""))
-        alternates = page.get("alternates", {})
-        if not isinstance(alternates, dict):
-            errors.append(f"{url}: alternates must be an object")
-            continue
-        if not url.startswith("https://"):
-            errors.append(f"{url}: url must be absolute https://")
-        if canonical != url:
-            errors.append(f"{url}: canonical ({canonical}) differs from hreflang URL")
-        if locale in INVALID_LOCALE_ALIASES or not BCP47_RE.match(locale):
-            errors.append(f"{url}: invalid BCP-47 locale '{locale}'")
+        if not isinstance(page, dict) or not isinstance(page.get("url"), str) or not isinstance(page.get("locale"), str):
+            raise InvalidInput("Page needs a URL and locale")
+        url = page["url"]
+        raw = page.get("alternates")
+        if not isinstance(raw, dict) or any(not isinstance(value, str) for value in raw.values()):
+            raise InvalidInput("Expected alternates mapping locale to URL")
+        mapping = {key.lower(): value for key, value in raw.items()}
+        if len(mapping) != len(raw) or url in by_url:
+            errors.append(f"{url}: duplicate locale or URL")
+        by_url[url] = (page["locale"].lower(), mapping)
+        if not url.startswith("https://") or page.get("canonical_url") != url:
+            errors.append(f"{url}: check HTTPS URL and self canonical")
+
+    for url, (locale, alternates) in by_url.items():
         if alternates.get(locale) != url:
             errors.append(f"{url}: missing self-referencing hreflang '{locale}'")
-        if not alternates.get("x-default"):
-            errors.append(f"{url}: missing 'x-default' fallback")
-        for alt_lang, alt_url in alternates.items():
-            if alt_lang == "x-default":
-                if not str(alt_url).startswith("https://"):
+        if "x-default" not in alternates:
+            warnings.append(f"{url}: consider x-default for unmatched locales")
+        for code in {locale, *alternates}:
+            if code == "x-default" and code != locale:
+                continue
+            status = _locale_status(code)
+            if status == "INVALID":
+                errors.append(f"{url}: unsupported Google hreflang '{code}'")
+            elif status == "UNVERIFIED":
+                unverified.append(f"{url}: confirm script code '{code}' independently")
+        for code, target in alternates.items():
+            if code == "x-default":
+                if not target.startswith("https://"):
                     errors.append(f"{url}: x-default must be absolute https://")
                 continue
-            if alt_lang in INVALID_LOCALE_ALIASES or not BCP47_RE.match(str(alt_lang)):
-                errors.append(f"{url}: invalid alternate BCP-47 code '{alt_lang}'")
-            peer = by_url.get(str(alt_url))
-            if peer is None:
-                errors.append(f"{url}: alternate '{alt_lang}' -> {alt_url} missing from cluster")
-                continue
-            if peer.get("alternates", {}).get(locale) != url:
-                errors.append(f"{url}: non-reciprocal hreflang — {alt_url} does not link back to '{locale}'")
-    return {"pages_checked": len(pages), "errors": errors, "passed": len(errors) == 0}
+            peer = by_url.get(target)
+            if peer is None or peer[0] != code or peer[1].get(locale) != url:
+                errors.append(f"{url}: missing, mismatched or non-reciprocal alternate '{code}'")
+    return {"pages_checked": len(pages), "errors": errors, "warnings": warnings, "unverified": unverified,
+            "passed": not errors and not unverified}
 
 
 def validate_jsonld_script(raw_json_script: str) -> dict[str, Any]:
@@ -100,34 +135,64 @@ def validate_jsonld_script(raw_json_script: str) -> dict[str, Any]:
         return {"errors": errors, "passed": False}
     if not isinstance(parsed, dict) or not str(parsed.get("@context", "")).startswith("https://schema.org"):
         errors.append("MISSING_SCHEMA_CONTEXT: @context must reference https://schema.org")
-    if "@type" not in parsed and "@graph" not in parsed:
+    if not isinstance(parsed, dict) or ("@type" not in parsed and "@graph" not in parsed):
         errors.append("MISSING_TYPE_OR_GRAPH: JSON-LD must define @type or @graph")
     return {"errors": errors, "passed": len(errors) == 0}
 
 
 def validate_ssr_seo_page(page: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
-    url = str(page.get("url", "<unknown>"))
-    env = str(page.get("environment", "production")).lower()
-    has_noindex = strict_bool(page.get("has_noindex", False), "has_noindex")
-    if env == "production" and has_noindex:
-        errors.append(f"{url}: CRITICAL accidental noindex in production")
-    if env != "production" and not has_noindex:
-        errors.append(f"{url}: non-production host ({env}) missing X-Robots-Tag noindex")
-    title = str(page.get("title", "")).strip()
-    if not (15 <= len(title) <= 65):
-        errors.append(f"{url}: title length {len(title)} outside 15..65")
-    desc = str(page.get("meta_description", "")).strip()
-    if not (50 <= len(desc) <= 165):
-        errors.append(f"{url}: meta_description length {len(desc)} outside 50..165")
-    canonical = str(page.get("canonical_url", ""))
-    if not canonical.startswith("https://"):
-        errors.append(f"{url}: canonical_url must be absolute https://")
-    if int(page.get("h1_count", 0)) != 1:
-        errors.append(f"{url}: expected exactly 1 <h1>, found {page.get('h1_count')}")
-    if env == "production" and int(page.get("valid_jsonld_count", 0)) < 1:
-        errors.append(f"{url}: missing parseable JSON-LD on indexable page")
-    return {"url": url, "errors": errors, "passed": len(errors) == 0}
+    if not isinstance(page, dict):
+        raise InvalidInput("Expected a page object")
+    warnings, unverified, not_applicable = [], [], []
+    url = page.get("url")
+    env = page.get("environment")
+    if isinstance(env, str):
+        env = env.strip().lower()
+    intent = page.get("expected_indexability")
+    if not isinstance(url, str) or not url.strip():
+        unverified.append("url")
+    if not isinstance(env, str) or not env.strip():
+        unverified.append("environment")
+    if intent not in ("indexable", "noindex"):
+        unverified.append("expected_indexability")
+    reason = page.get("policy_reason")
+    if not isinstance(reason, str) or not reason.strip():
+        unverified.append("policy_reason")
+    if "has_noindex" not in page:
+        unverified.append("has_noindex")
+    else:
+        blocked = strict_bool(page["has_noindex"], "has_noindex")
+        if env and env != "production" and not blocked:
+            errors.append(f"{url}: non-production host ({env}) missing noindex")
+        if intent == "indexable" and blocked:
+            errors.append(f"{url}: CRITICAL accidental noindex on intended indexable route")
+        if intent == "noindex" and not blocked:
+            errors.append(f"{url}: missing intentional noindex")
+
+    if intent == "indexable":
+        canonical = page.get("canonical_url")
+        if not isinstance(canonical, str) or not canonical.startswith("https://"):
+            errors.append(f"{url}: canonical_url must be absolute https://")
+        for key, limits in (("title", (15, 65)), ("meta_description", (50, 165))):
+            value = page.get(key)
+            low, high = limits
+            if not isinstance(value, str) or not low <= len(value.strip()) <= high:
+                warnings.append(f"{url}: review {key} against editorial guidance ({low}..{high})")
+        if page.get("h1_count") != 1:
+            warnings.append(f"{url}: review heading structure")
+    else:
+        not_applicable.append("indexable metadata")
+    count = page.get("valid_jsonld_count", 0)
+    if type(count) is not int or count < 0:
+        raise InvalidInput("valid_jsonld_count must be a nonnegative integer")
+    if strict_bool(page.get("jsonld_required", False), "jsonld_required") and not count:
+        errors.append(f"{url}: missing required JSON-LD")
+    elif not count:
+        not_applicable.append("JSON-LD")
+    return {"url": url, "errors": errors, "warnings": warnings, "not_applicable": not_applicable,
+            "unverified": unverified, "passed": not errors and not unverified,
+            "status": "FAIL" if errors else "INCOMPLETE" if unverified else "PASS"}
 
 
 def run_self_test() -> dict[str, Any]:
@@ -176,6 +241,7 @@ def run_self_test() -> dict[str, Any]:
             "url": "https://example.com/",
             "environment": "production",
             "has_noindex": True,
+            "expected_indexability": "indexable", "policy_reason": "public landing page",
             "title": "Valid Home Page Title Example",
             "meta_description": "A valid meta description exceeding fifty characters cleanly for testing.",
             "canonical_url": "https://example.com/",

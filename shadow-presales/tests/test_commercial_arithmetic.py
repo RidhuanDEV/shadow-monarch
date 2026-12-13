@@ -25,6 +25,26 @@ COST = {
 
 
 class CapacityArithmetic(unittest.TestCase):
+    def test_failure_domain_and_unverified_defaults(self) -> None:
+        spec = {"workload_classes": [{"rps_baseline": 1000, "cpu_service_demand_sec": 0.01}]}
+        result = ps.compute_capacity_scenarios(spec)
+        row = result["scenarios"]["conservative"]
+        self.assertEqual(row["per_instance_vcpu"], 9)
+        self.assertFalse(row["failover"]["normal_layout_cpu_sufficient"])
+        self.assertEqual(row["failover"]["minimum_vcpu_per_survivor"], 17)
+        self.assertGreater(result["assumption_flags"]["unverified_assumptions_count"], 0)
+        layout = ps.compute_capacity_scenarios(dict(spec, ha_instances=4, failure_domain_instances=2))
+        self.assertEqual(layout["scenarios"]["conservative"]["failover"]["minimum_vcpu_per_survivor"], 9)
+        with self.assertRaises(ps.InvalidInput):
+            ps.compute_capacity_scenarios(dict(spec, failure_domain_instances=2))
+
+    def test_supplier_and_domestic_evidence_are_distinct(self) -> None:
+        item = {"qty": 1, "unit_price": 10, "is_pdn": True}
+        result = ps.compute_tco_and_commercial({"infra_capex_items": [item]})
+        self.assertIsNone(result["qualification_inputs"][0]["is_umkk"])
+        self.assertEqual(result["statutory_assessment"], "NOT_MEASURED")
+        self.assertEqual(result["scenario_assumptions"]["tax_basis"], "UNRESOLVED")
+
     def test_cpu_memory_and_instances(self) -> None:
         scenarios = ps.compute_capacity_scenarios(CAPACITY)["scenarios"]
         # CPU: 100*0.3/0.60 = 50. RAM: (4096 + 100*2*40)/1024 = 11.8 -> 12 GB; multipliers 1, 1.5, 3.
@@ -48,7 +68,8 @@ class CapacityArithmetic(unittest.TestCase):
 
     def test_unmeasured_assumptions_are_counted(self) -> None:
         spec = {**CAPACITY, "assumptions": [{"status": "MEASURED"}, {"status": "ASSUMED"}, {}]}
-        self.assertEqual(ps.compute_capacity_scenarios(spec)["assumption_flags"]["unverified_assumptions_count"], 2)
+        flags = ps.compute_capacity_scenarios(spec)["assumption_flags"]
+        self.assertEqual(flags["unverified_assumptions_count"], len(flags["defaults"]) + 2)
 
     def test_inputs_outside_bounds_are_refused(self) -> None:
         for changes in ({"target_cpu_utilization": 0.09}, {"target_cpu_utilization": 0.86}):
@@ -91,26 +112,30 @@ class CommercialArithmetic(unittest.TestCase):
     def test_umkk_threshold_is_inclusive(self) -> None:
         for flagged, share, meets in ((40, 0.4, True), (39, 0.39, False)):
             spec = {"infra_capex_items": [{"qty": flagged, "unit_price": 1, "is_umkk_pdn": True}, {"qty": 100 - flagged, "unit_price": 1}]}
-            check = ps.compute_tco_and_commercial(spec)["perpres_46_2025_checks"]
+            check = ps.compute_tco_and_commercial(spec)["internal_capex_target"]
             self.assertEqual((check["umkk_pdn_share"], check["meets_40pct_umkk_target"]), (share, meets))
         for group, item in (("support_capex_items", {"qty": 1, "unit_price": 1, "is_umkk_pdn": True}),
                             ("personnel_items", {"qty": 1, "months": 1, "unit_rate": 1, "is_umkk_pdn": True})):
-            self.assertEqual(ps.compute_tco_and_commercial({group: [item]})["perpres_46_2025_checks"]["umkk_pdn_share"], 1.0)
+            self.assertEqual(ps.compute_tco_and_commercial({group: [item]})["internal_capex_target"]["umkk_pdn_share"], 1.0)
 
     def test_unflagged_items_never_count_as_domestic(self) -> None:
         for group, item in (("support_capex_items", {"qty": 1, "unit_price": 1}), ("infra_capex_items", {"qty": 1, "unit_price": 1}),
                             ("personnel_items", {"qty": 1, "months": 1, "unit_rate": 1})):
-            self.assertEqual(ps.compute_tco_and_commercial({group: [item]})["perpres_46_2025_checks"]["umkk_pdn_share"], 0)
+            self.assertEqual(ps.compute_tco_and_commercial({group: [item]})["internal_capex_target"]["umkk_pdn_share"], 0)
 
     def test_opex_only_estimate_has_no_umkk_claim(self) -> None:
         result = ps.compute_tco_and_commercial({"annual_opex_items": [{"annual_cost": 100}], "years": 1})
-        self.assertEqual(result["perpres_46_2025_checks"], {"umkk_pdn_share": 0.0, "meets_40pct_umkk_target": False})
+        self.assertEqual(result["internal_capex_target"], {"umkk_pdn_share": 0.0, "meets_40pct_umkk_target": False})
         self.assertEqual(result["capex_breakdown"]["provider_bid_pre_tax"], 0)
 
     def test_defaults_are_the_documented_ones(self) -> None:
         explicit = {"years": 3, "discount_rate": 0.08, "fx_shock_pct": 0.10, "ppn_rate": 0.11, "target_margin_pct": 0.20, "apply_margin_to_capex": True}
         items = {"infra_capex_items": [{"qty": 1, "unit_price": 100}], "annual_opex_items": [{"annual_cost": 10}]}
-        self.assertEqual(ps.compute_tco_and_commercial(items), ps.compute_tco_and_commercial({**items, **explicit}))
+        implicit = ps.compute_tco_and_commercial(items)
+        declared = ps.compute_tco_and_commercial({**items, **explicit})
+        for key in ("capex_breakdown", "tco_multi_year"):
+            self.assertEqual(implicit[key], declared[key])
+        self.assertNotEqual(implicit["scenario_assumptions"], declared["scenario_assumptions"])
 
     def test_rate_bounds(self) -> None:
         for field, good, bad in (("discount_rate", (0, 1), (-0.01, 1.01)), ("fx_shock_pct", (0, 10), (-0.1, 10.1)), ("ppn_rate", (0, 1), (-0.1, 1.1)),

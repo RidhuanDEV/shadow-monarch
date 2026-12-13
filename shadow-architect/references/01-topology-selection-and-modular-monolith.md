@@ -9,7 +9,7 @@ Select the **right-sized deployment and code topology** matching actual team siz
 
 ## 3. Technical Principles & Constraints
 - **Boundary Discipline Before Distribution:** Putting HTTP/gRPC network hops between tightly coupled modules that share database tables produces a **Distributed Monolith** — all the latency, partial failures, and operational complexity of microservices with ZERO independent deployability!
-- **Default to a Modular Monolith:** Clean in-process module boundaries (`modules/<domain>/public.ts` facade + owned DB schema/table prefix) deliver `80%` of organizational autonomy, sub-millisecond calls, real ACID transactions, and 1 simple CI/deploy pipeline at `10%` of microservices Ops cost!
+- **Default to a modular monolith** when no scaling or isolation driver is established. Document the shared transaction boundary and measure call overhead before proposing a split.
 - **4 Evidence-Based Extraction Triggers (Only Split When Proven):**
   1. **Heterogeneous Compute / Resource Bulkhead:** Heavy PDF/video/AI/export workers needing separate RAM/GPU scaling or OOM isolation from interactive web APIs -> extract an **Async Worker** first (sharing repo/outbox, zero distributed API churn!).
   2. **Autonomous Multi-Team Release Contention (`25+` engineers):** Independent domain teams continuously blocking each other's release train despite clean module facades.
@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 ## 5. Platform/Vendor Variations
-- **Single-VPS / Mid-Enterprise Budget (Indonesia B2B / Gov):** A Modular Monolith + Async Worker + PostgreSQL (+ optional Redis only when measured!) runs effortlessly for `100,000+` DAU on 2 modest containers (`shadow-ops`), keeping infra cost predictable and maintenance sustainable for small internal IT teams (`/shadow-handover`).
+- **Sizing** requires measured peak concurrency, request mix, service time, data volume, headroom and recovery objectives. Daily users alone cannot support an infrastructure cost or capacity promise.
 - **Cloud-Native / Kubernetes Fleets:** Even on Kubernetes, deploying 1 Modular Monolith Deployment + 1 Worker Deployment scales horizontally cleanly via HPA (`shadow-perf` Little's Law sizing) without needing an Istio service mesh!
 
 ## 6. Decision Matrix & Trade-Offs
@@ -75,3 +75,12 @@ A 5-engineer fintech startup split its product into 6 microservices (`auth`, `us
 ## 12. Limitations & When NOT to Use
 - Do NOT use `shadow-architect` for multi-application enterprise portfolios, TOGAF ADM, or 6-Domain SPBE blueprints — route enterprise portfolio architecture to `/shadow-ea`.
 - Do NOT use `shadow-architect` to rewrite an existing healthy brownfield architecture unrequested (`04`).
+
+## Decision checks
+
+- MUST attach every topology recommendation to the exact drivers supplied and their evidence.
+- MUST NOT infer proven scaling or regulatory isolation from team count alone.
+- MUST preserve a shared transaction boundary unless a distributed consistency design is explicitly justified.
+- SHOULD recommend further measurement when the only driver is an unexplained organizational threshold.
+- MUST label numeric capacity/cost examples as illustrative unless benchmark inputs, hardware and measured results are supplied.
+- MUST distinguish a deployment split from a code-module boundary.

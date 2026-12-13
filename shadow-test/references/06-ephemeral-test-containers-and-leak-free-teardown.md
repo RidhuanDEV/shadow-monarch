@@ -22,70 +22,31 @@ Run realistic database/Redis/broker integration suites with **singleton ephemera
 
 ## 4. Architecture & Implementation
 
-### PowerShell Leak-Proof Ephemeral DB Test Harness (Windows Native)
+### Native exit handling
+
+Use the [PowerShell harness](../scripts/Invoke-OwnedSuite.ps1) after provisioning with a bounded, approved runner. At creation, record a unique run ID, unique resource identifiers by type and exact ownership labels. Pass the ID-to-run mapping in Ledger. Reject missing or mixed ownership. Independently check the live ownership label before each scoped cleanup operation. Match each resource to an authoritative post-cleanup inventory. A failed lookup, missing daemon or absent evidence cannot certify removal. Run the harness under a wall-clock watchdog and bound each native command independently.
+
 ```powershell
-$ErrorActionPreference = "Stop"
-$ContainerName = "app-test-pg-$PID"
-try {
-    docker run -d --rm --label shadow.ephemeral=true `
-        --name $ContainerName `
-        -p 127.0.0.1:0:5432 `
-        -e POSTGRES_PASSWORD=test_only_local_pw `
-        -e POSTGRES_DB=app_test `
-        postgres:16-alpine | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Failed to launch ephemeral Postgres test container" }
-
-    $HostPort = (docker port $ContainerName 5432/tcp).Split(":")[-1].Trim()
-    $env:TEST_DATABASE_URL = "postgresql://postgres:test_only_local_pw@127.0.0.1:$HostPort/app_test"
-
-    # Wait until pg_isready succeeds (bounded 30s loop, then migrate & run tests)
-    for ($i = 0; $i -lt 30; $i++) {
-        docker exec $ContainerName pg_isready -U postgres -d app_test *> $null
-        if ($LASTEXITCODE -eq 0) { break }
-        Start-Sleep -Seconds 1
-    }
-
-    npm run test:integration
-} finally {
-    docker rm -f -v $ContainerName 2>$null | Out-Null
-}
+# Adapter variables come from the suite owner. Ready, Suite and Cleanup return one native exit code.
+. ./shadow-test/scripts/Invoke-OwnedSuite.ps1
+$result = Invoke-OwnedSuite -RunId $RunId -Ledger $Ledger -Ready $ProbeDatabase -Suite {
+    Invoke-NativeStatus -Command npm -Arguments @('run','test:integration')
+} -Cleanup $CleanupOwned -VerifyAbsent $VerifyOwnedAbsent
+$result | ConvertTo-Json -Depth 5
+exit $result.ExitCode
 ```
 
-### Bash / POSIX Equivalent (`trap EXIT`)
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-CONTAINER_NAME="app-test-pg-$$"
-cleanup() {
-  docker rm -f -v "$CONTAINER_NAME" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
+VerifyAbsent returns one boolean per ID, including containers, volumes, images and networks. The primary suite failure survives secondary cleanup errors. See [offline fixture](../tests/test_owned_suite.ps1).
 
-docker run -d --rm --label shadow.ephemeral=true \
-  --name "$CONTAINER_NAME" \
-  -p 127.0.0.1:0:5432 \
-  -e POSTGRES_PASSWORD=test_only_local_pw \
-  -e POSTGRES_DB=app_test \
-  postgres:16-alpine >/dev/null
-
-# Run migrations & tests...
-```
-
-### Docker Compose Test Stack Teardown
-```powershell
-$Project = "orders-test-$PID"
-try {
-    docker compose -p $Project -f docker-compose.test.yml up -d --wait
-    if ($LASTEXITCODE -ne 0) { throw "Compose test stack startup failed" }
-    npm run test:integration
-} finally {
-    docker compose -p $Project -f docker-compose.test.yml down -v --rmi local --remove-orphans
-}
-```
+| Profile | Required evidence | Out of scope |
+|---|---|---|
+| fast_behavior | Isolated fixture, transaction rollback, optional disposable speed settings | Crash durability and real commit visibility |
+| real_commit_concurrency | Independent connections, explicit commits and observed interleavings | Crash recovery |
+| crash_durability | Matching storage and durability settings, named fault and recovery observations | Any untested fault mode |
 
 ## 5. Platform/Vendor Variations
 - **Testcontainers (Node / Python / Java / Go / .NET):** Uses Ryuk reaper sidecar to clean up containers automatically, AND still bind containers to a single suite lifecycle (`globalSetup` / `conftest` session-scoped fixture) + explicit `container.stop({ removeVolumes: true })` in `globalTeardown` because Windows/restricted CI environments sometimes disable Ryuk!
-- **PostgreSQL Speed Boost for Ephemeral Test Containers ONLY:** Mount `tmpfs` (`--tmpfs /var/lib/postgresql/data:rw,size=512m`) and pass `-c fsync=off -c synchronous_commit=off -c full_page_writes=off` **strictly on ephemeral disposable test containers** (NEVER in production!) — speeds up integration tests 3–5x and prevents SSD wear.
+- **PostgreSQL fast_behavior ONLY:** Mount `tmpfs` (`--tmpfs /var/lib/postgresql/data:rw,size=512m`) and pass `-c fsync=off -c synchronous_commit=off -c full_page_writes=off` **strictly on ephemeral disposable test containers** (NEVER in production!) — speeds up integration tests 3–5x and prevents SSD wear.
 - **Database Safety Guardrail:** Always assert in test bootstrap that `DATABASE_URL` points to `127.0.0.1`/`localhost` AND database name ends with `_test` (abort immediately with non-zero exit if pointed at a staging/prod hostname!).
 
 ## 6. Decision Matrix & Trade-Offs
@@ -110,7 +71,7 @@ A developer's CI runner ran out of disk space every 3 days with `No space left o
 
 ## 9. Testing & Verification
 - Run `python shadow-test/scripts/suite_hygiene_verifier.py --check-test-suite manifest.json` to audit Docker harness scripts for `--rm`, `shadow.ephemeral=true`, and guaranteed teardown.
-- After running any Docker-backed test suite, run `python shadow-quality/scripts/shadow_gate.py --repo . --check-docker-leaks` to prove zero leftover containers, volumes, or temporary images remain.
+- After running any Docker-backed test suite, run `python shadow-quality/scripts/shadow_gate.py --repo . --check-docker-leaks` for its reported scope, then verify the complete run ledger independently. NOT_RUN cannot prove cleanup.
 
 ## 10. Operational Considerations
 - Verify safety guardrails reject non-local `TEST_DATABASE_URL` hosts before running `DROP SCHEMA` or `TRUNCATE` (defense in depth against accidental staging/prod wipes).

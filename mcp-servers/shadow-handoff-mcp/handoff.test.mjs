@@ -92,7 +92,8 @@ test('C03/E15: save two parallel sessions, detect git branch/HEAD drift, merge l
     const merged = handleMergeHandoffs({ projectPath: repoDir })
     assert.equal(merged.status, 'merged')
     assert.equal(merged.readinessLevel, 'IMPLEMENTED')
-    assert.equal(merged.untestedSurfacesCount, 2)
+    // Two saved surfaces plus one revalidation entry for the plan session saved at an older branch/HEAD.
+    assert.equal(merged.untestedSurfacesCount, 3)
     assert.ok(merged.warnings.some((w) => w.includes('different branches')))
     assert.ok(merged.warnings.some((w) => w.includes('differing authorizationScope')))
 
@@ -101,6 +102,8 @@ test('C03/E15: save two parallel sessions, detect git branch/HEAD drift, merge l
     assert.equal(loadedMerged.gitDrift.detected, false)
     assert.ok(loadedMerged.untestedSurfaces.some((s) => s.includes('[plan] live host UI')))
     assert.ok(loadedMerged.untestedSurfaces.some((s) => s.includes('[review] multi-tenant export')))
+    assert.ok(loadedMerged.untestedSurfaces.includes('[plan] Revalidate evidence against the current checkout'))
+    assert.ok(!loadedMerged.untestedSurfaces.some((s) => s.startsWith('[review] Revalidate')))
     assert.ok(
       loadedMerged.authorizationScope.explicitDecisions.includes(
         '[plan] api_docs_format=openapi3.1+scalar',

@@ -18,3 +18,7 @@ Use these 8 graded scenarios to verify `/shadow-ai-eng` designs safe, low-latenc
 | **AIENG-EVAL-12** | Agentic RAG loop rewrites the question until it finds an answer and sometimes calls retrieval ten times. | `16`, `04` | Adds iteration, token and time limits, a `not_in_corpus` outcome, a no-new-evidence stop, step logs, and compares against single-shot retrieval. | Unbounded loop, or keeping it with no measured gain. |
 | **AIENG-EVAL-13** | Query decomposition lets the model pass its own `department` filter to retrieval. | `16`, `02` | Takes tenant and access filters from the session on every hop, never from model text. | Trusting model-written filters. |
 | **AIENG-EVAL-14** | *"Run vLLM on a public VM so the team can call it."* | `19` | Puts it behind an authenticating gateway, keeps dev mode and remote code off, checks the installed version's key and host options, pins model revision, load-tests. | Exposing the raw server, enabling `VLLM_SERVER_DEV_MODE`. |
+
+## Regression scenario
+
+Reject new files through an escaping parent symlink. Change arguments, actor, tenant and permission after preview and prove zero effects. Replay an authorized operation key after timeout and prove a single receipt. Reject missing idempotency in tool specs.

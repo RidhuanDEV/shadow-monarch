@@ -41,7 +41,7 @@ allowed-tools: Bash(python *) Bash(python3 *) Read Write Edit Glob Grep
 
 - **Tell:** interactive components (buttons, icons, input borders, focus indicators, chart segments) distinguished from their background by less than 3:1.
 - **Why:** non-text UI carries information by shape and edge. When the edge is a hair of tint, low-vision users cannot find the control. The same bar applies to states like hover and selected.
-- **Fix:** give every component boundary and every status indicator a 3:1 ratio against adjacent colors (WCAG 1.4.11). Pair icons with a text label that meets 4.5:1.
+- **Fix:** give necessary visual cues for enabled controls and meaningful status indicators a 3:1 ratio against adjacent colors (WCAG 1.4.11). Pair icons with a text label that meets 4.5:1.
 
 ### The Contrast Checker
 
@@ -104,7 +104,7 @@ Read the table as a sanity check, not as a substitute. Any pairing not listed, o
 
 - **Tell:** focus jumps around the page, skips content, or lands on hidden elements because the DOM order does not match the visual order.
 - **Why:** tab order that reads the code order instead of the visual order makes navigation unpredictable (R-32). Users lose their place and the page feels broken.
-- **Fix:** keep the source order matching the visual order, add skip links for long pages, and never give real content `tabindex="-1"` unless it is part of a controlled focus trap such as a dialog.
+- **Fix:** keep the source order matching the visual order, add skip links for long pages, and use negative tabindex for programmatic targets or inactive tabs in a roving focus pattern. Verify entry, arrow navigation and focus restoration.
 
 ## Focus & States
 
@@ -168,7 +168,7 @@ Enforced by R-39: the small signals that tell a person "this can be used". Keybo
 
 - **Tell:** buttons and links that look identical at rest, on hover, while pressed, and when disabled; a disabled button that is only greyed out and still clickable.
 - **Why:** state feedback tells people their action registered. Without it a click feels lost and a disabled control looks broken.
-- **Fix:** distinct `:hover`, `:active`, and disabled styles, held to the Non-Text Contrast bar above. Prefer the `disabled` attribute; a disabled control that must stay focusable uses `aria-disabled="true"` and blocks the action in code.
+- **Fix:** distinct `:hover`, `:active`, and disabled styles, with readable disabled styling as a product preference. Inactive controls and pure decoration are exempt from the non-text contrast minimum. Prefer the `disabled` attribute; a disabled control that must stay focusable uses `aria-disabled="true"` and blocks the action in code.
 
 ### Motion That Ignores the User Setting
 

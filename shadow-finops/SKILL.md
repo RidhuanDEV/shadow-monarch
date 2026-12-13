@@ -27,8 +27,8 @@ Grounded in industry-canonical specifications indexed in the `## Reference Guide
 - Normalize multi-cloud/SaaS billing datasets using **FOCUS** columns (`EffectiveCost` for amortized commitments, `BilledCost` for cash invoice, `ChargeCategory`, `PricingCategory`) and measure **Unit Economics** (e.g., cost per 1,000 API calls, cost per resolved customer ticket, cost per tenant/month).
 
 ### Pillar 2: Optimize — AI / LLM Token Economics
-- **Prefix Prompt Caching**: Keep static system instructions, tool schemas, and shared knowledge bases at the **start** of the prompt. Never inject dynamic timestamps (`datetime.now()`, `Date.now()`), request IDs, or random UUIDs into the system prefix (which invalidates KV/prefix caches and destroys 75%–95% cached input discounts).
-- **Output & Thinking Token Caps**: Remember that **reasoning/thinking tokens are billed as output tokens**. Enforce explicit `max_output_tokens` / `max_completion_tokens` and bounded `thinking_budget` per route (`OWASP LLM06:2026`).
+- **Prefix Prompt Caching**: Keep static system instructions, tool schemas, and shared knowledge bases at the **start** of the prompt. Never inject dynamic timestamps (`datetime.now()`, `Date.now()`), request IDs, or random UUIDs into the system prefix (which invalidates KV/prefix caches and destroys potential cached input discounts).
+- **Output & Thinking Token Caps**: Remember that **reasoning may already be included in billed output**. Enforce explicit `max_output_tokens` / `max_completion_tokens` and bounded `thinking_budget` per route (`OWASP LLM10:2025`).
 - **Model Tier Routing & Batch APIs**: Route complex planning/architecture/root-cause tasks to frontier reasoning tiers, routine coding/extraction to efficient workhorse tiers, and asynchronous offline jobs (evals, bulk classification, doc indexing) to Batch APIs (typically 50% cheaper).
 
 ### Pillar 3: Optimize — Cloud, Kubernetes & Database Infrastructure
@@ -56,7 +56,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | Task / Scenario | Load Reference |
 | :--- | :--- |
 | FinOps Foundation Framework (`Inform/Optimize/Operate`), FOCUS Schema (`EffectiveCost` vs `BilledCost`), `UNATTRIBUTED_SHARED` Reconciliation & Unit Economics | [references/01-finops-framework-focus-schema-and-unit-economics.md](references/01-finops-framework-focus-schema-and-unit-economics.md) |
-| AI/LLM Token Economics (Thinking Tokens at Output Rate), Static Prefix Prompt Caching, Model Routing & `OWASP LLM06:2026` Caps | [references/02-ai-llm-token-economics-prefix-caching-and-thinking-caps.md](references/02-ai-llm-token-economics-prefix-caching-and-thinking-caps.md) |
+| AI/LLM Token Economics (Thinking Tokens at Output Rate), Static Prefix Prompt Caching, Model Routing & `OWASP LLM10:2025` Caps | [references/02-ai-llm-token-economics-prefix-caching-and-thinking-caps.md](references/02-ai-llm-token-economics-prefix-caching-and-thinking-caps.md) |
 | Cloud, Kubernetes (`requests`/`limits`/HPA), NAT/VPC Gateway Egress, Storage Lifecycle & Non-Prod Hygiene | [references/03-cloud-kubernetes-egress-and-storage-optimization.md](references/03-cloud-kubernetes-egress-and-storage-optimization.md) |
 | Tiered Budgets (`50%/80%/100%`), Hourly Anomaly Burn Alerts, Graceful AI Degradation & CI FinOps Gates | [references/04-budgets-burn-alerts-and-automated-finops-gates.md](references/04-budgets-burn-alerts-and-automated-finops-gates.md) |
 | Deterministic FinOps Cost & Prompt Auditor + Specialist Eval Suite | [scripts/finops_cost_auditor.py](scripts/finops_cost_auditor.py) & [evaluations.md](evaluations.md) |

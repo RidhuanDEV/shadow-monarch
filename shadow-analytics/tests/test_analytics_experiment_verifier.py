@@ -9,6 +9,36 @@ import analytics_experiment_verifier as verifier  # noqa: E402
 
 
 class AnalyticsExperimentVerifierTests(unittest.TestCase):
+    def test_sizing_uses_requested_quantiles(self) -> None:
+        size = verifier._required_sample_per_variant_proportion
+        self.assertLess(size(.1, .1, .05, .9), size(.1, .1, .05, .95))
+        self.assertGreater(size(.1, .1, .02), size(.1, .1, .05))
+        for invalid in (0, 1, False, float("nan"), float("inf"), 5e-324):
+            with self.assertRaises(verifier.InvalidInput):
+                size(.1, .1, invalid)
+
+    def test_invalid_moments(self) -> None:
+        arm = dict(assigned_count=500, expected_ratio=.5, numerator_mean=1, denominator_mean=2,
+                   var_num=1, var_den=1, cov_num_den=.25)
+        for field, value in (("var_num", -1), ("var_den", float("inf")), ("cov_num_den", 2),
+                             ("denominator_mean", 0), ("denominator_mean", 1e-300),
+                             ("numerator_mean", float("nan"))):
+            with self.subTest(field=field), self.assertRaises(verifier.InvalidInput):
+                verifier.check_experiment(dict(metric_type="ratio", variants=[arm, {**arm, field: value}]))
+
+    def test_sparse_and_missing_design(self) -> None:
+        arm = dict(assigned_count=1000, expected_ratio=.5, conversions=100)
+        for count in (0, 1000):
+            result = verifier.check_experiment(dict(variants=[dict(arm, conversions=count)] * 2))
+            self.assertEqual(result["verdict"], "INSUFFICIENT_EVIDENCE")
+            self.assertNotIn("p_value", result["metrics"])
+        result = verifier.check_experiment(dict(variants=[arm, dict(arm, conversions=700)]))
+        self.assertEqual(result["verdict"], "INCOMPLETE")
+        self.assertFalse(result["passed"])
+        for count in (-1, True, 1.5, 1001, 10**400):
+            with self.assertRaises(verifier.InvalidInput):
+                verifier.check_experiment(dict(variants=[arm, dict(arm, conversions=count)]))
+
     def test_self_test_probes(self) -> None:
         res = verifier.run_self_test()
         self.assertTrue(res["all_passed"], f"Self-test failures: {res}")

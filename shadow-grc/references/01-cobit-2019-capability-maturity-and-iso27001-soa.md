@@ -107,3 +107,7 @@ python "shadow-grc/scripts/grc_assurance_engine.py" --validate-soa path/to/iso27
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** `/shadow-grc` for code-level SAST/SQLi/XSS/SSRF remediation — route technical AppSec fixes to `/shadow-sec` and auth implementation to `/shadow-auth`.
 - **Do NOT use** advisory GRC reviews as a substitute for accredited third-party certification audits or statutory legal counsel.
+
+## Offline verifier scope
+
+Treat focus areas with missing objective IDs as INSUFFICIENT_SCOPE. Unique reference counts only measure input completeness. The SoA gate checks canonical A.5 through A.8 IDs against their themes and distinguishes partial from full_93 scope. Operating effectiveness still needs independent sampling.

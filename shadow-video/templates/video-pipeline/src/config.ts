@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +19,7 @@ export const PATHS = {
   recordCache: path.join(ROOT, "cache", "record"),
   snapshotAuth: path.join(ROOT, "cache", "snapshot-auth"),
   output: path.join(ROOT, "output"),
-  errors: path.join(ROOT, "output", "errors"),
+  privateEvidence: path.join(ROOT, "cache", "private-evidence"),
   e2e: path.join(ROOT, "output", "e2e"),
 };
 
@@ -43,8 +43,10 @@ export function baseUrl(): string {
   try {
     url = new URL(raw);
   } catch {
-    throw new Error(`BASE_URL is not a valid URL: "${raw}"`);
+    throw new Error("Invalid BASE_URL");
   }
+  if (url.search || url.hash) throw new Error("BASE_URL must not contain query or fragment");
+  resolveUrl(raw, raw);
   const blocked = (env("BLOCKED_HOSTS") ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
@@ -56,8 +58,31 @@ export function baseUrl(): string {
 }
 
 export function resolveUrl(base: string, target: string): string {
-  if (/^(https?:|data:|about:|file:)/i.test(target)) return target;
-  return base + (target.startsWith("/") ? target : `/${target}`);
+  const root = new URL(base);
+  if (!target.trim()) throw new Error("Empty destination");
+  const url = new URL(target, root.href.endsWith("/") ? root : root.href + "/");
+  if (!["https:", "http:"].includes(root.protocol) || root.username || root.password ||
+      !["https:", "http:"].includes(url.protocol) || url.username || url.password || url.origin !== root.origin) {
+    throw new Error("Destination outside approved origin");
+  }
+  return url.href;
+}
+
+export function validAssetName(file: string): boolean {
+  return Boolean(file) && !file.includes(":") && !file.includes("\0") &&
+    !path.win32.isAbsolute(file) && !path.posix.isAbsolute(file) && !file.split(/[\\/]/).includes("..");
+}
+
+export function uploadFile(file: string, assets = PATHS.assets): string {
+  if (!validAssetName(file)) throw new Error("Invalid asset name");
+  const root = realpathSync(assets);
+  if (root !== path.join(realpathSync(path.dirname(assets)), path.basename(assets))) {
+    throw new Error("Linked assets directory");
+  }
+  const resolved = realpathSync(path.resolve(root, file));
+  const rel = path.relative(root, resolved);
+  if (!validAssetName(rel) || !statSync(resolved).isFile()) throw new Error("Asset outside approved folder");
+  return resolved;
 }
 
 export const credentials = {

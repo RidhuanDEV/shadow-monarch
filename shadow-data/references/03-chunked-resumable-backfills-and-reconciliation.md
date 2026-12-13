@@ -12,8 +12,8 @@ Backfill millions of rows safely on live production databases with **keyset curs
   1. **Keyset Cursor Pagination Only:** Scan via `WHERE id > $cursor ORDER BY id ASC LIMIT $batchSize` (`O(log N)` constant) — NEVER `OFFSET` (`O(N^2)` sequential scans!).
   2. **Bounded Batch Size (`500–2,000` rows):** Commit each tiny batch in its own short transaction (`< 100ms`) with `SET LOCAL lock_timeout = '2s'`.
   3. **Adaptive Throttling & Autovacuum Breathing Room:** Sleep `50–250ms` between batches AND dynamically throttle/pause whenever **read-replica lag exceeds threshold** (e.g., `> 2s`) or DB CPU / lock waits spike!
-  4. **Durable Resumable Checkpoint:** Persist `(job_id, last_completed_id, rows_processed, updated_at)` in a control table after each batch so crashes, deploys, or pauses resume cleanly with zero duplicate work (`idempotent WHERE new_col IS NULL`).
-  5. **Mixed-Version Legacy-Writer Protection (CRITICAL):** If an older running app pod updates a row *behind* your completed keyset cursor without populating the new column (missing dual-write/trigger), your single-pass cursor misses it silently! Prevent this via a DB sync trigger (`01`) OR a **trailing reconciliation sweep** (`WHERE new_col IS NULL OR new_col != expected(old_col)`) proven in `shadow-data/tests/test_expand_backfill.py`!
+  4. **Durable Resumable Checkpoint:** Persist `(job_id, last_completed_id, rows_processed, updated_at)` in a control table after each batch so crashes, deploys, or pauses resume cleanly with replay-safe effects (`WHERE new_col IS NULL`). A crash before a separate checkpoint can repeat work. Commit checkpoint and batch together if exact progress counts matter.
+  5. **Fence legacy writers before final reconciliation.** Drain old transactions and jobs and block their return, or enforce a database sync trigger for every write. While fenced, repair with null-safe comparisons and reconcile against a consistent snapshot. Hold cutover on any drift. Keep dual writes through rollback. A sweep alone cannot cover later commits.
   6. **Quantitative Reconciliation Gate Before Switch:** Confirm `missing_count === 0`, `mismatch_count === 0`, and exact `SUM(old) === SUM(new)` before flipping application reads!
 
 ## 4. Architecture & Implementation
@@ -60,7 +60,7 @@ export async function runThrottledResumableBackfill(opts: BackfillRunnerOptions)
     const last = batch[batch.length - 1];
     if (!last) break;
     cursor = last.id;
-    await opts.saveCheckpoint(cursor, totalUpdated);
+    await opts.saveCheckpoint(cursor, totalUpdated); // only after committed batch, safe to replay on crash
     await new Promise<void>((resolve) => setTimeout(resolve, opts.basePauseMs));
   }
 

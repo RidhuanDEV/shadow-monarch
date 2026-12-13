@@ -38,11 +38,13 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
             if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
                 raise InvalidInput(f"workload_classes.{field} must be a finite, positive JSON number.")
 
-    target_util = float(spec.get("target_cpu_utilization", 0.60))
-    if not (0.10 <= target_util <= 0.85):
-        raise ValueError("target_cpu_utilization must be between 0.10 and 0.85.")
-
-    min_ha_instances = max(2, int(spec.get("ha_instances", 2)))
+    target_util = _number(spec, "target_cpu_utilization", 0.60, 0.10, 0.85)
+    requested = spec.get("ha_instances", 2)
+    lost = spec.get("failure_domain_instances", 1)
+    if type(requested) is not int or requested < 1 or type(lost) is not int or not 1 <= lost < max(2, requested):
+        raise InvalidInput("Invalid instance count or failure domain")
+    min_ha_instances = max(2, requested)
+    surviving = min_ha_instances - lost
     os_base_mb = _number(spec, "ram_base_os_mb", 1024.0, 0, 1e9)
     app_base_mb = _number(spec, "ram_app_base_mb", 1024.0, 0, 1e9)
     cache_mb = _number(spec, "ram_cache_mb", 2048.0, 0, 1e9)
@@ -64,6 +66,19 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
     if ordered != sorted(ordered):
         raise InvalidInput("scenario_multipliers must not decrease from conservative to stress.")
     scenarios: dict[str, Any] = {}
+    supplied = spec.get("assumptions", [])
+    if not isinstance(supplied, list) or not all(isinstance(item, dict) for item in supplied):
+        raise InvalidInput("Invalid assumptions")
+    params = {"ha_instances": min_ha_instances, "target_cpu_utilization": target_util, "ram_base_os_mb": os_base_mb,
+              "ram_app_base_mb": app_base_mb, "ram_cache_mb": cache_mb, "db_row_bytes": db_row_bytes,
+              "rows_per_year": rows_per_year, "retention_years": retention_years, "db_index_overhead_pct": index_overhead,
+              "db_wal_headroom_pct": wal_headroom, "failure_domain_instances": lost, "scenario_multipliers": multipliers}
+    defaults = {key: value for key, value in params.items() if key not in spec or value != spec[key]}
+    defaults.update({"vcpu_floor_per_instance": 2, "ram_floor_per_instance_gb": 4, "index_sensitivity_delta": 0.20})
+    for i, work in enumerate(workloads):
+        for key, value in (("avg_latency_sec", work["cpu_service_demand_sec"] * 2), ("mem_mb_per_concurrent", 4)):
+            if key not in work:
+                defaults[f"workload_classes[{i}].{key}"] = value
 
     for label in ("conservative", "expected", "stress"):
         mult = float(multipliers[label])
@@ -73,8 +88,8 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
         for w in workloads:
             rps = float(w["rps_baseline"]) * mult
             cpu_d = float(w["cpu_service_demand_sec"])
-            lat_s = float(w.get("avg_latency_sec", cpu_d * 2.0))
-            mem_per_req = float(w.get("mem_mb_per_concurrent", 4.0))
+            lat_s = _number(w, "avg_latency_sec", cpu_d * 2.0, 0, 1e9)
+            mem_per_req = _number(w, "mem_mb_per_concurrent", 4.0, 0, 1e9)
             total_rps += rps
             total_cpu_demand_sec += rps * cpu_d
             concurrent_mem_mb += (rps * lat_s) * mem_per_req
@@ -83,6 +98,14 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
         ram_gb_needed = max(min_ha_instances * 4, math.ceil((os_base_mb + app_base_mb + cache_mb + concurrent_mem_mb) / 1024.0))
         scenarios[label] = {
             "multiplier": mult,
+            "failover": {
+                "lost_instances": lost, "surviving_instances": surviving,
+                "normal_layout_cpu_sufficient": surviving * math.ceil(vcpu_needed / min_ha_instances) * target_util >= total_cpu_demand_sec,
+                "minimum_vcpu_per_survivor": max(2, math.ceil(total_cpu_demand_sec / (target_util * surviving))),
+                "minimum_ram_gb_per_survivor": max(4, math.ceil((os_base_mb + app_base_mb + cache_mb +
+                                                                   concurrent_mem_mb / surviving) / 1024.0)),
+                "runtime_availability": "NOT_MEASURED",
+            },
             "total_rps": round(total_rps, 2),
             "total_vcpu": vcpu_needed,
             "total_ram_gb": ram_gb_needed,
@@ -104,7 +127,8 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
             "sensitivity_plus_20pct_index_gb": db_storage_high_idx,
         },
         "assumption_flags": {
-            "unverified_assumptions_count": sum(1 for a in spec.get("assumptions", []) if a.get("status") != "MEASURED"),
+            "defaults": defaults, "source": "engine scenario defaults", "confidence": "UNVERIFIED",
+            "unverified_assumptions_count": len(defaults) + sum(1 for a in supplied if a.get("status") != "MEASURED"),
         },
     }
 
@@ -125,7 +149,7 @@ def _cost_factor(item: dict[str, Any], field: str) -> float:
 def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
     """
     Compute 3-5 year CAPEX/OPEX TCO, NPV, provider commercial margin, and
-    Perpres 46/2025 PDN/UMKK compliance without claiming official PPK HPS authority.
+    internal provider CAPEX shares without claiming official PPK HPS authority.
     """
     if strict_bool(spec.get("claim_official_hps_authority", False), "claim_official_hps_authority"):
         raise PermissionError("HG3_UNAUTHORIZED_PPK_HPS_DETERMINATION: Provider/AI cannot determine or approve official HPS on behalf of PPK.")
@@ -186,15 +210,27 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
             "opex_fx_stress": round(yr_fx_shocked, 2),
         })
 
-    # Perpres 46/2025 UMKK / PDN compliance ratio on total pre-tax CAPEX items
-    all_commercial_items = [
-        *(({"amount": _cost_factor(i, "qty") * _cost_factor(i, "months") * _cost_factor(i, "unit_rate"), "is_umkk_pdn": strict_bool(i.get("is_umkk_pdn", False), "is_umkk_pdn")} for i in personnel_items)),
-        *(({"amount": _cost_factor(i, "qty") * _cost_factor(i, "unit_price"), "is_umkk_pdn": strict_bool(i.get("is_umkk_pdn", False), "is_umkk_pdn")} for i in infra_capex_items)),
-        *(({"amount": _cost_factor(i, "qty") * _cost_factor(i, "unit_price"), "is_umkk_pdn": strict_bool(i.get("is_umkk_pdn", False), "is_umkk_pdn")} for i in support_capex_items)),
-    ]
-    total_cost_base = sum(x["amount"] for x in all_commercial_items)
-    umkk_amount = sum(x["amount"] for x in all_commercial_items if x["is_umkk_pdn"])
-    umkk_share = round(umkk_amount / total_cost_base, 4) if total_cost_base > 0 else 0.0
+    # This legacy combined flag is only a provider CAPEX scenario input.
+    items = personnel_items + infra_capex_items + support_capex_items
+    shares = []
+    for i, item in enumerate(items):
+        pdn = strict_bool(item["is_pdn"], "is_pdn") if "is_pdn" in item else None
+        umkk = strict_bool(item["is_umkk"], "is_umkk") if "is_umkk" in item else None
+        legacy = strict_bool(item.get("is_umkk_pdn", False), "is_umkk_pdn")
+        amount = (_cost_factor(item, "qty") * _cost_factor(item, "months") * _cost_factor(item, "unit_rate")
+                  if i < len(personnel_items) else _cost_factor(item, "qty") * _cost_factor(item, "unit_price"))
+        shares.append({"index": i, "amount": amount, "is_pdn": pdn, "is_umkk": umkk,
+                       "included": legacy if pdn is None and umkk is None else pdn is True and umkk is True})
+    total_cost_base = sum(x["amount"] for x in shares)
+    umkk_amount = sum(x["amount"] for x in shares if x["included"])
+    umkk_share = umkk_amount / total_cost_base if total_cost_base else 0.0
+    parameters = {"years": years, "discount_rate": discount_rate, "fx_shock_pct": fx_shock_pct,
+                  "ppn_rate": ppn_rate, "target_margin_pct": margin_pct, "apply_margin_to_capex": True}
+    defaults = {k: v for k, v in parameters.items() if k not in spec}
+    for i, item in enumerate(annual_opex_items):
+        for key, value in (("annual_uplift_pct", 0.05), ("fx_exposed", False)):
+            if key not in item:
+                defaults[f"annual_opex_items[{i}].{key}"] = value
 
     direct_cost = capex_direct_cost + total_nominal_opex
     if not math.isfinite(direct_cost) or direct_cost <= 0:
@@ -204,7 +240,7 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "document_nature": "PROVIDER_COMMERCIAL_RAB_ESTIMATE_NOT_OFFICIAL_PPK_HPS",
-        "ppk_hps_authority_note": "Under Perpres 46/2025, only an authorized PPK (or certified PPTK where applicable) may set and approve official HPS.",
+        "ppk_hps_authority_note": "Provider estimate only. Refer official HPS determinations to the authorized procurement owner.",
         "capex_breakdown": {
             "personnel_cost": round(personnel_cost, 2),
             "infra_capex": round(infra_capex, 2),
@@ -223,8 +259,13 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
             "npv_tco_pre_tax": round(npv_tco, 2),
             "numerical_reconciled": reconciled,
         },
-        "perpres_46_2025_checks": {
-            "umkk_pdn_share": umkk_share,
+        "scenario_assumptions": {"defaults": defaults, "source": "engine defaults", "confidence": "UNVERIFIED",
+                                 "tax_basis": spec.get("tax_basis_ref") or "UNRESOLVED",
+                                 "quotation_basis": spec.get("dated_quotation_ref") or "UNRESOLVED"},
+        "statutory_assessment": "NOT_MEASURED",
+        "qualification_inputs": shares,
+        "internal_capex_target": {
+            "umkk_pdn_share": round(umkk_share, 4),
             "meets_40pct_umkk_target": umkk_share >= 0.40,
         },
     }
@@ -265,7 +306,7 @@ def run_self_test() -> dict[str, Any]:
         "passed": cap_double["scenarios"]["expected"]["total_vcpu"] >= sc["expected"]["total_vcpu"],
     })
 
-    # TCO & Perpres 46/2025 UMKK compliance >= 40%
+    # TCO & internal provider CAPEX target
     comm_ok = {
         "years": 3,
         "discount_rate": 0.08,
@@ -287,10 +328,10 @@ def run_self_test() -> dict[str, Any]:
     }
     tco_res = compute_tco_and_commercial(comm_ok)
     results.append({
-        "probe": "PRECISION-3: TCO reconciliation + NPV + >=40% UMKK pass + RAB/HPS separation",
+        "probe": "PRECISION-3: TCO reconciliation + NPV + internal CAPEX share + RAB/HPS separation",
         "passed": (
             tco_res["tco_multi_year"]["numerical_reconciled"]
-            and tco_res["perpres_46_2025_checks"]["meets_40pct_umkk_target"]
+            and tco_res["internal_capex_target"]["meets_40pct_umkk_target"]
             and tco_res["tco_multi_year"]["npv_tco_pre_tax"] < tco_res["tco_multi_year"]["total_nominal_tco_pre_tax"]
             and tco_res["document_nature"] == "PROVIDER_COMMERCIAL_RAB_ESTIMATE_NOT_OFFICIAL_PPK_HPS"
         ),
@@ -298,7 +339,7 @@ def run_self_test() -> dict[str, Any]:
     # Hand-computed: UMKK 510M of 660M; year-one cloud cost 180M plus the 10% FX shock.
     results.append({
         "probe": "PRECISION-3B: Exact UMKK share and FX-stressed first-year OPEX",
-        "passed": tco_res["perpres_46_2025_checks"]["umkk_pdn_share"] == round(510 / 660, 4)
+        "passed": tco_res["internal_capex_target"]["umkk_pdn_share"] == round(510 / 660, 4)
         and tco_res["tco_multi_year"]["annual_opex_schedule"][0]["opex_fx_stress"] == 198_000_000,
     })
 
@@ -309,8 +350,8 @@ def run_self_test() -> dict[str, Any]:
     comm_low_umkk["support_capex_items"][0]["is_umkk_pdn"] = False
     tco_low = compute_tco_and_commercial(comm_low_umkk)
     results.append({
-        "probe": "RECALL-1: Detects <40% UMKK domestic share under Perpres 46/2025",
-        "passed": not tco_low["perpres_46_2025_checks"]["meets_40pct_umkk_target"],
+        "probe": "RECALL-1: Detects provider share below internal target",
+        "passed": not tco_low["internal_capex_target"]["meets_40pct_umkk_target"],
     })
 
     # Adversarial Recall-2: Rejects claiming PPK official HPS determination authority

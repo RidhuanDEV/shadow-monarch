@@ -13,7 +13,7 @@ Prevent Prometheus TSDB memory blowups, Loki index explosions, and runaway SaaS 
   - **Prometheus Metrics:** Low cardinality ONLY (`service`, `env`, `method`, `route_template`, `status_class`, `region`). Never `user_id`, `request_id`, `trace_id`, `ip_address`, `email`, `order_id`, or raw URL paths.
   - **OTel Spans & Structured Logs:** Safe home for bounded high-cardinality identifiers (`tenantId`, `userId`, `requestId`, `orderId`) once PII-redacted.
   - **Prometheus Exemplars:** Attach a single sampled `trace_id` to histogram buckets without creating new metric series.
-- **Tail-Based Sampling Over Blind Head Sampling:** Head-based sampling (`1%–5%`) decides *before* the request finishes, silently discarding `95%–99%` of rare `500` errors and `3s` outliers. Route traces through an OTel Collector tail-sampling gateway that keeps **100% of error traces**, **100% of slow traces (`> p95`)**, and **5–10% of fast healthy `2xx` traces**, while dropping `/health` and `/metrics`.
+- **Tail-Based Sampling Over Blind Head Sampling:** Head-based sampling (`1%–5%`) decides *before* the request finishes, silently discarding `95%–99%` of rare `500` errors and `3s` outliers. Route traces through an OTel Collector tail-sampling gateway targeting retention among complete traces received of **100% of error traces**, **100% of slow traces (`> p95`)**, and **5–10% of fast healthy `2xx` traces**, while dropping `/health` and `/metrics`.
 - **Native Histograms / Exponential Buckets:** Prefer Prometheus native histograms or carefully bounded bucket edges (`[0.05, 0.1, 0.25, 0.5, 1, 2.5, 5]`) instead of 30 default fine-grained buckets on every route.
 
 ## 4. Architecture & Implementation
@@ -95,7 +95,7 @@ export function normalizeMetricRoute(matchedRoute: string | undefined, rawPath: 
 
 | Sampling / Storage Mechanism | Incident Blind-Spot Risk | Collector RAM Overhead | Monthly Cost | Best Fit |
 | :--- | :--- | :--- | :--- | :--- |
-| **100% Unsampled Traces** | Zero | Low | Very High | Low-traffic dev/staging (`< 50 RPS`) |
+| **100% Unsampled Traces** | Loss still possible | Low | Very High | Low-traffic dev/staging (`< 50 RPS`) |
 | **Blind Head Sampling (`5%`)** | **High** (loses 95% of 5xx) | Minimal | Low | Avoid for error-sensitive production APIs |
 | **Collector Tail Sampling (`100%` err/slow + `5%` ok)** | Very Low | Medium (buffers 10s in RAM) | Low–Medium | Production default for medium/high RPS |
 | **Prometheus Exemplars on Histograms** | Low (links metric -> trace) | Negligible | Minimal | Jump from p99 metric spike to slow trace |
@@ -127,3 +127,5 @@ A crawler bot hit 450,000 random 404 URLs (`/wp-login-98412.php`, `/orders/rando
 ## 12. Limitations & When NOT to Use
 - Tail sampling adds a `5–15s` buffering delay and requires collector RAM proportional to `RPS * decision_wait`; for ultra-high-throughput (`> 50k RPS`) edge gateways, combine deterministic error/slow span metrics (`spanmetrics` connector) with targeted trace sampling.
 - Do NOT use `shadow-observe` for cloud compute/LLM token FinOps showback — coordinate cost allocation with `/shadow-finops`.
+
+Declare retention_claim_scope as collector for received traces only. For end_to_end include explicit head_sample_rate 1, upstream_unsampled true (all parent decisions preserve traces), capacity_verified true, tail_sampling.keep_5xx and keep_slow_traces true, and measured zero dropped_spans, refused_spans and late_spans for the same interval. Observe delivery and storage separately. Static policy cannot prove production retention.

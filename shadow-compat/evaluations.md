@@ -18,3 +18,14 @@ Use these offline evaluation scenarios to grade whether `shadow-compat` enforces
 python shadow-compat/scripts/compat_deprecation_verifier.py --self-test
 python -m unittest discover -s shadow-compat/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Field request optional baru, perilaku default sama, consumer pair diuji | COMPATIBLE_WITHIN_SCOPE |
+| Required amount berubah number menjadi string | BREAKING_REQUEST_TYPE_CHANGED |
+| `contract_diff: null` atau reference tak terselesaikan | INVALID_INPUT / NOT_MEASURED |
+| Response enum baru dan decoder consumer tidak diketahui | UNKNOWN_CONSUMER_COMPATIBILITY |
+| Deprecated resource masih didukung tanpa tanggal retirement | Valid untuk profil deprecated_supported |
+| Retirement terjadwal dengan Sunset sebelum Deprecation | FAIL |

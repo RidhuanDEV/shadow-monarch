@@ -1,8 +1,9 @@
 """Decide what to do with one captured webhook delivery; offline, no provider calls, no writes.
 
 The delivery JSON holds `body_b64` (exact raw bytes), `timestamp` (unix seconds), `signature` (hex HMAC-SHA256
-over `<timestamp>.<raw body>`), `event_id`, `amount_minor`, `currency` and `state`. The local JSON holds the
-order (`state`, `amount_minor`, `currency`) and `processed_event_ids`. Adapt the signed payload to the
+over '<timestamp>.<raw body>'). The signed JSON holds event_id, state, amount_minor, currency and
+the identity fields below. The local order holds the same identity and value fields. Supply processed_event_ids
+and processed_sha256 (event ID to raw-body digest) scoped to that account and operation. This example supports full refunds only. Adapt the signed payload to the
 provider's documented scheme. Secrets come from environment variables, never from files or arguments.
 """
 import argparse
@@ -15,7 +16,16 @@ import os
 from pathlib import Path
 
 MAX_SKEW_SECONDS = 300
-RANK = {"PENDING": 0, "SETTLED": 1, "FAILED": 1, "REFUNDED": 2}
+IDENTITY = ("account", "tenant_id", "order_id", "operation_id", "provider_tx_id")
+STATES = ("PENDING", "SETTLED", "FAILED", "REFUNDED")
+TRANSITIONS = {("PENDING", "SETTLED"), ("PENDING", "FAILED"), ("SETTLED", "REFUNDED")}
+
+
+def unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = dict(pairs)
+    if len(pairs) != len(result):
+        raise ValueError("Duplicate JSON field")
+    return result
 
 
 def sign(secret: str, timestamp: int, body: bytes) -> str:
@@ -28,7 +38,7 @@ def decide(delivery: object, local: object, secrets: list[str], now: int) -> str
     if not secrets or not all(isinstance(secret, str) and secret for secret in secrets):
         raise ValueError("At least one non-empty secret is required")
     order, processed = local.get("order"), local.get("processed_event_ids")
-    if not isinstance(order, dict) or order.get("state") not in RANK or not isinstance(processed, list):
+    if not isinstance(order, dict) or order.get("state") not in STATES or not isinstance(processed, list) or not all(isinstance(i, str) and i.strip() for i in processed):
         raise ValueError("Local evidence needs order.state and processed_event_ids")
     try:
         body = base64.b64decode(delivery.get("body_b64", ""), validate=True)
@@ -42,18 +52,41 @@ def decide(delivery: object, local: object, secrets: list[str], now: int) -> str
         return "REJECT_401_SIGNATURE"
     if abs(now - timestamp) > MAX_SKEW_SECONDS:
         return "REJECT_401_STALE"
-    event_id, state = delivery.get("event_id"), delivery.get("state")
-    if not isinstance(event_id, str) or not event_id or state not in RANK:
+    try:
+        event = json.loads(body.decode("utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError):
+        return "HOLD_INVALID_PAYLOAD"
+    if not isinstance(event, dict) or set(event) != {*IDENTITY, "event_id", "state", "amount_minor", "currency"}:
+        return "HOLD_INVALID_PAYLOAD"
+    for key, value in event.items():
+        if key in delivery and (type(delivery[key]) is not type(value) or delivery[key] != value):
+            return "HOLD_SIDECAR_MISMATCH"
+    if any(not isinstance(event[k], str) or not event[k].strip() or event[k] != order.get(k) for k in IDENTITY):
+        return "HOLD_IDENTITY_MISMATCH"
+    event_id, state = event["event_id"], event["state"]
+    if not isinstance(event_id, str) or not event_id.strip() or state not in STATES:
         return "HOLD_UNKNOWN_EVENT"
-    if event_id in processed:
-        return "ACK_200_DUPLICATE"
-    if any(type(side.get("amount_minor")) is not int for side in (delivery, order)) or (
-            delivery["amount_minor"], delivery.get("currency")) != (order["amount_minor"], order.get("currency")):
+    if (any(type(side.get("amount_minor")) is not int for side in (event, order))
+            or event["amount_minor"] <= 0 or event["amount_minor"] != order["amount_minor"]
+            or not isinstance(event["currency"], str) or not event["currency"].strip()
+            or event["currency"] != order.get("currency")):
         return "HOLD_AMOUNT_MISMATCH"
-    if RANK[state] < RANK[order["state"]]:
+    digests = local.get("processed_sha256", {})
+    if not isinstance(digests, dict) or digests.keys() - set(processed):
+        raise ValueError("Invalid local inbox digests")
+    if event_id in processed:
+        if event_id not in digests:
+            return "HOLD_MISSING_DIGEST"
+        if digests[event_id] != hashlib.sha256(body).hexdigest():
+            return "HOLD_EVENT_ID_COLLISION"
+        return "ACK_200_DUPLICATE"
+    current = order["state"]
+    if state == current:
+        return "ACK_200_NO_CHANGE"
+    if state == "PENDING" or (current, state) == ("REFUNDED", "SETTLED"):
         return "ACK_200_STALE_STATE"
-    if RANK[state] == RANK[order["state"]]:
-        return "ACK_200_NO_CHANGE" if state == order["state"] else "HOLD_CONFLICTING_TERMINAL_STATE"
+    if (current, state) not in TRANSITIONS:
+        return "HOLD_CONFLICTING_TERMINAL_STATE"
     return "STORE_IN_INBOX_THEN_200"
 
 

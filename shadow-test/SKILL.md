@@ -39,7 +39,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 
 ## 2. Mandatory Docker, Process Teardown & `L1`–`L4` Boundaries
 
-- **One Ephemeral Container Per Suite + Guaranteed Teardown:** Always launch test DBs with `--rm --label shadow.ephemeral=true` on `127.0.0.1:0`, isolate tests via `SAVEPOINT`/schemas, tear down inside `try/finally` (`docker rm -f -v` / `docker compose -p <p>-test down -v --rmi local --remove-orphans` / `docker image rm -f`), and verify with `python shadow-quality/scripts/shadow_gate.py --repo . --check-docker-leaks`.
+- **One Ephemeral Container Per Suite + Guaranteed Teardown:** Always launch test DBs with `--rm --label shadow.ephemeral=true` on `127.0.0.1:0`, isolate tests via `SAVEPOINT`/schemas, tear down inside `try/finally` (`docker rm -f -v` / `docker compose -p <p>-test down -v --rmi local --remove-orphans` / `docker image rm -f`), and reconcile every run-owned resource ID against a fresh inventory. Use [Invoke-OwnedSuite.ps1](scripts/Invoke-OwnedSuite.ps1) for native exit handling. The Docker leak check supplements that ledger. Record fast_behavior, real_commit_concurrency or crash_durability explicitly.
 - **Ownership-Safe Process Cleanup:** Close only test-spawned servers/workers (`afterAll`/`finally` or `resource_cleanup.py --cleanup-owned`); NEVER blanket-kill `node.exe`/`python.exe`.
 - **Execution Approval (`L1` vs `L2`/`L3`):** Bounded local unit/integration tests are `L1_SAFE_VERIFICATION`. A unit-test request NEVER authorizes unrequested broad Playwright E2E (`/shadow-browser` `L2`) or `k6` stress testing (`/shadow-perf` `L3`).
 

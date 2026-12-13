@@ -50,3 +50,13 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | TIME Portfolio Rationalization, Duplicate Capability Detection (`EA-DUP-*`) & Architecture Review Board (`ARB`) Governance | [references/03-time-portfolio-rationalization-and-arb-governance.md](references/03-time-portfolio-rationalization-and-arb-governance.md) |
 | Deep Methodology & EA Templates | [methodologies/TOGAF-10-SPBE-6-DOMAIN-AND-PORTFOLIO-INTELLIGENCE.md](methodologies/TOGAF-10-SPBE-6-DOMAIN-AND-PORTFOLIO-INTELLIGENCE.md) & [playbooks/EA-BLUEPRINT-AND-PORTFOLIO-TEMPLATES.md](playbooks/EA-BLUEPRINT-AND-PORTFOLIO-TEMPLATES.md) |
 | Deterministic EA Portfolio Validator & Specialist Eval Suite | [scripts/ea_portfolio_engine.py](scripts/ea_portfolio_engine.py) & [evaluations.md](evaluations.md) |
+
+## Decision checks
+
+- MUST treat missing capability mappings as unknown, never as shared capability evidence.
+- MUST separate candidate overlap from confirmed redundancy and retirement approval.
+- MUST NOT select an elimination target solely by sorting scores within a capability label.
+- MUST record workload, users, legal/data obligations and dependency differences before consolidation advice.
+- SHOULD model multiple capabilities per application and use stable registered identifiers.
+- MUST label structural completeness separately from validated enterprise architecture coverage.
+- MUST preserve the evidence and decision owner for every downstream rationalization recommendation.

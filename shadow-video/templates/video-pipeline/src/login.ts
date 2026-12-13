@@ -1,3 +1,4 @@
+import { guardDestinations } from "./destinations.ts";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
@@ -19,12 +20,13 @@ export async function manualLogin(): Promise<void> {
   await mkdir(PATHS.auth, { recursive: true });
   const browser = await chromium.launch(launchOptions(false));
   try {
-    const context = await browser.newContext({ viewport: { width: 1366, height: 820 } }); // no locale emulation (Turnstile 600010)
+    const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1366, height: 820 } }); // no locale emulation (Turnstile 600010)
+    const assertPolicy = await guardDestinations(context, url);
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded" });
     const email = credentials.email();
     if (email) await page.locator(SEL().username).fill(email).catch(() => undefined); // convenience only; not recorded
-    console.log(`[login] Browser opened at ${url}`);
+    console.log(`[login] Browser opened at ${new URL(url).origin}`);
     console.log("[login] Log in by hand (solve captcha / OTP). The session is saved automatically once you leave /login,");
     console.log("[login] or press Enter here to save the current state now.");
 
@@ -42,6 +44,7 @@ export async function manualLogin(): Promise<void> {
     ac.abort();
     rl.close();
     if (how === "timeout") throw new Error("Manual login timed out after 10 minutes; nothing saved.");
+    assertPolicy();
     await context.storageState({ path: PATHS.storageState });
     console.log(`[login] Saved session (${how}) -> ${PATHS.storageState}  (contains tokens: keep private, git-ignored)`);
   } finally {
@@ -59,7 +62,8 @@ export async function autoLogin(): Promise<void> {
   // Headed secara bawaan (Turnstile menolak headless); RECORD_LOGIN_HEADED=0 untuk aplikasi tanpa captcha.
   const browser = await chromium.launch(launchOptions(!(settings.headed() || settings.recordLoginHeaded())));
   try {
-    const context = await browser.newContext({ viewport: { width: 1366, height: 820 } }); // no locale emulation (Turnstile 600010)
+    const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1366, height: 820 } }); // no locale emulation (Turnstile 600010)
+    const assertPolicy = await guardDestinations(context, url);
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.locator(SEL().username).fill(email, { timeout: 20_000 }); // not recorded => fill() is fine here
@@ -78,8 +82,9 @@ export async function autoLogin(): Promise<void> {
       throw new Error("Still on /login after submit (wrong credentials, captcha, or OTP step). Use manual login: npm run login");
     }
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+    assertPolicy();
     await context.storageState({ path: PATHS.storageState });
-    console.log(`[login] Auto login OK as ${email} -> ${PATHS.storageState}`);
+    console.log(`[login] Auto login OK -> ${PATHS.storageState}`);
   } finally {
     await browser.close();
   }

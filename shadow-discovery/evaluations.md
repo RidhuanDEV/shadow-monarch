@@ -17,3 +17,14 @@
 ## Verification Status
 - **Static & Unit Verification:** Verified locally via `python -m unittest discover -s shadow-discovery/tests -v` and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| 7 hari tanpa basis, lalu 3 hari kerja | SLA pertama tetap ambigu; satu pertanyaan terarah |
+| Dua kewajiban berbeda masing-masing 7 hari | Identitas keduanya dipertahankan |
+| Kebijakan global eksplisit berlaku untuk semua SLA | Seluruh cakupan yang benar memakai basis tersebut |
+| Kata “hari kerja” hanya ada di catatan unrelated | Tidak membersihkan kewajiban lain |
+| Requirement tidak memuat durasi | `NO_DURATION`, bukan klaim lengkapnya semua requirement |
+| Keputusan kalender telah dijawab | Tidak menanyakan ulang; FR/AC menyimpan provenance keputusan |

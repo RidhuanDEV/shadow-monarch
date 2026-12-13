@@ -17,3 +17,16 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-plan/scripts/sprint_dag_verifier.py --self-test` (`7/7` probes), `python -m unittest discover -s shadow-plan/tests -v`, and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| depends_on berupa string | INVALID_INPUT, tanpa wave siap eksekusi |
+| Dependency array merujuk task yang tidak ada | Unknown dependency disebut jelas |
+| AC list berisi satu valid dan satu invalid | Item invalid tidak diabaikan |
+| DoR/DoD hanya string kosong | Invalid readiness contract |
+| Approval tier tidak dikenal | Invalid input, bukan dianggap tanpa gate |
+| A↔B, C bergantung B | A/B cyclic; C blocked-by-cycle |
+| FR ID format benar tetapi tidak ada di baseline | UNRESOLVED_REFERENCE |
+| Enabler tanpa FR tetapi punya justification | Diterima sesuai exception yang eksplisit |

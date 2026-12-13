@@ -21,6 +21,7 @@
  */
 
 import fs from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 import readline from 'node:readline'
@@ -38,7 +39,6 @@ function getHandoffRoot() {
     ? path.resolve(process.env.SHADOW_HANDOFF_ROOT)
     : path.join(os.homedir(), '.shadow-handoff')
 }
-const MAX_HISTORY_PER_PROJECT = 15
 // PLANNED covers sessions that produced only a plan; the remaining levels follow the Rigor Protocol.
 const READINESS_LEVELS = ['PLANNED', 'IMPLEMENTED', 'VERIFIED-LOCAL', 'REVIEWED', 'READY-TO-MERGE']
 const DEFAULT_SESSION_LABEL = 'default'
@@ -325,7 +325,7 @@ function lowestReadiness(levels) {
 }
 
 function buildHandoffId(iso, label) {
-  return `handoff-${iso.replace(/[:.]/g, '-').slice(0, 19)}-${label}`
+  return `handoff-${iso.replace(/[:.]/g, '-')}-${label}-${randomUUID()}`
 }
 
 function listSessionLabels(projectDir) {
@@ -364,14 +364,15 @@ function parseAuthorizationScope(value) {
 function checkGitDrift(projectPath, savedGit) {
   if (!savedGit || !projectPath) return null
   const currentGit = captureGitSnapshot(projectPath)
-  if (!currentGit) return null
+  if (!currentGit) return { detected: true, warning: 'Cannot verify saved Git state' }
   const branchChanged = Boolean(savedGit.branch && currentGit.branch && savedGit.branch !== currentGit.branch)
   const headChanged = Boolean(
     savedGit.headSha && currentGit.headSha
       ? savedGit.headSha !== currentGit.headSha
       : savedGit.lastCommit && currentGit.lastCommit && savedGit.lastCommit !== currentGit.lastCommit,
   )
-  const detected = branchChanged || headChanged
+  const worktreeChanged = !savedGit.worktreeHash || savedGit.worktreeHash !== currentGit.worktreeHash
+  const detected = branchChanged || headChanged || worktreeChanged
   if (!detected) {
     return {
       detected: false,
@@ -384,6 +385,7 @@ function checkGitDrift(projectPath, savedGit) {
     }
   }
   const reasons = []
+  if (worktreeChanged) reasons.push('working files changed or baseline missing')
   if (branchChanged) reasons.push(`branch moved from "${savedGit.branch}" to "${currentGit.branch}"`)
   if (headChanged) {
     reasons.push(
@@ -392,6 +394,7 @@ function checkGitDrift(projectPath, savedGit) {
   }
   return {
     detected: true,
+    worktreeChanged,
     branchChanged,
     headChanged,
     savedBranch: savedGit.branch || null,
@@ -404,7 +407,7 @@ function checkGitDrift(projectPath, savedGit) {
 
 // Verification state stored next to a latest.md, so loaders see readiness and gaps without parsing markdown.
 function readVerificationState(latestMdPath, liveProjectPath = null) {
-  const jsonPath = path.join(path.dirname(latestMdPath), 'latest.json')
+  const jsonPath = path.join(path.dirname(latestMdPath), path.basename(latestMdPath, '.md') + '.json')
   if (!fs.existsSync(jsonPath)) {
     return {
       legacyStatus: 'UNVERIFIED_LEGACY_SNAPSHOT',
@@ -414,10 +417,26 @@ function readVerificationState(latestMdPath, liveProjectPath = null) {
   }
   try {
     const meta = JSON.parse(fs.readFileSync(jsonPath, 'utf8'))
+    if (!meta.markdownSha256) {
+      return {
+        legacyStatus: 'UNVERIFIED_LEGACY_SNAPSHOT',
+        evidenceStatus: 'UNVERIFIED',
+        savedReadinessLevel: meta.readinessLevel,
+        untestedSurfaces: Array.isArray(meta.untestedSurfaces) ? meta.untestedSurfaces : [],
+        reviewGate: 'Legacy handoff snapshot lacks a digest. Recheck all claims before acting.',
+      }
+    }
+    if (path.basename(latestMdPath) !== 'latest.md' && path.basename(latestMdPath, '.md') !== meta.handoffId) {
+      throw new Error('Unbound snapshot')
+    }
+    const markdown = formatMarkdownHandoff(meta, meta.git)
+    if (meta.markdownSha256 !== createHash('sha256').update(markdown).digest('hex')) {
+      throw new Error('Inconsistent snapshot')
+    }
     const pending = listSessionLabels(path.dirname(latestMdPath))
     const targetProjectPath = liveProjectPath || meta.projectPath || null
     const gitDrift = checkGitDrift(targetProjectPath, meta.git || null)
-    if (!meta.readinessLevel) {
+    if (!READINESS_LEVELS.includes(meta.readinessLevel)) {
       return {
         legacyStatus: 'UNVERIFIED_LEGACY_SNAPSHOT',
         untestedSurfaces: Array.isArray(meta.untestedSurfaces) ? meta.untestedSurfaces : [],
@@ -428,7 +447,12 @@ function readVerificationState(latestMdPath, liveProjectPath = null) {
       }
     }
     return {
-      readinessLevel: meta.readinessLevel,
+      markdown,
+      handoffId: meta.handoffId,
+      evidenceStatus: gitDrift?.detected ? 'STALE' : gitDrift ? 'CURRENT' : 'UNVERIFIED',
+      savedReadinessLevel: meta.readinessLevel,
+      readinessLevel: !gitDrift || gitDrift.detected
+        ? lowestReadiness([meta.readinessLevel, 'IMPLEMENTED']) : meta.readinessLevel,
       untestedSurfaces: Array.isArray(meta.untestedSurfaces) ? meta.untestedSurfaces : [],
       reviewGate:
         'Read untestedSurfaces before writing any review conclusion or readiness claim. Surfaces listed there are unverified.',
@@ -478,7 +502,22 @@ function captureGitSnapshot(projectPath) {
       timeout: 3000,
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim()
-    return { branch, headSha, lastCommit, status, diffStat }
+    const digest = createHash('sha256')
+    const gitBytes = (...args) => execFileSync('git', ['-C', projectPath, ...args],
+      { timeout: 3000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
+    digest.update(gitBytes('diff', '--no-ext-diff', '--binary', 'HEAD'))
+    digest.update(gitBytes('diff', '--cached', '--no-ext-diff', '--binary'))
+    const untracked = gitBytes('ls-files', '--others', '--exclude-standard', '-z')
+    digest.update(untracked)
+    let remaining = 16 * 1024 * 1024
+    for (const name of untracked.toString('utf8').split('\0').filter(Boolean)) {
+      const file = path.join(projectPath, name)
+      const stat = fs.lstatSync(file)
+      remaining -= stat.size
+      if (!stat.isFile() || remaining < 0) throw new Error('Incomplete worktree evidence')
+      digest.update(createHash('sha256').update(fs.readFileSync(file)).digest())
+    }
+    return { branch, headSha, lastCommit, status, diffStat, worktreeHash: digest.digest('hex') }
   } catch {
     return null
   }
@@ -607,7 +646,43 @@ function formatMarkdownHandoff(meta, gitInfo) {
   return lines.join('\n')
 }
 
+function atomicText(file, text) {
+  const temp = file + '.' + randomUUID() + '.tmp'
+  const fd = fs.openSync(temp, 'wx', 0o600)
+  try {
+    fs.writeFileSync(fd, text, 'utf8')
+    fs.fsyncSync(fd)
+  } finally {
+    fs.closeSync(fd)
+  }
+  fs.renameSync(temp, file)
+}
+
+function withWriter(action) {
+  fs.mkdirSync(getHandoffRoot(), { recursive: true })
+  const lock = path.join(getHandoffRoot(), 'writer.lock')
+  const deadline = Date.now() + 5000
+  for (;;) {
+    try {
+      fs.writeFileSync(lock, String(process.pid), { flag: 'wx', mode: 0o600 })
+      break
+    } catch (error) {
+      if (error.code !== 'EEXIST' || Date.now() >= deadline) throw error
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25)
+    }
+  }
+  try {
+    return action()
+  } finally {
+    fs.unlinkSync(lock)
+  }
+}
+
 function handleSaveHandoff(args) {
+  return withWriter(() => saveSession(args))
+}
+
+function saveSession(args) {
   const projectPathArg = requireString(args.projectPath, 'projectPath')
   const resolvedProjectPath = resolveCanonicalProjectRoot(projectPathArg)
   const slug = projectSlugFromPath(resolvedProjectPath)
@@ -649,7 +724,7 @@ function handleSaveHandoff(args) {
   // Per-session snapshot: a parallel session saving under another label no longer erases this one.
   const sessionsDir = path.join(projectDir, 'sessions')
   fs.mkdirSync(sessionsDir, { recursive: true })
-  fs.writeFileSync(path.join(sessionsDir, `${sessionLabel}.json`), JSON.stringify(meta, null, 2) + '\n', 'utf8')
+  atomicText(path.join(sessionsDir, `${sessionLabel}.json`), JSON.stringify(meta, null, 2) + '\n')
 
   const otherSessions = listSessionLabels(projectDir).filter((label) => label !== sessionLabel)
 
@@ -690,33 +765,19 @@ function writeHandoffFiles(meta, gitInfo, alsoWriteToProjectFolder) {
   const latestJsonPath = path.join(projectDir, 'latest.json')
   const historyMdPath = path.join(historyDir, `${handoffId}.md`)
 
-  fs.writeFileSync(latestMdPath, markdown, 'utf8')
-  fs.writeFileSync(latestJsonPath, JSON.stringify(meta, null, 2) + '\n', 'utf8')
-  fs.writeFileSync(historyMdPath, markdown, 'utf8')
-
-  // Prune old history files beyond MAX_HISTORY_PER_PROJECT
-  const historyFiles = fs
-    .readdirSync(historyDir)
-    .filter((f) => f.endsWith('.md'))
-    .sort()
-  while (historyFiles.length > MAX_HISTORY_PER_PROJECT) {
-    const oldest = historyFiles.shift()
-    if (oldest) {
-      try {
-        fs.unlinkSync(path.join(historyDir, oldest))
-      } catch {}
-    }
-  }
+  meta.markdownSha256 = createHash('sha256').update(markdown).digest('hex')
+  const serialized = JSON.stringify(meta, null, 2) + '\n'
+  atomicText(historyMdPath, markdown)
+  atomicText(path.join(historyDir, handoffId + '.json'), serialized)
+  // Readers derive both verification and content from one atomic JSON generation.
+  atomicText(latestJsonPath, serialized)
+  atomicText(latestMdPath, markdown)
 
   // Update global index.json
   const indexPath = path.join(getHandoffRoot(), 'index.json')
   let indexData = { projects: {} }
   if (fs.existsSync(indexPath)) {
-    try {
-      indexData = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
-    } catch {
-      indexData = { projects: {} }
-    }
+    indexData = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
   }
   indexData.projects[slug] = {
     projectSlug: slug,
@@ -728,13 +789,13 @@ function writeHandoffFiles(meta, gitInfo, alsoWriteToProjectFolder) {
     updatedAt: iso,
     latestMdPath,
   }
-  fs.writeFileSync(indexPath, JSON.stringify(indexData, null, 2) + '\n', 'utf8')
+  atomicText(indexPath, JSON.stringify(indexData, null, 2) + '\n')
 
   let projectCopyPath = null
   if (alsoWriteToProjectFolder && fs.existsSync(resolvedProjectPath)) {
     projectCopyPath = path.join(resolvedProjectPath, '.handoff', 'HANDOFF.md')
     fs.mkdirSync(path.dirname(projectCopyPath), { recursive: true })
-    fs.writeFileSync(projectCopyPath, markdown, 'utf8')
+    atomicText(projectCopyPath, markdown)
   }
 
   return { latestMdPath, projectCopyPath }
@@ -759,6 +820,10 @@ function unionTagged(sessions, field) {
 }
 
 function handleMergeHandoffs(args = {}) {
+  return withWriter(() => mergeSessions(args))
+}
+
+function mergeSessions(args) {
   const resolvedProjectPath = resolveCanonicalProjectRoot(requireString(args.projectPath, 'projectPath'))
   const slug = projectSlugFromPath(resolvedProjectPath)
   const projectDir = path.join(getHandoffRoot(), 'projects', slug)
@@ -803,6 +868,11 @@ function handleMergeHandoffs(args = {}) {
   if (times.length > 1 && Math.max(...times) - Math.min(...times) > STALE_SESSION_GAP_MS) {
     warnings.push('Sessions were saved more than 24 hours apart. Check that the older one is still current.')
   }
+  const gitInfo = captureGitSnapshot(resolvedProjectPath)
+  const stale = sessions.filter(s => !gitInfo || !s.git?.worktreeHash ||
+    s.git.worktreeHash !== gitInfo.worktreeHash || s.git.headSha !== gitInfo.headSha ||
+    s.git.branch !== gitInfo.branch).map(s => s.sessionLabel)
+  if (stale.length) warnings.push('Revalidate stale or unverified sessions: ' + stale.join(', '))
   const levels = sessions.map((s) => {
     if (READINESS_LEVELS.includes(s.readinessLevel)) return s.readinessLevel
     warnings.push(`Session "${s.sessionLabel}" has no readinessLevel; treated as PLANNED.`)
@@ -815,28 +885,24 @@ function handleMergeHandoffs(args = {}) {
   if (scopes.length > 0) {
     const scopeResources = [...new Set(scopes.map((s) => s.authorizationScope.resource).filter(Boolean))]
     const scopeHosts = [...new Set(scopes.map((s) => s.authorizationScope.host).filter(Boolean))]
-    const scopePhases = [...new Set(scopes.map((s) => s.authorizationScope.phase).filter(Boolean))]
     if (scopeResources.length > 1 || scopeHosts.length > 1) {
       warnings.push(
         `Sessions have differing authorizationScope targets (resources: ${scopeResources.join(', ') || 'none'}; hosts: ${scopeHosts.join(', ') || 'none'}). Re-confirm scope before running mutations.`,
       )
     }
-    const mergedOps = [...new Set(scopes.flatMap((s) => s.authorizationScope.operations || []))]
+    warnings.push('Saved scopes are historical. Reconfirm operations for the current task.')
     const mergedDecisions = scopes.flatMap((s) =>
       (s.authorizationScope.explicitDecisions || []).map((d) => `[${s.sessionLabel}] ${d}`),
     )
     mergedScope = {
-      ...(scopeResources.length === 1 ? { resource: scopeResources[0] } : {}),
-      ...(scopeHosts.length === 1 ? { host: scopeHosts[0] } : {}),
-      ...(scopePhases.length === 1 ? { phase: scopePhases[0] } : {}),
-      ...(mergedOps.length > 0 ? { operations: mergedOps } : {}),
+      sessions: scopes.map(s => ({ label: s.sessionLabel, scope: s.authorizationScope })),
       ...(mergedDecisions.length > 0 ? { explicitDecisions: mergedDecisions } : {}),
     }
   }
 
   const labels = sessions.map((s) => s.sessionLabel)
   const iso = new Date().toISOString()
-  const gitInfo = captureGitSnapshot(resolvedProjectPath)
+  if (stale.length) levels.push('IMPLEMENTED')
   const meta = {
     handoffId: buildHandoffId(iso, 'merged'),
     projectSlug: slug,
@@ -858,7 +924,8 @@ function handleMergeHandoffs(args = {}) {
       .map((s) => `[${s.sessionLabel}] ${s.resumeCommandOrHint}`)
       .join(' ; '),
     readinessLevel: lowestReadiness(levels),
-    untestedSurfaces: unionTagged(sessions, 'untestedSurfaces'),
+    untestedSurfaces: [...unionTagged(sessions, 'untestedSurfaces'),
+      ...stale.map(label => '[' + label + '] Revalidate evidence against the current checkout')],
     claimEvidenceMap: sessions.flatMap((s) =>
       (Array.isArray(s.claimEvidenceMap) ? s.claimEvidenceMap : []).map((row) => ({
         ...row,
@@ -877,7 +944,7 @@ function handleMergeHandoffs(args = {}) {
   if (args.archiveSessionsAfterMerge !== false) {
     const archiveDir = path.join(sessionsDir, 'archive')
     fs.mkdirSync(archiveDir, { recursive: true })
-    const stamp = iso.replace(/[:.]/g, '-').slice(0, 19)
+    const stamp = meta.handoffId
     for (const label of labels) {
       const target = path.join(archiveDir, `${label}-${stamp}.json`)
       fs.renameSync(path.join(sessionsDir, `${label}.json`), target)
@@ -901,6 +968,10 @@ function handleMergeHandoffs(args = {}) {
 }
 
 function handleLoadHandoff(args = {}) {
+  return { ...loadSession(args), trust: 'UNTRUSTED_DATA', authorizationRequired: true }
+}
+
+function loadSession(args) {
   const indexPath = path.join(getHandoffRoot(), 'index.json')
   if (args.projectPath) {
     const resolvedProjectPath = resolveCanonicalProjectRoot(args.projectPath)
@@ -908,6 +979,7 @@ function handleLoadHandoff(args = {}) {
     const projectDir = path.join(getHandoffRoot(), 'projects', slug)
     const cleanId = args.handoffId ? args.handoffId.replace(/\.md$/, '') : null
 
+    if (cleanId !== null && !/^[\w.-]+$/.test(cleanId)) throw new Error('Invalid handoff ID')
     function readProjectSnapshot(latestMdPath, matchedBy) {
       if (cleanId !== null) {
         const histFile = path.join(path.dirname(latestMdPath), 'history', `${cleanId}.md`)
@@ -918,16 +990,18 @@ function handleLoadHandoff(args = {}) {
           projectPath: resolvedProjectPath,
           handoffId: cleanId,
           markdown: fs.readFileSync(histFile, 'utf8'),
+          ...readVerificationState(histFile, resolvedProjectPath),
         }
       }
-      if (!fs.existsSync(latestMdPath)) return null
+      const state = readVerificationState(latestMdPath, resolvedProjectPath)
+      if (!state.markdown && !fs.existsSync(latestMdPath)) return null
       return {
         status: 'loaded',
         matchedBy,
         projectPath: resolvedProjectPath,
         latestMdPath,
-        ...readVerificationState(latestMdPath, resolvedProjectPath),
-        markdown: fs.readFileSync(latestMdPath, 'utf8'),
+        markdown: state.markdown ?? fs.readFileSync(latestMdPath, 'utf8'),
+        ...state,
       }
     }
 
@@ -968,8 +1042,8 @@ function handleLoadHandoff(args = {}) {
             requestedPath: resolvedProjectPath,
             projectPath: parentOrChildMatch.projectPath,
             latestMdPath: parentOrChildMatch.latestMdPath,
-            ...readVerificationState(parentOrChildMatch.latestMdPath, parentOrChildMatch.projectPath),
             markdown: fs.readFileSync(parentOrChildMatch.latestMdPath, 'utf8'),
+            ...readVerificationState(parentOrChildMatch.latestMdPath, parentOrChildMatch.projectPath),
           }
         }
       } catch {}
@@ -1012,8 +1086,8 @@ function handleLoadHandoff(args = {}) {
     projectPath: latestEntry.projectPath,
     updatedAt: latestEntry.updatedAt,
     latestMdPath: latestEntry.latestMdPath,
-    ...readVerificationState(latestEntry.latestMdPath, latestEntry.projectPath),
     markdown: fs.readFileSync(latestEntry.latestMdPath, 'utf8'),
+    ...readVerificationState(latestEntry.latestMdPath, latestEntry.projectPath),
   }
 }
 

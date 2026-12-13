@@ -32,17 +32,12 @@ NIK_REGEX = re.compile(
 NPWP_REGEX = re.compile(r"\b\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}\b")
 
 LOG_CALL_REGEX = re.compile(
-    r"\b(?:console\.(?:log|info|warn|error|debug)|logger\.(?:info|warn|error|debug)|logging\.(?:info|warning|error|debug)|print|Log::(?:info|warning|error)|fmt\.Print(?:f|ln)?)\s*\(",
+    r"\b(?:console\.(?:log|info|warn|error|debug)|logger\.(?:info|warn|warning|error|debug|exception|critical)|(?:captureException|setContext)|logging\.(?:info|warning|error|debug)|print|Log::(?:info|warning|error)|fmt\.Print(?:f|ln)?)\s*\(",
     re.IGNORECASE,
 )
 
 SENSITIVE_PII_FIELDS = re.compile(
     r"\b(?:nik|no_ktp|npwp|bpjs|rekam_medis|medical_record|diagnosis|biometric|fingerprint|face_embedding|genetic_data|nomor_rekening|bank_account|credit_card|card_number|mother_maiden_name)\b",
-    re.IGNORECASE,
-)
-
-REDACTION_GUARDS = re.compile(
-    r"\b(?:mask|redact|hash|sha256|hmac|encrypt|encrypted|anonymize|pseudonymize|token|last4|len\(|count\()\b|\*{3,}",
     re.IGNORECASE,
 )
 
@@ -68,7 +63,7 @@ def audit_text(content: str, source_name: str = "<snippet>") -> list[dict[str, A
             continue
 
         # 1. Unmasked 16-digit Indonesian NIK literal outside masked/encrypted tokens
-        if NIK_REGEX.search(line) and not REDACTION_GUARDS.search(line):
+        if NIK_REGEX.search(line):
             findings.append({
                 "rule_id": "UU_PDP_PASAL_4_35_RAW_NIK",
                 "severity": "HIGH",
@@ -80,7 +75,7 @@ def audit_text(content: str, source_name: str = "<snippet>") -> list[dict[str, A
             })
 
         # 2. Unmasked 15-digit Indonesian NPWP literal
-        if NPWP_REGEX.search(line) and not REDACTION_GUARDS.search(line):
+        if NPWP_REGEX.search(line):
             findings.append({
                 "rule_id": "UU_PDP_PASAL_4_35_RAW_NPWP",
                 "severity": "HIGH",
@@ -92,14 +87,14 @@ def audit_text(content: str, source_name: str = "<snippet>") -> list[dict[str, A
             })
 
         # 3. Logging sensitive personal data without redaction/masking guard
-        if LOG_CALL_REGEX.search(line) and SENSITIVE_PII_FIELDS.search(line) and not REDACTION_GUARDS.search(line):
+        if LOG_CALL_REGEX.search(line) and SENSITIVE_PII_FIELDS.search(line):
             findings.append({
                 "rule_id": "UU_PDP_PASAL_35_UNMASKED_PII_LOG",
                 "severity": "HIGH",
                 "law_ref": "UU PDP Pasal 35 & 39 / GDPR Art. 25 & 32",
                 "file": source_name,
                 "line": idx,
-                "message": "Sensitive PII field referenced in log/print statement without masking or redaction.",
+                "message": "POTENTIAL_LEAK. Confirm the serialized value at this sink, including nested error context.",
                 "remediation": "Apply maskPii()/redact() or log only an opaque subject UUID.",
             })
 
@@ -144,6 +139,7 @@ def scan_path(target: Path) -> dict[str, Any]:
 
     return {
         "target": str(target),
+        "scope": "Line-based literal and sink heuristics only. PASS means no matching patterns. No dataflow or compliance claim.",
         "scanned_files": scanned_files,
         "finding_count": len(findings),
         "status": "BLOCKED_NO_FILES_SCANNED" if scanned_files == 0 else "PASS" if not findings else "FINDINGS_DETECTED",
@@ -154,7 +150,7 @@ def scan_path(target: Path) -> dict[str, Any]:
 def run_self_test() -> dict[str, Any]:
     """Execute >=5 precision probes and >=3 recall probes (Rule 22)."""
     precision_cases = [
-        ("PRECISION-1: Masked NIK in log", 'logger.info("Verified user nik=%s", mask_nik("3174********0001"))'),
+        ("PRECISION-1: Masked NIK in log", 'logger.info("Verified user id=%s", mask_nik("3174********0001"))'),
         ("PRECISION-2: Hex trace ID & UUID", 'logger.info("request_id=9f86d081884c7d659a2feaa0c55ad015 trace=1234abcd5678ef90")'),
         ("PRECISION-3: Encrypted specific data DDL", "CREATE TABLE patient_records (id UUID PRIMARY KEY, diagnosis_enc BYTEA NOT NULL, kms_key_id TEXT NOT NULL);"),
         ("PRECISION-4: Log only anonymized user_id & count", 'console.info("Exported kyc records", { userId: user.id, count: records.length });'),

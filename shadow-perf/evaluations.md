@@ -17,3 +17,14 @@ Use these offline evaluation scenarios to grade whether `shadow-perf` enforces i
 ```powershell
 node --test shadow-perf/tests/scaffold.test.mjs
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| JSON contoh resmi diberikan ke CLI | OBSERVED dengan diagnosis sesuai fixture |
+| Schema field hilang atau window terbalik | INSUFFICIENT_EVIDENCE dengan field yang jelas |
+| Tail stage A dan B terjadi pada request berbeda | Tidak mengklaim sum(p95) sebagai p95 total |
+| Span berjalan paralel | Total memakai interval/critical path, bukan sum seluruh span |
+| CPU generator tinggi tanpa discriminating check | GENERATOR_PRESSURE hypothesis, bukan proven root cause |
+| Error rate naik saat latency turun | Perbandingan tidak dinyatakan improvement tanpa konteks failures |

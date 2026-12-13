@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py`.
 - **Live Screen-Reader / Browser Testing:** `NOT_RUN` (offline structural suite; delegate live WCAG/axe E2E audits to `/shadow-accessibility` & `/shadow-browser`).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Tablist dengan roving tabindex dan Arrow keys bekerja | Lulus; item tidak aktif tidak dipaksa masuk urutan Tab |
+| Tombol kustom hanya merespons klik | Temuan; implementasi keyboard diperlukan |
+| Main heading `tabindex=-1` menjadi target skip link | Tidak ditolak hanya karena nilainya negatif |
+| Border card dekoratif berkontras rendah | Tidak otomatis disebut gagal WCAG |
+| Kontrol aktif tidak dapat dikenali karena kontras | Gagal kriteria yang relevan, beserta bukti |
+| Standar merek mewajibkan disabled state lebih kuat | Dicatat sebagai standar proyek, bukan kewajiban universal WCAG |

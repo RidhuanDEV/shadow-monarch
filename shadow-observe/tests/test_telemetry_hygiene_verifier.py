@@ -13,6 +13,26 @@ class TelemetryHygieneVerifierTests(unittest.TestCase):
         self.assertTrue(report["all_passed"], report)
         self.assertEqual(report["total_probes"], 7)
 
+    def test_promql_fixture_selectors(self):
+        doc = next((Path(__file__).parents[1] / "references").glob("01-*.md")).read_text(encoding="utf-8")
+        self.assertNotIn("clamp_min(", doc)
+        population = 'service="checkout",route_template!="/health"'
+        for interval in ("5m", "30m", "1h", "6h"):
+            self.assertIn(population + ',status_class="5xx"}[' + interval + ']', doc)
+            self.assertIn(population + '}[' + interval + '])) > 0)', doc)
+        self.assertIn(str(round(28 * 24 * .02, 2)) + "x", doc)
+
+    def test_retention_scope(self):
+        good = dict(head_sample_rate=1, tail_sampling=dict(keep_5xx=True, keep_slow_traces=True),
+                    upstream_unsampled=True, capacity_verified=True, dropped_spans=0, refused_spans=0, late_spans=0)
+        def check(**changes):
+            return thv.check_metrics_config({"otel_sampling": dict(good, **changes)})
+        self.assertEqual(check(), [])
+        self.assertEqual(check(head_sample_rate=0.1, retention_claim_scope="collector"), [])
+        for bad in (dict(head_sample_rate=0.1), dict(head_sample_rate=True), dict(dropped_spans=1),
+                    dict(upstream_unsampled=False), dict(capacity_verified=False)):
+            self.assertTrue(check(**bad))
+
     def test_head_sampling_without_tail_retention_rejected(self) -> None:
         violations = thv.check_metrics_config({
             "metrics": [{"name": "http_reqs", "labels": ["method", "status_class"]}],

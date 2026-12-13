@@ -26,7 +26,7 @@ Activate this playbook when:
    - Always run **Seeded Monte Carlo simulation** (`Beta-PERT` or `Triangular` sampling with fixed `seed`) across the full DAG to compute reproducible **`P50`**, **`P80`**, and **`P90`** finish dates.
 4. **Three-Tier Commitment Governance**:
    - **`P50` (50% probability)**: Internal engineering sprint stretch target.
-   - **`P80` (80% probability)**: **External contractual milestone commitment** to client/sponsor.
+   - **`P80`** estimates a conditional duration. Before any commitment include resources, common risks, project calendar, approval delays and stability over repeated simulations.
    - **`P90` (90% probability)**: Executive risk contingency / penalty-shield buffer.
 
 ## 4. Architecture & Implementation
@@ -85,7 +85,7 @@ python "shadow-pmo/scripts/pmo_governance_engine.py" --analyze-schedule path/to/
 ```
 
 ## 5. Platform / Vendor Variations
-- **Government Fixed-Deadline Fiscal Contracts (`APBN` / `APBD` Year-End Hard Cutoff)**: Because Indonesian government fiscal years close strictly in December with liquidated damages (`denda keterlambatan 1/1000 per hari`), commit delivery milestones at **`P80`–`P85`** and model client approval latency (PPK FSD sign-off, UAT sign-off) as explicit WBS dependency nodes!
+- For hard deadlines, model holidays, dependency delays and contractual remedies from the approved baseline.
 - **Multi-Vendor Integrations**: External vendor sandbox delivery and security pentest clearance typically exhibit heavy right-skew (`P >> M`); capture realistic pessimistic tails explicitly rather than symmetric `±10%` guesses.
 
 ## 6. Decision Matrix & Trade-Offs
@@ -97,11 +97,11 @@ python "shadow-pmo/scripts/pmo_governance_engine.py" --analyze-schedule path/to/
 
 ## 7. Real Production Scenario
 **Context:** A system integrator bid a 12-week core-banking integration where 4 independent partner APIs merged into Staging UAT. Deterministic CPM calculated `54 working days` (10.8 weeks), so sales promised a fixed 11-week deadline with steep daily penalties.
-**Simulation Reveal:** Running `pmo_governance_engine.py --analyze-schedule` (`seed=42`, `2,000` runs) revealed `P50 = 60.2d`, **`P80 = 67.8d` (13.6 weeks)**, and `P90 = 72.4d` solely due to 4-way merge bias before UAT. Presenting the transparent Monte Carlo curve persuaded the sponsor to stagger Partner 3 & 4 into Wave 2 while committing Phase 1 safely at `P80`.
+**Simulation review**. Recheck the duration distribution after moving a workstream. Record seed, iteration count and quantile stability before comparing scenarios.
 
 ## 8. Failure Modes & Edge Cases
-- **WRONG (Committing externally to the deterministic `P50` mean or running unseeded random simulations that shift numbers on every rerun):** Guarantees ~50% probability of missing contractual deadlines and destroys audit reproducibility.
-  **RIGHT:** Fix `seed` explicitly, target `P50` internally, commit contractual milestones at `P80`, and hold executive contingency to `P90`.
+- Avoid treating an estimated percentile as a guaranteed delivery date.
+  **RIGHT:** Report conditional durations and document who converted the approved calendar and resource plan into a commitment.
 - **WRONG (Omitting client-owned approval dependencies from the WBS DAG):** When a client delays FSD or staging credential sign-off by 2 weeks, the vendor looks solely responsible for schedule slippage.
   **RIGHT:** Model client sign-offs (`CLIENT-FSD-APPROVAL`, `CLIENT-UAT-EXECUTION`) as explicit predecessor nodes linked to the RAID Dependency Log.
 
@@ -120,3 +120,13 @@ python "shadow-pmo/scripts/pmo_governance_engine.py" --analyze-schedule path/to/
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** heavy Monte Carlo forecasting for 2-day tactical sprint tasks — use `/shadow-plan` vertical slicing and `sprint_dag_verifier.py` for Agile sprint mechanics.
 - **Do NOT fabricate** `O/M/P` durations without documenting whether estimates come from historical velocity (`[EVIDENCE]`) or expert judgment (`[ASSUMPTION]`).
+
+## Decision checks
+
+- MUST resolve contradictory contractual inputs before proposing paid or in-scope classification.
+- MUST report only documents and clauses actually reviewed as checked.
+- MUST preserve human contract authority and distinguish a triage candidate from an approved commercial decision.
+- MUST label schedule percentiles as conditional on the stated model, distributions and dependencies.
+- MUST NOT convert elapsed-duration simulation directly into contractual dates without calendar and resource assumptions.
+- SHOULD include shared risks, resource limits and quantile stability when outputs inform material commitments.
+- MUST NOT present a fixed seed or a high percentile as proof of model accuracy.

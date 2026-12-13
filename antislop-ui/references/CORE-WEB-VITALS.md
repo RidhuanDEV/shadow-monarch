@@ -35,7 +35,7 @@ LCP measures when the largest visible content element renders. Usually this is:
 - Hero image or video
 - Large text block
 - Background image
-- `<svg>` element
+- An image referenced by an SVG image element. Arbitrary inline SVG shapes do not qualify.
 
 ### Common LCP issues
 
@@ -46,13 +46,8 @@ Fix: CDN, caching, optimized backend, edge rendering
 
 **2. Render-blocking resources**
 ```html
-<!-- ❌ Blocks rendering -->
-<link rel="stylesheet" href="/all-styles.css">
-
-<!-- ✅ Critical CSS inlined, rest deferred -->
-<style>/* Critical above-fold CSS */</style>
-<link rel="preload" href="/styles.css" as="style" 
-      onload="this.onload=null;this.rel='stylesheet'">
+<!-- Keep critical styles available with strict CSP and JavaScript disabled. -->
+<link rel="stylesheet" href="/styles.css">
 ```
 
 **3. Slow resource load times**
@@ -179,3 +174,12 @@ When adding or reviewing production collection, read [the `web-vitals` library d
 - [web.dev LCP](https://web.dev/articles/lcp) and [optimizing LCP](https://web.dev/articles/optimize-lcp)
 - [web.dev INP](https://web.dev/articles/inp)
 - [web.dev CLS](https://web.dev/articles/cls)
+
+## Decision checks
+
+- MUST preserve the project's CSP when optimizing asset loading.
+- MUST NOT treat every render-blocking stylesheet as a defect.
+- MUST verify deferred CSS with the actual CSP and the intended no-JS fallback.
+- MUST identify the measured LCP candidate before proposing candidate-specific work.
+- MUST distinguish inline SVG graphics from eligible image-based LCP elements.
+- SHOULD keep the simplest loading strategy that meets measured requirements.

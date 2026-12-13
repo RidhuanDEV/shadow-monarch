@@ -23,7 +23,9 @@ CREATE TABLE outbox_events (
   aggregate_type  TEXT NOT NULL,
   aggregate_id    TEXT NOT NULL,
   event_type      TEXT NOT NULL,                    -- e.g. 'email.otp.v1', 'order.paid.v1'
-  idempotency_key TEXT NOT NULL UNIQUE,
+  idempotency_key TEXT NOT NULL,
+  UNIQUE (tenant_id, aggregate_type, aggregate_id, event_type, idempotency_key),
+  generation      BIGINT NOT NULL DEFAULT 0,
   payload         JSONB NOT NULL,
   status          TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'IN_PROGRESS', 'SENT', 'DEAD_LETTER')),
   attempts        INTEGER NOT NULL DEFAULT 0,
@@ -42,19 +44,30 @@ CREATE INDEX idx_outbox_claimable ON outbox_events (available_at, id)
 WITH claimed AS (
   SELECT id
   FROM outbox_events
-  WHERE (status = 'PENDING' AND available_at <= NOW())
-     OR (status = 'IN_PROGRESS' AND locked_until <= NOW()) -- Reclaim crashed worker lease!
+  WHERE attempts < max_attempts AND ((status = 'PENDING' AND available_at <= NOW())
+     OR (status = 'IN_PROGRESS' AND locked_until <= NOW())) -- Reclaim crashed worker lease!
   ORDER BY available_at ASC, id ASC
   FOR UPDATE SKIP LOCKED
   LIMIT $1
 )
 UPDATE outbox_events o
 SET status       = 'IN_PROGRESS',
+    generation   = o.generation + 1,
     attempts     = o.attempts + 1,
     locked_until = NOW() + INTERVAL '60 seconds'
 FROM claimed c
 WHERE o.id = c.id
 RETURNING o.*;
+
+-- Commit the claim before sending. Reuse event UUID id as external effect ID.
+UPDATE outbox_events SET status = 'SENT', locked_until = NULL
+ WHERE id = $1 AND generation = $2 AND status = 'IN_PROGRESS'
+   AND locked_until > clock_timestamp() RETURNING id;
+-- Apply identical guards for failure/reschedule/renewal. Zero rows means lost ownership.
+-- A reclaimer also catches crashes on the last attempt. Reconcile unknown effects before replay.
+UPDATE outbox_events SET status = 'DEAD_LETTER', locked_until = NULL
+ WHERE attempts >= max_attempts
+   AND (status = 'PENDING' OR (status = 'IN_PROGRESS' AND locked_until <= NOW()));
 ```
 
 ## 5. Platform / Vendor Variations

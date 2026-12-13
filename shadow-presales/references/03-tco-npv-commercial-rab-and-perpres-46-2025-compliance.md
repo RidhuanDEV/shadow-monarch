@@ -19,7 +19,7 @@ Activate this playbook when:
    - Note Perpres 46/2025 HPS exemptions: HPS is not required for Pagu `<= Rp 10 juta`, E-purchasing `<= Rp 100 juta`, or integrated procurement (*pekerjaan terintegrasi*).
 2. **PDN / TKDN & UMKK Statutory Compliance (`Perpres 46/2025`)**:
    - **Priority Layer 1 (`PDN` / `TKDN`, Pasal 66)**: Prioritize domestic products achieving **`TKDN + BMP >= 40%`** with **`TKDN >= 25%`** (verify active Kemenperin TKDN certificates / `e-Katalog` listings before quoting imported proprietary middleware!).
-   - **Mandatory `UMKK` Allocation**: Respect the statutory minimum **`40%`** domestic micro/small/cooperative (`UMKK`) procurement affirmation (note direct construction procurement ceiling raised to `Rp 400 juta` under Perpres 46/2025).
+   - **Supplier qualification**. Preserve separate `is_umkk` and `is_pdn` fields and supporting references. The legacy combined flag feeds only an internal CAPEX scenario. Keep statutory assessment unresolved until an authorized owner verifies applicable rules, entity, period and denominator against dated sources.
 3. **Complete 3–5 Year TCO, NPV & FX Sensitivity Modeling**:
    - Never quote Year-1 build CAPEX in isolation while hiding Years 2–5 recurring OPEX! Always include:
      - **CAPEX (Year 0)**: Discovery/Design, Engineering Build (`Man-Month` fully loaded with overhead), Hardware/Initial Licenses, Data Migration, Security Pentest/VAPT, Training (ToT).

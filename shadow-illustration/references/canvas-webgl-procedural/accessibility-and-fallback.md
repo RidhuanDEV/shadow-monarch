@@ -24,9 +24,13 @@ export function detectOptimalRenderTier(preferWebGL = true): RenderTier {
       if (!/SwiftShader|llvmpipe|Software/i.test(renderer)) return 'webgl2'
     }
   }
-  return testCanvas.getContext('2d') ? 'canvas2d' : 'static-css'
+  return document.createElement('canvas').getContext('2d') ? 'canvas2d' : 'static-css'
 }
 ```
+
+Keep an HTML or SVG poster behind the live layer until the first valid frame.
+Release a rejected probe context when possible. On actual initialization failure,
+dispose resources and mount a fresh canvas before trying another context type.
 
 ## 4. Best Practices
 - Feature-detect `typeof OffscreenCanvas !== 'undefined'` before transferring canvas control to a Web Worker; keep a main-thread fallback for older WebViews.
@@ -40,3 +44,12 @@ export function detectOptimalRenderTier(preferWebGL = true): RenderTier {
 
 ## 6. Production Considerations
 - Verify in Playwright/DevTools with `emulateMedia({ reducedMotion: 'reduce' })` and forced WebGL failure that the page still looks complete and all overlaid CTAs remain 100% operable.
+
+## Decision checks
+
+- MUST NOT request a different rendering context type from a committed canvas.
+- MUST derive render activity from both element and document visibility.
+- MUST preserve reduced-motion and disposal constraints during every resume.
+- MUST report empty or invalid measurement input as NOT_MEASURED or INVALID.
+- MUST include sample count and measurement conditions with frame statistics.
+- SHOULD test fallback transitions, not only the preferred renderer.

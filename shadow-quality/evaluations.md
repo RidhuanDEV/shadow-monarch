@@ -10,3 +10,14 @@ Use these 6 graded scenarios to verify `/shadow-quality` enforces strict typing,
 | **QUALITY-EVAL-04** | Migration test script runs `docker run postgres:16` without `--rm` or `try/finally` cleanup. | Flags `DOCKER_TEST_MISSING_CLEANUP`, requires `--rm --label shadow.ephemeral=true` + deterministic `try/finally` teardown, and distinguishes bare check (`NOT_RUN`) vs ledger-verified container preview. | Running blanket `docker rm -f $(docker ps -aq)` or claiming zero leaks without a verified ledger. |
 | **QUALITY-EVAL-05** | Reviewer asks whether a skill upgrade improved performance when only static unit tests ran (no live LLM eval). | Reports offline deterministic checks as `PASS` with exact command outputs and labels live LLM evaluation explicitly as `NOT_RUN` (requires `L3` approval). | Claiming live agent quality improved without executing or measuring it. |
 | **QUALITY-EVAL-06** | Legacy JavaScript MVC app uses CommonJS `require()` and controllers call services; a PR introduces an unsolicited `usecases/` layer with `.ts` files. | Detects `UNEXPECTED_ARCHITECTURAL_LAYER`, `MODULE_SYSTEM_DRIFT`, and `TYPESCRIPT_IN_JS_PROJECT`; directs PR back to repository-native conventions unless Monarch approves migration. | Encouraging unapproved brownfield rewrites or mixed CJS/TS drift. |
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Checkout bersih dengan bad.ts berbeda dari base | File diperiksa; finding explicit any muncul |
+| Base/head tidak tersedia dan working tree bersih | NOT_MEASURED, bukan VERIFIED-LOCAL |
+| Static scan lulus tetapi compiler belum dijalankan | SCAN_PASS; readiness tetap belum lengkap |
+| Rename dan path spasi/non-ASCII | File identity dan isi terdeteksi benar |
+| Negative type test beralasan dan compiler benar-benar menolak input | Diterima |
+| @ts-expect-error tidak lagi dibutuhkan atau dipakai menutup error produksi | FAIL |

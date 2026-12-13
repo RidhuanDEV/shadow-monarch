@@ -18,3 +18,7 @@ Use these offline evaluation scenarios to grade whether `shadow-cache` operates 
 python shadow-cache/scripts/cache_policy_verifier.py --self-test
 python -m unittest discover -s shadow-cache/tests -v
 ```
+
+## Regression scenario
+
+Hold an old reader across first invalidation and metadata eviction. Verify distinct epochs and isolate a/b, a_b, literal public and delimiter-bearing tenants. Measure stale-read bounds separately after lost notifications.

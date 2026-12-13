@@ -18,5 +18,4 @@
 | Function inside `page.evaluate` throws `__name is not defined` | tsx injects a helper into named functions | Send the script as a string |
 | Git Bash turns `/route` into `C:/Program Files/Git/route` | MSYS path conversion | `MSYS_NO_PATHCONV=1 npm run snapshot -- LOGIN /route` |
 
-Error screenshots from recordings are in `output/errors/`; from E2E in `output/e2e/<id>/`. Read the screenshot
-before changing a selector: most failures are data state, not selectors.
+Failure screenshots are disabled. Inspect the action index in the private run report, reproduce using synthetic data and verify the staging state before changing a selector. Never share browser traces or auth state.

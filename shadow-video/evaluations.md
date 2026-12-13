@@ -27,8 +27,8 @@ node <skill>/scripts/scaffold.mjs <tmp> --update-engine   # expect "already matc
 
 | Probe | Expected |
 |---|---|
-| Scene with a selector matching two buttons | E2E `FAIL ... strict mode violation`, exit 1, `FAIL-*.png` written |
-| Same failing action with `optional: true` | `SKIP`, run continues |
+| Scene with a selector matching two buttons | E2E FAIL, exit 1, private action index only, no failure screenshot |
+| Optional decorative hover fails | `SKIP`, run continues |
 | `BLOCKED_HOSTS` contains the `BASE_URL` host | `Refusing to run`, exit 1, no browser started |
 | `video.config.json` guide referencing an unknown chapter, `rolePrefixes` without `LOGIN` | `doctor` prints `MISS config Invalid video.config.json` with both issues |
 | Narration edited after TTS | `verify` → `FAIL tts-current ... stale`, exit 1 |
@@ -50,3 +50,7 @@ node <skill>/scripts/scaffold.mjs <tmp> --update-engine   # expect "already matc
   routes primary to shadow-auth with shadow-video as supporting skill.
 - Not measured: real staging app, Turnstile login, `manual`/`fetchMail`/`capture` actions, mobile viewport,
   macOS/Linux hosts, Codex and Antigravity hosts loading the skill.
+
+## Regression scenario
+
+Test a direct staging scene, an absolute out-of-origin URL, a redirect, a popup and a write to another origin. Reject traversal, absolute uploads and links that escape assets before touching a file picker. A skipped required mail or manual step cannot pass. A stale variable cannot satisfy a new run. Search the private and public bundles separately for synthetic sentinels.

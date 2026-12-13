@@ -12,6 +12,7 @@ Validates:
 from __future__ import annotations
 
 import argparse
+import base64
 import ipaddress
 import json
 import re
@@ -22,6 +23,18 @@ from urllib.parse import urlparse
 
 VALID_SEVERITIES = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"}
 CONTROL_ID_RE = re.compile(r"(?:ASVS[- ]?5\.0|v5\.0\.0-\d+\.\d+\.\d+|NIST[- ]?SSDF|SP\s*800-218|CWE-\d+|UNVERIFIED)", re.IGNORECASE)
+
+
+def _valid_source(source: str) -> bool:
+    m = re.fullmatch(r"'(nonce|sha256|sha384|sha512)-([A-Za-z0-9+/_-]+={0,2})'", source, re.I)
+    if not m:
+        return False
+    try:
+        data = base64.b64decode(m[2] + "=" * (-len(m[2]) % 4), altchars=b"-_", validate=True)
+    except ValueError:
+        return False
+    kind = m[1].lower()
+    return len(data) >= 16 if kind == "nonce" else len(data) == int(kind[3:]) // 8
 
 
 def check_security_headers(headers: dict[str, Any]) -> dict[str, Any]:
@@ -41,14 +54,26 @@ def check_security_headers(headers: dict[str, Any]) -> dict[str, Any]:
     if not csp:
         errors.append("Missing 'Content-Security-Policy' header.")
     else:
-        if "object-src 'none'" not in csp.lower():
-            errors.append("CSP must include \"object-src 'none'\".")
-        if "frame-ancestors" not in csp.lower():
-            errors.append("CSP must include 'frame-ancestors' directive (clickjacking defense).")
-        if "'unsafe-eval'" in csp.lower():
-            errors.append("CSP must not permit 'unsafe-eval'.")
-        if re.search(r"script-src[^;]*\s\*", csp, re.IGNORECASE):
-            errors.append("CSP 'script-src' must not allow wildcard '*'.")
+        directives = {}
+        for directive in csp.split(";"):
+            tokens = directive.split()
+            if tokens:
+                directives.setdefault(tokens[0].lower(), tokens[1:])
+        if directives.get("object-src") != ["'none'"]:
+            errors.append("Require object-src 'none'.")
+        if directives.get("frame-ancestors") != ["'none'"]:
+            errors.append("FAIL_FRAME_POLICY: require frame-ancestors 'none'.")
+        script = directives.get("script-src", directives.get("default-src", []))
+        for name in ("script-src", "script-src-elem", "script-src-attr"):
+            sources = directives.get(name, script)
+            crypto = [s for s in sources if s.lower().startswith(("'nonce-", "'sha"))]
+            nonce_hash = any(map(_valid_source, crypto))
+            if not all(map(_valid_source, crypto)):
+                errors.append(f"Invalid {name} nonce or digest.")
+            sources = [s.lower() for s in sources]
+            if (not sources or "'unsafe-eval'" in sources or any("*" in s or s.endswith(":") for s in sources)
+                    or ("'unsafe-inline'" in sources and not nonce_hash)):
+                errors.append(f"Weak or missing effective {name} policy.")
 
     acao = lower.get("access-control-allow-origin", "")
     acac = lower.get("access-control-allow-credentials", "").lower()
@@ -94,22 +119,28 @@ def _is_forbidden_ip_obj(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) 
         cgnat = ipaddress.IPv4Network("100.64.0.0/10")
         if ip_obj in cgnat:
             return True
-    return not ip_obj.is_global
+    return not ip_obj.is_global or ip_obj.is_multicast or ip_obj.is_reserved or getattr(ip_obj, "is_site_local", False)
 
 
 def check_ssrf_url(
     raw_url: str,
     allowed_hosts: set[str] | None = None,
     resolved_ips: list[str] | None = None,
+    peer_ip: str | None = None,
 ) -> dict[str, Any]:
     """Pure offline SSRF validator (inspects scheme, host obfuscation, allowlist, and supplied DNS IPs)."""
     errors: list[str] = []
-    parsed = urlparse(raw_url.strip())
+    try:
+        parsed = urlparse(raw_url.strip())
+        if parsed.port not in (None, 443):
+            errors.append("SSRF_BLOCKED_PORT")
+    except (AttributeError, ValueError):
+        return {"check": "ssrf_url", "passed": False, "errors": ["INVALID_URL"]}
 
     if parsed.scheme.lower() != "https":
         errors.append(f"SSRF_BLOCKED_SCHEME: Only 'https' allowed (got '{parsed.scheme}').")
 
-    if parsed.username or parsed.password:
+    if parsed.username is not None or parsed.password is not None:
         errors.append("SSRF_BLOCKED_USERINFO: Embedded credentials '@' in URL are forbidden.")
 
     host = (parsed.hostname or "").strip().lower()
@@ -136,15 +167,35 @@ def check_ssrf_url(
         errors.append(f"SSRF_HOST_NOT_ALLOWED: Host '{host}' not in configured allowlist.")
 
     # Check simulated/captured DNS A/AAAA resolution records
-    for raw_ip in resolved_ips or []:
+    if not allowed_hosts:
+        errors.append("INCOMPLETE_HOST_POLICY")
+    url_pass = not errors
+    approved = set()
+    if not isinstance(resolved_ips, list) or not resolved_ips:
+        errors.append("INCOMPLETE_DNS_EVIDENCE")
+        resolved_ips = []
+    for raw_ip in resolved_ips:
         try:
             rec_ip = ipaddress.ip_address(raw_ip.strip())
             if _is_forbidden_ip_obj(rec_ip):
                 errors.append(f"SSRF_DNS_RESOLVED_FORBIDDEN_IP: Host resolved to non-public IP '{rec_ip}'.")
-        except ValueError:
+            elif ip_obj is None or rec_ip == ip_obj:
+                approved.add(rec_ip)
+            else:
+                errors.append("IP_LITERAL_MISMATCH")
+        except (ValueError, AttributeError):
             errors.append(f"SSRF_INVALID_RESOLVED_IP: Unparseable resolved IP '{raw_ip}'.")
 
-    return {"check": "ssrf_url", "url": raw_url, "passed": len(errors) == 0, "errors": errors}
+    if peer_ip is None:
+        errors.append("CONNECT_NOT_MEASURED")
+    else:
+        try:
+            if not isinstance(peer_ip, str) or ipaddress.ip_address(peer_ip) not in approved:
+                errors.append("BLOCK_PEER_MISMATCH")
+        except ValueError:
+            errors.append("INVALID_PEER_IP")
+    return {"check": "ssrf_url", "scope": "offline_supplied_evidence", "url_policy_pass": url_pass,
+            "passed": not errors, "errors": errors}
 
 
 def check_finding_report(report: dict[str, Any]) -> dict[str, Any]:
@@ -184,7 +235,7 @@ def run_self_test() -> dict[str, Any]:
     r1 = check_security_headers(
         {
             "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-            "Content-Security-Policy": "default-src 'self'; script-src 'self' 'nonce-abc123'; object-src 'none'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'self'; script-src 'self' 'nonce-MDEyMzQ1Njc4OWFiY2RlZg=='; object-src 'none'; frame-ancestors 'none'",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "strict-origin-when-cross-origin",
             "Access-Control-Allow-Origin": "https://app.example.com",
@@ -208,7 +259,7 @@ def run_self_test() -> dict[str, Any]:
     r3 = check_ssrf_url(
         "https://webhooks.partner.example/hooks",
         allowed_hosts={"webhooks.partner.example"},
-        resolved_ips=["93.184.216.34"],
+        resolved_ips=["93.184.216.34"], peer_ip="93.184.216.34",
     )
     probes.append(("PRECISION-2: Allowlisted HTTPS webhook resolving to public IP passes", r3["passed"] is True))
 
@@ -271,6 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check-security-headers", metavar="PATH", help="Validate HTTP security headers JSON")
     parser.add_argument("--check-ssrf-url", metavar="URL", help="Validate URL against offline SSRF rules")
     parser.add_argument("--allow-host", action="append", default=[], help="Optional allowlisted host(s) for --check-ssrf-url")
+    parser.add_argument("--peer-ip", help="Captured connected peer")
     parser.add_argument("--resolved-ip", action="append", default=[], help="Optional simulated DNS IP(s) for --check-ssrf-url")
     parser.add_argument("--check-finding-report", metavar="PATH", help="Validate structured AppSec finding JSON")
     args = parser.parse_args(argv)
@@ -285,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["passed"] else 1
     if args.check_ssrf_url:
         allowed = {h.lower() for h in args.allow_host} if args.allow_host else None
-        res = check_ssrf_url(args.check_ssrf_url, allowed_hosts=allowed, resolved_ips=args.resolved_ip)
+        res = check_ssrf_url(args.check_ssrf_url, allowed_hosts=allowed, resolved_ips=args.resolved_ip, peer_ip=args.peer_ip)
         print(json.dumps(res, indent=2))
         return 0 if res["passed"] else 1
     if args.check_finding_report:

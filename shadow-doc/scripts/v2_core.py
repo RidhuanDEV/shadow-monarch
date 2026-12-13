@@ -7,10 +7,14 @@ import copy
 import hashlib
 import json
 import os
+import sys
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
+from atomic_publish import publish, snapshot
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = SKILL_ROOT / "templates"
@@ -232,6 +236,9 @@ def compute_semantic_hash(doc: dict[str, Any]) -> str:
 def compute_full_hash(doc: dict[str, Any]) -> str:
     cleaned = copy.deepcopy(doc)
     cleaned.pop("hash", None)
+    history = cleaned.get("history")
+    if isinstance(history, list) and history and isinstance(history[-1], dict):
+        history[-1].pop("after_hash", None)
     canonical_bytes = json.dumps(cleaned, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(canonical_bytes).hexdigest()
 
@@ -244,31 +251,13 @@ def compute_file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def atomic_write_json(target_path: Path, data: dict[str, Any], simulate_fail: bool = False) -> None:
-    """Write JSON atomically via temp file + backup restoration on failure (DOC-NFR-007 / AT-14)."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = target_path.with_suffix(target_path.suffix + ".tmp")
-    bak_path = target_path.with_suffix(target_path.suffix + ".bak")
-
-    had_existing = target_path.exists()
-    if had_existing:
-        bak_path.write_bytes(target_path.read_bytes())
-
-    try:
-        payload = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-        tmp_path.write_text(payload, encoding="utf-8")
-        if simulate_fail:
-            raise OSError("Simulated mid-write disk/renderer failure (AT-14)")
-        os.replace(tmp_path, target_path)
-    except Exception:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-        if had_existing and bak_path.exists():
-            os.replace(bak_path, target_path)
-        raise
-    finally:
-        if bak_path.exists():
-            bak_path.unlink(missing_ok=True)
+def atomic_write_json(target_path: Path, data: dict[str, Any], simulate_fail: bool = False,
+                      *, expected: bytes | None = None) -> None:
+    """New outputs are create-only. Updates must supply the bytes originally read."""
+    if simulate_fail and expected is None:
+        expected = snapshot(target_path)
+    payload = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    publish(target_path, payload, expected, simulate_fail)
 
 
 def scan_and_redact_secrets(doc: dict[str, Any], redact_in_place: bool = False) -> list[dict[str, str]]:
@@ -1104,7 +1093,7 @@ def selective_update_v2(
     expected_hash: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Update ONLY the targeted block ID, preserving all other blocks and protecting APPROVED docs (AT-03, AT-04, AT-07)."""
-    current_hash = doc.get("hash") or compute_full_hash(doc)
+    current_hash = compute_full_hash(doc)
     if expected_hash and expected_hash != current_hash:
         raise RuntimeError(
             f"CONCURRENCY_CONFLICT (AT-07): Expected base hash '{expected_hash}', but document has hash '{current_hash}'. Resolve concurrent edits before saving."
@@ -1145,7 +1134,7 @@ def selective_update_v2(
             "kind": "paragraph",
             "title": new_title,
             "body": new_body or "[ISI DARI SUMBER PROYEK]",
-            "source_refs": new_source_refs or [change_ref],
+            "source_refs": new_source_refs or [],
             "trace_ids": new_trace_ids or [],
             "last_reviewed_at": utc_now_iso(),
         }
@@ -1163,11 +1152,6 @@ def selective_update_v2(
 
     working["updated_at"] = utc_now_iso()
     working["change_reason"] = f"Selective update on {scope_id} via {change_ref}"
-    after_semantic = compute_semantic_hash(working)
-    working["semantic_hash"] = after_semantic
-    after_full = compute_full_hash(working)
-    working["hash"] = after_full
-
     working.setdefault("history", []).append(
         {
             "revision": working["revision"],
@@ -1177,10 +1161,13 @@ def selective_update_v2(
             "changed_at": utc_now_iso(),
             "approval_ref": change_ref,
             "before_hash": current_hash,
-            "after_hash": after_full,
+            "after_hash": None,
         }
     )
 
+    working["semantic_hash"] = compute_semantic_hash(working)
+    working["hash"] = after_full = compute_full_hash(working)
+    working["history"][-1]["after_hash"] = after_full
     diff_report = {
         "document_id": working["document_id"],
         "previous_revision": prev_rev,
@@ -1393,6 +1380,13 @@ def validate_document_v2(
 ) -> dict[str, Any]:
     """Fail-closed quality gate & semantic validator (DOC-FR-015, DOC-FR-016, DOC-FR-020, AT-05, AT-06, AT-10, AT-11)."""
     issues: list[dict[str, str]] = []
+    if not isinstance(doc, dict) or any(
+        not isinstance(doc[key], list) or any(not isinstance(item, dict) for item in doc[key])
+        for key in ("blocks", "sources") if key in doc
+    ):
+        return {"valid": False, "critical_count": 1, "warning_count": 0,
+                "issues": [{"severity": "CRITICAL", "code": "INVALID_DOCUMENT_SHAPE",
+                            "location": "root", "message": "Expected arrays of blocks and sources."}]}
     issues.extend(validate_schema_v2(doc))
     issues.extend(scan_and_redact_secrets(doc, redact_in_place=False))
 
@@ -1433,7 +1427,16 @@ def validate_document_v2(
             )
 
     # Check unverified status claims without sources (DOC-FR-012 / DOC-FR-020 / Section 12)
-    doc_sources = {s.get("source_id") for s in doc.get("sources", []) if isinstance(s, dict)}
+    doc_sources = {}
+    duplicates = set()
+    for src in doc.get("sources", []):
+        if not isinstance(src, dict):
+            continue
+        key = src.get("source_id")
+        if isinstance(key, str) and key.strip():
+            if key in doc_sources:
+                duplicates.add(key)
+            doc_sources[key] = src
 
     # Research Source Policy Validation: verify preprints vs normative standards
     has_normative_or_project_source = False
@@ -1515,6 +1518,8 @@ def validate_document_v2(
         bid = b.get("id", "")
         b_status = str(b.get("status") or "").upper()
         s_refs = b.get("source_refs", [])
+        if not isinstance(s_refs, list):
+            s_refs = []
         if b_status in ("PASS", "APPROVED", "DEPLOYED", "CLOSED") and not s_refs:
             issues.append(
                 {
@@ -1525,7 +1530,10 @@ def validate_document_v2(
                 }
             )
         for unknown_ref in s_refs:
-            if doc_sources and unknown_ref not in doc_sources and not unknown_ref.startswith("CR-"):
+            source = doc_sources.get(unknown_ref) if isinstance(unknown_ref, str) else None
+            if not source or unknown_ref in duplicates or not any(
+                isinstance(source.get(field), str) and source[field].strip() for field in ("reference", "doi_or_url")
+            ):
                 issues.append(
                     {
                         "severity": "WARNING" if not strict else "CRITICAL",
@@ -1534,6 +1542,10 @@ def validate_document_v2(
                         "message": f"Block '{bid}' cites source_ref '{unknown_ref}' not listed in root.sources.",
                     }
                 )
+            elif (doc.get("subject_revision") and b_status in ("PASS", "APPROVED", "DEPLOYED", "CLOSED")
+                  and source.get("subject_revision") != doc["subject_revision"]):
+                issues.append({"severity": "CRITICAL", "code": "STALE_EVIDENCE",
+                               "location": f"block:{bid}", "message": "Source revision missing or stale."})
         if b_status == "PASS":
             linked_open = [t for t in b.get("trace_ids", []) if t in open_bugs]
             if linked_open:

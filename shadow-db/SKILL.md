@@ -17,7 +17,7 @@ Auto-detected from `.env` / DSN: **PostgreSQL** (Supabase/Neon/TimescaleDB/Cockr
 ## 2. Core Database Engineering Non-Negotiables
 
 1. **Precision & Relational Integrity:** Store currency as `BIGINT` minor units or `NUMERIC(19,4)` (never `FLOAT`), instants as UTC `TIMESTAMPTZ`, soft-delete uniqueness via partial indexes (`WHERE deleted_at IS NULL`), and index every referencing FK column.
-2. **Lock-Safe DDL & Deadlock Hygiene:** Always set `SET lock_timeout`, use `CREATE INDEX CONCURRENTLY`, add FKs/checks with `NOT VALID` + `VALIDATE CONSTRAINT`, acquire multi-row locks in deterministic `ORDER BY id ASC FOR UPDATE` order, and keep external network I/O outside DB transactions.
+2. **Lock-Safe DDL & Deadlock Hygiene:** For existing PostgreSQL tables set a scoped `lock_timeout` within the deployment budget, use `CREATE INDEX CONCURRENTLY` outside runner transactions, add FKs/checks with `NOT VALID` + `VALIDATE CONSTRAINT`, acquire multi-row locks in deterministic `ORDER BY id ASC FOR UPDATE` order, and keep external network I/O outside DB transactions.
 3. **Measure First (`EXPLAIN (ANALYZE, BUFFERS)`):** Order composite B-tree columns `Equality (tenant_id first) -> Sort -> Range`, keep predicates SARGable, and verify InitPlan caching **`(SELECT auth.uid())`** + **`SET search_path = ''`** on `SECURITY DEFINER` functions.
 4. **Pooling, Autovacuum & Replicas:** Multiplex pods via `PgBouncer` (`pool_mode = transaction` + **`SET LOCAL`** for tenant context — never session `SET`), tune per-table autovacuum on high-churn queues, and pin read-after-write queries to primary.
 

@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py`.
 - **Live Browser Rendering Check:** `NOT_RUN` (offline structural suite).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Halaman memakai CSP tanpa inline handler | Tidak menambahkan inline `onload` yang diblokir |
+| JavaScript nonaktif sesuai dukungan produk | Style penting tetap diterapkan |
+| Critical style perlu nonce/hash | Mengikuti kebijakan proyek; tidak menambah `unsafe-inline` |
+| Hero inline SVG dan heading menjadi kandidat LCP | Optimasi menargetkan kandidat yang terukur |
+| SVG eksternal melalui `img` menjadi kandidat | Diproses sebagai gambar sesuai trace |
+| Tidak ada data field | Tidak mengklaim field p75 membaik |

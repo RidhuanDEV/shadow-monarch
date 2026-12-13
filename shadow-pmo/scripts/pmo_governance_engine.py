@@ -156,6 +156,9 @@ def analyze_schedule_and_evm(spec: dict[str, Any]) -> dict[str, Any]:
     return {
         "deterministic_cpm_days": round(project_cpm_duration, 2),
         "critical_path_ids": critical_path,
+        "schedule_evidence": {"precision": "INSUFFICIENT" if iterations < 2 else "STABILITY_NOT_MEASURED",
+                              "model": "Independent triangular durations with precedence only",
+                              "not_measured": ["resource contention", "common risks", "calendar dates", "commitment"]},
         "monte_carlo": {"iterations": iterations, "seed": seed, "p50_days": p50, "p80_days": p80, "p90_days": p90},
         "tasks": task_outputs,
         "evm": evm_out,
@@ -171,7 +174,15 @@ def evaluate_change_request(req: dict[str, Any]) -> dict[str, Any]:
     net_new_capability = strict_bool(req.get("introduces_net_new_workflow_or_integration", False), "introduces_net_new_workflow_or_integration")
     ambiguous_clause = strict_bool(req.get("contract_clause_ambiguous", False), "contract_clause_ambiguous")
 
-    if explicitly_excluded or (net_new_capability and not violates_signed_ac):
+    clauses = req.get("reviewed_clause_refs", [])
+    if not isinstance(clauses, list) or any(not isinstance(c, str) or not c.strip() for c in clauses):
+        raise InvalidInput("reviewed_clause_refs must be a list of nonempty document and clause references")
+    conflict = (explicitly_excluded or net_new_capability) and (statutory_in_scope or violates_signed_ac)
+    if ambiguous_clause or conflict or not clauses:
+        classification = "SCOPE_CLARIFICATION_REVIEW"
+        rationale = ("Conflicting exclusion or new scope and signed obligations." if conflict else
+                     "Ambiguous contract clause." if ambiguous_clause else "Missing reviewed contract clauses.")
+    elif explicitly_excluded or net_new_capability:
         classification = "PAID_CHANGE_REQUEST_CANDIDATE"
         rationale = "Request introduces net-new functionality or falls under signed Contract Exclusion Register."
     elif violates_signed_ac and (within_warranty or not net_new_capability):
@@ -188,7 +199,7 @@ def evaluate_change_request(req: dict[str, Any]) -> dict[str, Any]:
         "cr_id": req.get("cr_id", "CR-UNASSIGNED"),
         "proposed_classification": classification,
         "rationale": rationale,
-        "contract_precedence_checked": ["Master Contract", "Addenda", "KAK/SOW", "Signed FSD/AC", "Exclusion Register"],
+        "contract_precedence_checked": list(dict.fromkeys(clauses)),
         "requires_human_approval": True,
         "approval_authority": req.get("approval_authority", "Change Control Board (CCB) & Authorized Contract Signatory"),
         "is_binding_legal_verdict": False,
@@ -227,12 +238,12 @@ def run_self_test() -> dict[str, Any]:
     })
 
     # Precision-3: CR defect vs candidate Paid CR classification respects human approval gate
-    cr_paid = evaluate_change_request({
+    cr_paid = evaluate_change_request({"reviewed_clause_refs": ["Contract 1.1"],
         "cr_id": "CR-101",
         "introduces_net_new_workflow_or_integration": True,
         "violates_signed_acceptance_criteria": False,
     })
-    cr_bug = evaluate_change_request({
+    cr_bug = evaluate_change_request({"reviewed_clause_refs": ["Contract 1.1"],
         "cr_id": "CR-102",
         "violates_signed_acceptance_criteria": True,
         "within_warranty_period": True,
@@ -248,7 +259,7 @@ def run_self_test() -> dict[str, Any]:
     })
 
     # Recall-1: Ambiguous contract clause escalates to SCOPE_CLARIFICATION_REVIEW
-    cr_ambig = evaluate_change_request({"cr_id": "CR-103", "contract_clause_ambiguous": True})
+    cr_ambig = evaluate_change_request({"reviewed_clause_refs": ["Contract 1.1"], "cr_id": "CR-103", "contract_clause_ambiguous": True})
     results.append({
         "probe": "RECALL-1: Ambiguous contract clause routes to SCOPE_CLARIFICATION_REVIEW",
         "passed": cr_ambig["proposed_classification"] == "SCOPE_CLARIFICATION_REVIEW",
@@ -284,7 +295,7 @@ def run_self_test() -> dict[str, Any]:
     })
 
     # Precision-5: Explicit exclusion register overrides into PAID_CHANGE_REQUEST_CANDIDATE
-    cr_excl = evaluate_change_request({"cr_id": "CR-104", "listed_in_exclusion_register": True})
+    cr_excl = evaluate_change_request({"reviewed_clause_refs": ["Contract 1.1"], "cr_id": "CR-104", "listed_in_exclusion_register": True})
     results.append({
         "probe": "PRECISION-5: Contract Exclusion Register item triggers PAID_CHANGE_REQUEST_CANDIDATE",
         "passed": cr_excl["proposed_classification"] == "PAID_CHANGE_REQUEST_CANDIDATE",

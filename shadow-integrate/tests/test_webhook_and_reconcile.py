@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -19,17 +20,20 @@ import reconcile_unknown as reconcile
 import webhook_inbox as inbox
 
 NOW = 1_800_000_000
-BODY = b'{"order": "ord-1" }'
+IDENTITY = {k: k + "-1" for k in inbox.IDENTITY}
+EVENT = {**IDENTITY, "event_id": "evt-1", "amount_minor": 1000, "currency": "IDR", "state": "SETTLED"}
+BODY = json.dumps(EVENT, indent=2).encode()
 
 
-def _delivery(secret: str = "current", timestamp: int = NOW, body: bytes = BODY, **changes: object) -> dict[str, object]:
+def _delivery(secret: str = "current", timestamp: int = NOW, body: bytes | None = None, **changes: object) -> dict[str, object]:
+    if body is None:
+        body = json.dumps(EVENT | {k: changes.pop(k) for k in EVENT if k in changes}, indent=2).encode()
     return {"body_b64": base64.b64encode(body).decode(), "timestamp": timestamp,
-            "signature": inbox.sign(secret, timestamp, body), "event_id": "evt-1",
-            "amount_minor": 1000, "currency": "IDR", "state": "SETTLED", **changes}
+            "signature": inbox.sign(secret, timestamp, body), **changes}
 
 
 def _local(state: str = "PENDING", processed: list[str] | None = None, **order: object) -> dict[str, object]:
-    return {"order": {"state": state, "amount_minor": 1000, "currency": "IDR", **order},
+    return {"order": {**IDENTITY, "state": state, "amount_minor": 1000, "currency": "IDR", **order},
             "processed_event_ids": processed or []}
 
 
@@ -67,7 +71,11 @@ class WebhookTests(unittest.TestCase):
             self.assertEqual(self.decide(_delivery(), now=NOW + offset), expected)
 
     def test_duplicates_are_acknowledged_without_a_second_effect(self) -> None:
-        self.assertEqual(self.decide(_delivery(), _local("PENDING", ["evt-1"])), "ACK_200_DUPLICATE")
+        local = _local("PENDING", ["evt-1"])
+        self.assertEqual(self.decide(_delivery(), local), "HOLD_MISSING_DIGEST")
+        local["processed_sha256"] = {"evt-1": hashlib.sha256(BODY).hexdigest()}
+        self.assertEqual(self.decide(_delivery(), local), "ACK_200_DUPLICATE")
+        self.assertEqual(self.decide(_delivery(state="FAILED"), local), "HOLD_EVENT_ID_COLLISION")
 
     def test_amount_and_currency_must_match(self) -> None:
         for delivery, local in ((_delivery(amount_minor=999), _local()), (_delivery(currency="USD"), _local()),
@@ -83,6 +91,16 @@ class WebhookTests(unittest.TestCase):
         ):
             with self.subTest(current=current, incoming=incoming):
                 self.assertEqual(self.decide(_delivery(state=incoming), _local(current)), expected)
+
+    def test_signed_identity_and_transition_guards(self) -> None:
+        for key in EVENT:
+            self.assertEqual(self.decide(_delivery() | {key: "other"}), "HOLD_SIDECAR_MISMATCH")
+        for key in IDENTITY:
+            self.assertEqual(self.decide(_delivery(**{key: "other"})), "HOLD_IDENTITY_MISMATCH")
+        for current in ("FAILED", "PENDING"):
+            self.assertEqual(self.decide(_delivery(state="REFUNDED"), _local(current)), "HOLD_CONFLICTING_TERMINAL_STATE")
+        for malformed in (b"{}", b"{", b'{"state":"FAILED",' + BODY[1:]):
+            self.assertEqual(self.decide(_delivery(body=malformed)), "HOLD_INVALID_PAYLOAD")
 
     def test_unknown_events_are_held(self) -> None:
         for changes in ({"event_id": ""}, {"event_id": 1}, {"state": "EXPIRED"}):

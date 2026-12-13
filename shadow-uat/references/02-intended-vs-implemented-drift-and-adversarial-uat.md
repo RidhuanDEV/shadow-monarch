@@ -21,45 +21,11 @@ Activate this playbook when:
 5. **Privacy-Safe Outcome Telemetry Audit**: Inspect network/console logs during UAT flows to verify analytics/telemetry events fire without leaking raw `password`, `Authorization`, `NIK`, tokens, or PII into URL query strings or browser console errors.
 
 ## 4. Architecture & Implementation
-### `E03` Query-Parameter Drift & Filter Contract Verifier (Strict TypeScript)
-```typescript
-export interface FilterProbeResult {
-  readonly endpoint: string;
-  readonly filterQuery: string;
-  readonly unfilteredIds: readonly string[];
-  readonly filteredIds: readonly string[];
-  readonly expectedExcludedId: string;
-}
+### `E03` filter evidence
 
-export interface DriftFinding {
-  readonly code: 'E03_SILENT_FILTER_IGNORED' | 'E03_EMPTY_BASELINE_FIXTURE';
-  readonly endpoint: string;
-  readonly detail: string;
-}
+Use [the evidence helper](../scripts/uat_evidence_verifier.py) on complete rows for one controlled dataset_revision. Record tenant_id in the request evidence and each row, or declare single_tenant true only in a tenant-free fixture. Each row must have a unique id. Supply param, expected_value, unfiltered_rows and filtered_rows. A matching count with different identities fails. Include nonmatches and declare expect_empty true for an intentional zero-result case.
 
-export function detectFilterContractDrift(
-  probe: FilterProbeResult,
-): DriftFinding | null {
-  if (probe.unfilteredIds.length < 2) {
-    return {
-      code: 'E03_EMPTY_BASELINE_FIXTURE',
-      endpoint: probe.endpoint,
-      detail: 'Staging fixture needs >= 2 contrasting records (matching + non-matching) to test filtering.',
-    };
-  }
-  const excludedStillReturned = probe.filteredIds.includes(
-    probe.expectedExcludedId,
-  );
-  if (excludedStillReturned) {
-    return {
-      code: 'E03_SILENT_FILTER_IGNORED',
-      endpoint: probe.endpoint,
-      detail: `Query '${probe.filterQuery}' still returned non-matching record '${probe.expectedExcludedId}' (possible param name drift).`,
-    };
-  }
-  return null;
-}
-```
+For compound filters vary one condition at a time with all other predicates satisfied. Include just-before, exact and just-after timestamps in the declared time zone. For pagination verify stable ordering with a unique tie-breaker and every cursor boundary on the same snapshot. The helper returns INCOMPLETE_PAGINATION on partial or ordered evidence. Compare the stitched result separately and retain the page-level checks.
 
 ### Pre-Client Staging Drift Audit Checklist
 | Audit Area | Concrete Staging Probe | Pass Condition |

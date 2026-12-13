@@ -400,7 +400,8 @@ def main() -> int:
 
     if args.cmd == "update":
         doc_p = Path(args.doc)
-        orig_doc = json.loads(doc_p.read_text(encoding="utf-8"))
+        original = doc_p.read_bytes()
+        orig_doc = json.loads(original)
         updated, diff_rep = selective_update_v2(
             orig_doc,
             scope_id=args.scope_id,
@@ -416,7 +417,7 @@ def main() -> int:
             out_p = doc_p.with_suffix(".draft-fork.json")
         else:
             out_p = doc_p
-        atomic_write_json(out_p, updated)
+        atomic_write_json(out_p, updated, expected=original if out_p.resolve() == doc_p.resolve() else None)
         print(json.dumps({
             "status": "FORKED_NEW_DRAFT" if was_approved else "UPDATED",
             "path": str(out_p),
@@ -445,9 +446,10 @@ def main() -> int:
 
     if args.cmd == "approve":
         doc_p = Path(args.doc)
-        doc = json.loads(doc_p.read_text(encoding="utf-8"))
+        original = doc_p.read_bytes()
+        doc = json.loads(original)
         updated = transition_approval_status(doc, args.status, args.actor, args.role, args.evidence_ref)
-        atomic_write_json(doc_p, updated)
+        atomic_write_json(doc_p, updated, expected=original)
         print(json.dumps({"status": updated["status"], "revision": updated["revision"], "path": str(doc_p)}, indent=2))
         return 0
 
@@ -511,10 +513,11 @@ def main() -> int:
         return 0 if qa["passed"] else 1
 
     if args.cmd == "migrate-schema":
-        src_doc = json.loads(Path(args.input_path).read_text(encoding="utf-8"))
+        original = Path(args.input_path).read_bytes()
+        src_doc = json.loads(original)
         migrated = migrate_schema_version(src_doc, target_version=args.to)
         out_p = Path(args.out)
-        atomic_write_json(out_p, migrated)
+        atomic_write_json(out_p, migrated, expected=original if out_p.resolve() == Path(args.input_path).resolve() else None)
         print(json.dumps({"status": "MIGRATED", "to": args.to, "path": str(out_p), "semantic_hash": migrated.get("semantic_hash")}, indent=2))
         return 0
 

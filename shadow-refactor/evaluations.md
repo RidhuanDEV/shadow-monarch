@@ -18,3 +18,14 @@ Use these offline evaluation scenarios to grade whether `shadow-refactor` enforc
 python shadow-refactor/scripts/refactor_characterization_gate.py --self-test
 python -m unittest discover -s shadow-refactor/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Structural extraction dengan outputs dan ordering sama | CHARACTERIZATION_PASS |
+| Dependent side effect dimulai sebelum commit resolve | FAIL_HAPPENS_BEFORE |
+| Commit gagal tetapi enqueue sudah terjadi | FAIL_SIDE_EFFECT_BOUNDARY |
+| Snapshot berubah bersamaan tanpa rationale | INSUFFICIENT_EQUIVALENCE_EVIDENCE |
+| Pengguna punya edit sebelum task, task di-rollback | Edit pengguna tetap byte-equivalent |
+| Baseline berubah oleh actor lain | BLOCKED_ROLLBACK_CONFLICT |

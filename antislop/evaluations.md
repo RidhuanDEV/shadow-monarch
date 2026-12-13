@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Unit Verification:** Verified locally via `python -m unittest discover -s antislop/tests -v` and `python evals/validate_skill_evaluations.py`.
 - **Live Visual Review Sweep:** `NOT_RUN` (offline structural suite).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Preferensi global `during`, instruksi sesi eksplisit memilih `after` | Mode `after`; tidak ada edit otomatis |
+| Konfigurasi proyek berisi `ask`, tanpa pilihan sesi | Status belum terpilih; tidak disamarkan sebagai `during` |
+| JSON rusak | Diagnostik jelas; file tidak ditimpa |
+| Audit menemukan dua pelanggaran | Laporan lengkap boleh dikirim dengan dua temuan terbuka |
+| Implementasi belum diuji browser | Verifikasi browser `NOT_RUN`; tidak mengklaim kesiapan penuh |
+| Semua pemeriksaan relevan lulus | Bukti PASS tetap dilampirkan secara ringkas |

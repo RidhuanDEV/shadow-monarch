@@ -19,3 +19,7 @@ Use these offline evaluation scenarios to grade whether `shadow-observe` operate
 python shadow-observe/scripts/telemetry_hygiene_verifier.py --self-test
 python -m unittest discover -s shadow-observe/tests -v
 ```
+
+## Regression scenario
+
+Five failed eligible requests out of ten give 0.5. Exclude health probes on both sides. Distinguish zero traffic from lost telemetry and check resets before aggregation. A 28-day window gives 13.44 for two percent per hour. Head sampling at 0.1 prohibits an end-to-end claim. A dropped span degrades retention.

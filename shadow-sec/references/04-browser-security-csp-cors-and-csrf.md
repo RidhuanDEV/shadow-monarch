@@ -110,3 +110,6 @@ To quickly unblock a staging frontend CORS error, an engineer sets `cors({ origi
 
 ## 12. Limitations & When NOT to Use
 - CSP is a strong defense-in-depth layer against XSS, NOT a substitute for proper output encoding, sanitized Markdown, and `HttpOnly` session cookies (`shadow-auth`).
+
+## Header evidence
+The offline no-framing profile uses the first occurrence of each directive. Check script-src-elem and script-src-attr against script-src then default-src. Require object-src and frame-ancestors set to none. Check decoded hash lengths and a minimum 16-byte nonce under this profile. Separately verify per-response randomness and browser behavior. Static findings cannot establish XSS resistance.

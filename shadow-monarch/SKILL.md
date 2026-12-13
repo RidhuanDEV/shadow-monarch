@@ -17,7 +17,7 @@ Full list: [GLOBAL.md](GLOBAL.md). The ones that decide most outcomes:
 4. **Evidence over confidence.** Never invent APIs, fields, versions or results. Take dated facts from the [facts registry](reference/facts-registry.json) and libraries from installed versions or `/context7`.
 5. **Strict typing.** No `any`, no casts except `as const`, no `!`, no `@ts-ignore`; `unknown` only at boundaries, narrowed at once.
 6. **Security by default.** Authorize on the server, never trust client input, never hardcode or log secrets.
-7. **Readiness words.** Use `IMPLEMENTED` → `VERIFIED-LOCAL` → `REVIEWED` → `READY-TO-MERGE`, and statuses `PASS | FAIL | NOT_RUN | BLOCKED | NOT_APPLICABLE` only with an executed command and observed output.
+7. **Readiness words.** Use `IMPLEMENTED` → `VERIFIED-LOCAL` → `REVIEWED` → `READY-TO-MERGE`, and statuses `PASS | FAIL | NOT_RUN | BLOCKED | NOT_APPLICABLE` with scope. PASS and FAIL require observed results from an executed check. Record the reason for NOT_RUN, the unmet prerequisite for BLOCKED, or the applicability decision for NOT_APPLICABLE.
 
 ## Route in two stages
 
@@ -75,3 +75,13 @@ Load only what the task needs:
 ## Communication
 
 Simple questions get 2–5 lines. Implementations report the result, decisions, dead code removed, verification and untested surfaces. Reviews rank findings `CRITICAL / HIGH / MEDIUM / LOW / NIT` with location, impact and fix. Keep pending questions out of final summaries; ask them with the host's question tool and wait.
+
+## Decision checks
+
+- MUST load every task-relevant mandatory dependency returned by the validated route without contradictory numeric caps.
+- MUST preserve progressive disclosure and avoid loading unrelated references.
+- MUST define NOT_RUN, BLOCKED and NOT_APPLICABLE independently of successful command execution.
+- MUST attach PASS to an observed result and an explicit verification scope.
+- MUST NOT equate route receipts, keyword matches or schema validation with correct implementation behavior.
+- MUST maintain one canonical owner and version for cross-skill policies and update conflicting examples together.
+- SHOULD evaluate representative cross-skill tasks with adversarial cases and evidence-based scoring.

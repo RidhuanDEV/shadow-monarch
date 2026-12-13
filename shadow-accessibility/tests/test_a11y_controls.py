@@ -38,6 +38,18 @@ def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class AccessibleInputLabelTests(unittest.TestCase):
+    def test_resolve_static_labels(self) -> None:
+        self.assertEqual(_codes('<select aria-labelledby="a b"></select><i id=a>City</i><b id=b>Code</b>'), [])
+        self.assertEqual(_codes('<label>Address<textarea></textarea></label>'), [])
+        self.assertEqual(_codes('<input aria-labelledby=missing>'), ["BROKEN_LABEL_REFERENCE"])
+        self.assertEqual(_codes('<i id=x>One</i><i id=x>Two</i><input aria-labelledby=x>'), ["BROKEN_LABEL_REFERENCE"])
+        for html in ('<label> <input></label>', '<label for=a> </label><textarea id=a></textarea>',
+                     '<input aria-label="  ">', '<input aria-labelledby=x><i id=x> </i>',
+                     '<label><select><option>Name</option></select></label>', '<textarea></textarea>',
+                     '<label>Field<input><input></label>', '<label for=x>One<input id=y></label>'):
+            with self.subTest(html=html):
+                self.assertEqual(_codes(html), ["UNLABELED_INPUT"])
+
     def test_c04_accepts_wrapped_explicit_and_aria_labels(self) -> None:
         good_html = (
             '<label for="email">Email</label><input id="email" type="email" />'
@@ -134,6 +146,15 @@ class ContrastRatioTests(unittest.TestCase):
 
 
 class CliGateTests(unittest.TestCase):
+    def test_unrounded_thresholds(self) -> None:
+        args = ("--check-contrast", "#777777", "#070707")
+        raw = ahv.contrast_ratio(*args[1:])
+        self.assertLess(raw, 4.5)
+        self.assertEqual(round(raw, 2), 4.5)
+        self.assertEqual(_run_cli(*args).returncode, 1)
+        for category, code in (("ui", 0), ("large", 0), ("normal", 1), ("aaa-normal", 1)):
+            self.assertEqual(_run_cli(*args, "--category", category).returncode, code)
+
     def test_check_contrast_exit_codes(self) -> None:
         self.assertEqual(_run_cli("--check-contrast", "#111827", "#FFFFFF").returncode, 0)
         self.assertEqual(_run_cli("--check-contrast", "#CCCCCC", "#FFFFFF").returncode, 1)

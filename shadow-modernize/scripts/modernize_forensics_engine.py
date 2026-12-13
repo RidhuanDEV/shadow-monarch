@@ -120,11 +120,17 @@ def evaluate_modernization_options(profile: dict[str, Any]) -> dict[str, Any]:
             raise InvalidInput(f"risk_dimensions.{dim}.score must be a finite JSON number in [0, 5].")
         has_evidence = has_evidence or (weight > 0 and "score" in entry and bool(evidence))
         conf = str(entry.get("confidence", "LOW")).upper()
-        if conf == "LOW":
+        if conf not in {"HIGH", "MEDIUM", "LOW"}:
+            raise InvalidInput(f"{dim}: unrecognized confidence")
+        if weight > 0 and not evidence:
+            missing_dims.append(dim)
+        if conf == "LOW" or not evidence:
             low_conf_dims.append(dim)
         weighted_risk += sc * float(weight)
         vector_out[dim] = {"score_0_5": sc, "weight": weight, "confidence": conf, "evidence_refs": evidence}
 
+    if not math.isclose(sum(weights.values()), 1.0, abs_tol=1e-9):
+        raise InvalidInput("dimension_weights must sum to one")
     if not has_evidence:
         raise InvalidInput("At least one weighted risk dimension requires a score and evidence_refs.")
 
@@ -154,6 +160,7 @@ def evaluate_modernization_options(profile: dict[str, Any]) -> dict[str, Any]:
             "system_id": profile.get("system_id", "SYS-UNKNOWN"),
             "status": "INSUFFICIENT_EVIDENCE",
             "recommended_strategy": None,
+            "low_confidence_dimensions": low_conf_dims,
             "missing_risk_dimensions": missing_dims,
             "missing_cost_inputs": missing_costs,
             "guardrail_rationale": "Provide every weighted risk dimension (score + evidence_refs) and all cost inputs before ranking strategies.",
@@ -165,30 +172,40 @@ def evaluate_modernization_options(profile: dict[str, Any]) -> dict[str, Any]:
     strangler_build = costs["strangler_build_cost"]
     encapsulate_build = costs["encapsulate_build_cost"]
 
+    defaults = {"rewrite_penalty": 0.45 if rule_complexity == "HIGH" else 0.20,
+                "strangler_penalty": 0.15, "coexistence_strangler": 0.35, "coexistence_rewrite": 0.65,
+                "ops_strangler": 0.60, "ops_rewrite": 0.40, "retention_penalty": 0.10}
+    supplied = profile.get("coefficients", {})
+    if not isinstance(supplied, dict) or supplied.keys() - defaults.keys():
+        raise InvalidInput("Unsupported coefficient")
+    factors = defaults | supplied
+    if any(type(x) not in (int, float) or not math.isfinite(x) or x < 0 for x in factors.values()):
+        raise InvalidInput("Coefficients must be finite and nonnegative")
+
     # Rewrite carries higher business-rule loss & dual-run coexistence risk when undocumented rules are HIGH
-    rewrite_risk_penalty = 0.45 * rewrite_build if rule_complexity == "HIGH" else 0.20 * rewrite_build
-    strangler_risk_penalty = 0.15 * strangler_build
-    coexistence_strangler = 0.35 * annual_legacy_ops * years
-    coexistence_rewrite = 0.65 * annual_legacy_ops * years
+    rewrite_risk_penalty = factors["rewrite_penalty"] * rewrite_build
+    strangler_risk_penalty = factors["strangler_penalty"] * strangler_build
+    coexistence_strangler = factors["coexistence_strangler"] * annual_legacy_ops * years
+    coexistence_rewrite = factors["coexistence_rewrite"] * annual_legacy_ops * years
 
     options = [
         {
             "strategy": "STRANGLER_FIG_REFACTOR",
             "build_cost": round(strangler_build, 2),
-            "coexistence_and_ops_cost": round(coexistence_strangler + (0.6 * annual_legacy_ops * years), 2),
+            "coexistence_and_ops_cost": round(coexistence_strangler + (factors["ops_strangler"] * annual_legacy_ops * years), 2),
             "risk_adjusted_penalty": round(strangler_risk_penalty, 2),
         },
         {
             "strategy": "FULL_REWRITE",
             "build_cost": round(rewrite_build, 2),
-            "coexistence_and_ops_cost": round(coexistence_rewrite + (0.4 * annual_legacy_ops * years), 2),
+            "coexistence_and_ops_cost": round(coexistence_rewrite + (factors["ops_rewrite"] * annual_legacy_ops * years), 2),
             "risk_adjusted_penalty": round(rewrite_risk_penalty, 2),
         },
         {
             "strategy": "ENCAPSULATE_RETAIN",
             "build_cost": round(encapsulate_build, 2),
             "coexistence_and_ops_cost": round(annual_legacy_ops * years, 2),
-            "risk_adjusted_penalty": round(weighted_risk * 0.10 * annual_legacy_ops, 2),
+            "risk_adjusted_penalty": round(weighted_risk * factors["retention_penalty"] * annual_legacy_ops, 2),
         },
     ]
     for opt in options:
@@ -215,6 +232,12 @@ def evaluate_modernization_options(profile: dict[str, Any]) -> dict[str, Any]:
         "recommended_strategy": recommended,
         "guardrail_rationale": rewrite_guard_note,
         "options_tco_ranked": options,
+        "basis": "Heuristic scenario, no observed risk costs or execution authorization",
+        "coefficients": factors,
+        "assumptions": sorted(defaults.keys() - supplied.keys()),
+        "sensitivity": {"runner_up": options[1]["strategy"],
+                        "winner_cost_increase_to_tie": round(options[1]["total_risk_adjusted_tco"] -
+                                                               options[0]["total_risk_adjusted_tco"], 2)},
     }
 
 

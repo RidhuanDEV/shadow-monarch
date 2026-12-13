@@ -23,6 +23,10 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 BASE = {
     "current_version": "2.4.0", "target_version": "2.3.0", "feature_flag_available": True,
     "migration_is_expand_only": True, "incident_commander_approved": True,
+    "target_digest": "sha256:" + "a"*64, "current_digest": "sha256:" + "b"*64,
+    "compatibility": dict(target_digest="sha256:" + "a"*64, current_digest="sha256:" + "b"*64, current_version="2.4.0", target_version="2.3.0",
+                          schema=True, cache=True, protocol=True, configuration=True, evidence_ref="proof-1", current_writes=True, events=True, jobs=True, external_effects=True),
+    "flag_evidence": dict(current_version="2.4.0", current_digest="sha256:" + "b"*64, evidence_ref="flag-1", propagated=True, safe_fallback=True, impact_reduced=True),
 }
 
 
@@ -38,6 +42,16 @@ class IncidentRollbackGateTests(unittest.TestCase):
     def test_compatible_rollback_still_needs_incident_commander_approval(self) -> None:
         pending = rollback_decision.decide({**BASE, "incident_commander_approved": False})
         self.assertEqual((pending["rollback_allowed"], pending["mode"]), (False, "AWAITING_APPROVAL"))
+
+    def test_compatibility_and_containment_are_independent(self):
+        for field in rollback_decision.DIMENSIONS:
+            proof = dict(BASE["compatibility"], **{field: False})
+            result = rollback_decision.decide(dict(BASE, compatibility=proof))
+            self.assertEqual(result["mode"], "BLOCKED_COMPATIBILITY")
+            self.assertEqual(result["containment"], "FLAG_OFF_VERIFIED")
+        stale = rollback_decision.decide(dict(BASE, current_digest="sha256:" + "c"*64))
+        self.assertEqual(stale["mode"], "STALE_ARTIFACT_EVIDENCE")
+        self.assertEqual(stale["containment"], "CONTAINMENT_NOT_VERIFIED")
 
     def test_malformed_input_never_allows_rollback(self) -> None:
         for record in (

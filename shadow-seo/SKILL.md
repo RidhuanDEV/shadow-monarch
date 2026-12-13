@@ -10,7 +10,7 @@ Use this skill whenever the **Monarch** plans, implements, audits, migrates, dia
 ## 1. Core Engineering Principles & Non-Negotiables
 
 1. **5-Stage Funnel Discipline:** Diagnose and build across **Discovery -> Crawling -> Rendering -> Indexing -> Ranking**; never optimize downstream copy/markup while upstream crawling, rendering, or canonical signals are broken.
-2. **Crawlable HTML & Signal Unanimity:** Render `<title>`, `meta description`, `<h1>`, primary copy, `<a href>` links, and XSS-escaped JSON-LD (`<` -> `\u003c`) in initial SSR/SSG/ISR HTML. Keep edge redirects, internal links, XML sitemaps, and self-referencing `<link rel="canonical">` 100% aligned.
+2. **Crawlable HTML & Signal Unanimity:** Render `<title>`, `meta description`, `<h1>`, primary copy, `<a href>` links, and, where applicable, XSS-escaped JSON-LD (`<` -> `\u003c`) in initial SSR/SSG/ISR HTML. Keep edge redirects, internal links, XML sitemaps, and self-referencing `<link rel="canonical">` 100% aligned.
 3. **Environment & International Isolation:** Enforce `X-Robots-Tag: noindex, nofollow` on non-production hosts via runtime hostname allowlists (never hardcoded in merged templates). Never force Geo-IP auto-redirects on bots, and always validate reciprocal BCP-47 `hreflang` clusters.
 4. **Honest Evidence & Experimental Tagging:** Measure Core Web Vitals against 28-day **CrUX field p75** (not laptop Lighthouse alone). Treat **`/llms.txt`** and GEO tactics explicitly as **experimental** with empirical citation/referral measurement — never promise guaranteed ranking or AI citation lifts.
 5. **Cross-Skill Boundaries:** Delegate React/CSS/bundle performance implementation to `/modern-web-guidance`, `1200x630` OG artwork rendering to `/shadow-illustration`, browser DOM/CWV capture to `/shadow-browser`, and referral/funnel tracking to `/shadow-analytics`.
@@ -47,3 +47,17 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | AI search / GEO, AI crawler `robots.txt` split & experimental `/llms.txt` evaluation | `SPECIALIST` | [10-geo-and-ai-search-visibility.md](references/10-geo-and-ai-search-visibility.md) |
 | Sudden index/traffic drop RCA, Search Console triage & bot log alerting | `OPERATIONAL` | [11-seo-observability-and-auditing.md](references/11-seo-observability-and-auditing.md) |
 | Automated CI SEO release gates, `CODEOWNERS`, staging checks & post-deploy smoke | `OPERATIONAL` | [12-seo-testing-and-release-governance.md](references/12-seo-testing-and-release-governance.md) |
+
+For SSR evidence include `environment`, `url`, `expected_indexability`
+(`indexable` or `noindex`), `policy_reason` and observed boolean `has_noindex`.
+Set `jsonld_required` only for a route with a structured-data contract. Verify
+each actual JSON-LD block separately. Count alone cannot establish eligibility.
+
+## Decision checks
+
+- MUST compare observed indexing directives with explicit route intent.
+- MUST NOT remove intentional production noindex merely to satisfy a global rule.
+- MUST distinguish editorial heuristics from technical indexing requirements.
+- MUST validate hreflang against the target search engine's supported codes.
+- MUST normalize case without changing the language/region meaning.
+- SHOULD recommend x-default when appropriate without inventing a universal mandate.

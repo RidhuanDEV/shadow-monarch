@@ -27,38 +27,44 @@ def validate_debug_report(report: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(report, dict) or not report:
         return {"status": "FAIL", "valid": False, "errors": ["Report must be a non-empty JSON object."]}
 
-    symptom = str(report.get("symptom", "")).strip()
-    root_cause = str(report.get("root_cause", "")).strip()
+    symptom = report["symptom"].strip() if isinstance(report.get("symptom"), str) else ""
+    root_cause = report["root_cause"].strip() if isinstance(report.get("root_cause"), str) else ""
     if not symptom or not root_cause:
         errors.append("Both 'symptom' and 'root_cause' must be explicitly non-empty.")
     elif symptom.lower() == root_cause.lower():
         errors.append("'root_cause' merely repeats 'symptom'; causal mechanism required.")
 
     hypotheses = report.get("hypotheses_tested", [])
-    if not isinstance(hypotheses, list) or len(hypotheses) < 2:
-        errors.append("Requires at least 2 competing 'hypotheses_tested' to prevent premature single-log bias.")
-    else:
-        has_falsification = any(str(h.get("disconfirming_observation", "")).strip() for h in hypotheses if isinstance(h, dict))
-        has_confirmed = any(str(h.get("status", "")).upper() == "CONFIRMED" for h in hypotheses if isinstance(h, dict))
-        if not has_falsification:
-            errors.append("At least one hypothesis must record a disconfirming observation / falsification probe.")
-        if not has_confirmed:
-            errors.append("At least one hypothesis must be marked CONFIRMED with probe evidence.")
+    def text(item: dict, key: str) -> bool:
+        return isinstance(item.get(key), str) and bool(item[key].strip())
 
-    evidence = report.get("evidence", [])
-    before_fail = any(
-        isinstance(e, dict) and e.get("phase") == "before_fix" and int(e.get("exit_code", 0)) != 0 and str(e.get("command", "")).strip()
-        for e in evidence
-    )
-    after_pass = any(
-        isinstance(e, dict) and e.get("phase") == "after_fix" and int(e.get("exit_code", -1)) == 0 and str(e.get("command", "")).strip()
-        for e in evidence
-    )
-    if not before_fail:
-        if not str(report.get("reproduction_infeasible_reason", "")).strip():
-            errors.append("Missing failing-before-fix regression test evidence (`phase: before_fix`, `exit_code != 0`).")
-    if not after_pass:
-        errors.append("Missing passing-after-fix verification evidence (`phase: after_fix`, `exit_code == 0`).")
+    mitigation = text(report, "reproduction_infeasible_reason")
+    verdict = "MITIGATION_VERIFIED" if mitigation else "VERIFIED_FIX"
+    if not mitigation:
+        if not isinstance(hypotheses, list) or not hypotheses or (
+            len(hypotheses) == 1 and not text(report, "single_hypothesis_rationale")
+        ):
+            errors.append("Provide alternatives or explain why direct evidence is conclusive.")
+        elif not any(isinstance(h, dict) and h.get("status") == "CONFIRMED"
+                     and text(h, "probe_result") and text(h, "disconfirming_observation") for h in hypotheses):
+            errors.append("Confirmed cause needs a discriminating probe and observed result.")
+
+    evidence = report.get("evidence")
+    rows = [e for e in evidence if isinstance(e, dict)] if isinstance(evidence, list) else []
+    identity = ("command", "test_id", "fixture")
+    def result(row: dict, phase: str, code: int, outcome: str) -> bool:
+        return (row.get("phase") == phase and type(row.get("exit_code")) is int
+                and row["exit_code"] == code and row.get("outcome") == outcome
+                and all(text(row, k) for k in identity))
+
+    before = [e for e in rows if result(e, "before_fix", 1, "ASSERTION_FAILED")]
+    after = [e for e in rows if result(e, "after_fix", 0, "PASSED")]
+    if any(e.get("exit_code") == 5 and "pytest" in str(e.get("command")) for e in rows):
+        errors.append("BLOCKED_NO_TESTS_COLLECTED")
+    elif not after or (not mitigation and not any(
+        all(b[k] == a[k] for k in identity) for b in before for a in after
+    )):
+        errors.append("INSUFFICIENT_COMPARABLE_EVIDENCE")
 
     if SECRET_LEAK_RE.search(json.dumps(report)):
         errors.append("Unredacted secret/DSN/token detected in debug report; redact sensitive material.")
@@ -66,7 +72,8 @@ def validate_debug_report(report: dict[str, Any]) -> dict[str, Any]:
     return {
         "skill_id": "shadow-debug",
         "record_id": report.get("record_id", "DBG-UNASSIGNED"),
-        "status": "PASS" if not errors else "FAIL",
+        "status": verdict if not errors else "FAIL",
+        "rca": "UNCONFIRMED" if mitigation or errors else "CONFIRMED",
         "valid": len(errors) == 0,
         "error_count": len(errors),
         "errors": errors,
@@ -83,11 +90,11 @@ def run_self_test() -> dict[str, Any]:
         "root_cause": "SMTP side effect ran before durable idempotency key commit in DB",
         "hypotheses_tested": [
             {"id": "H1", "status": "REFUTED", "disconfirming_observation": "SMTP provider logs show 2 distinct client message IDs -> not provider retry"},
-            {"id": "H2", "status": "CONFIRMED", "disconfirming_observation": "Injected ack failure triggered worker replay with no idempotency record"},
+            {"id": "H2", "status": "CONFIRMED", "probe_result": "two sends for one key", "disconfirming_observation": "Injected ack failure triggered worker replay with no idempotency record"},
         ],
         "evidence": [
-            {"phase": "before_fix", "command": "pytest tests/test_retry.py", "exit_code": 1},
-            {"phase": "after_fix", "command": "pytest tests/test_retry.py", "exit_code": 0},
+            {"phase": "before_fix", "command": "pytest tests/test_retry.py", "test_id": "retry", "fixture": "ack-loss", "outcome": "ASSERTION_FAILED", "exit_code": 1},
+            {"phase": "after_fix", "command": "pytest tests/test_retry.py", "test_id": "retry", "fixture": "ack-loss", "outcome": "PASSED", "exit_code": 0},
         ],
     }
     results.append({"probe": "PRECISION-1: Valid red-before/green-after falsified report passes", "passed": validate_debug_report(golden)["valid"]})

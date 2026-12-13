@@ -9,22 +9,16 @@ Design vendor-neutral Email Service Provider (ESP) adapters, evaluate Amazon SES
 ## 3. Technical Principles & Constraints
 - **Failover Safety Rule (Zero Duplicate Ambiguity):** NEVER automatically fail over to a secondary ESP after an **ambiguous post-submit network timeout** (`ETIMEDOUT` / `ECONNRESET` after the HTTP `POST` body was transmitted) — the primary ESP may have already accepted and sent the email. Fail over ONLY when:
   1. Primary circuit breaker is `OPEN` (preventing submission before sending), OR
-  2. Primary returns a deterministic **pre-accept failure** (`401/403` auth failure, `503 Service Unavailable`, `429` quota exhausted, or TCP `ECONNREFUSED` before request dispatch).
+  2. Adapter proves retryable non-acceptance under the provider contract. A status code alone (including 429/503) cannot establish this. Persist UNKNOWN on disconnect, exception, or malformed reply. Reconcile by operation ID before retry. An open breaker never overrides a prior unknown attempt.
 - **Pre-Warmed, Pre-Aligned Secondary DNS:** A cold secondary ESP cannot take over mid-incident unless its DKIM selectors, SPF/custom `Return-Path` subdomain, webhook endpoints, and suppression sync are already configured and verified in production BEFORE an outage.
 - **Unified Suppression Sync:** If a user hard-bounces or complains on ESP-A, ESP-B does NOT know unless your **application owns the canonical `email_suppressions` table** and checks it before calling any adapter.
 - **Stream Separation Across Providers:** Many high-reliability teams run fast transactional mail on Postmark/Resend/SES Dedicated and marketing campaigns on a separate subdomain + ESP pool so a marketing complaint spike never degrades OTP latency.
 
 ## 4. Architecture & Implementation
 ```typescript
-export type ProviderFailureKind = 'pre_accept_retryable' | 'ambiguous_timeout' | 'permanent_4xx';
-
-export interface ProviderSendResult {
-  readonly ok: boolean;
-  readonly provider: string;
-  readonly providerMessageId?: string;
-  readonly failureKind?: ProviderFailureKind;
-  readonly statusCode?: number;
-}
+export type ProviderSendResult =
+  | { readonly ok: true; readonly provider: string; readonly providerMessageId: string }
+  | { readonly ok: false; readonly provider: string; readonly failureKind: 'pre_accept_retryable' | 'unknown' | 'permanent' | 'suppressed' };
 
 export interface EmailProviderAdapter {
   readonly name: string;
@@ -47,19 +41,40 @@ export interface CircuitBreakerState {
   recordPreAcceptFailure(providerName: string): void;
 }
 
+// Derive priorOutcome from the locked outbox row. Only one worker may hold the claim.
+async function attempt(adapter: EmailProviderAdapter, payload: NormalizedEmailPayload): Promise<ProviderSendResult> {
+  try {
+    const reply = await adapter.send(payload)
+    if (reply?.provider === adapter.name &&
+        ((reply.ok === true && typeof reply.providerMessageId === "string" && reply.providerMessageId.trim()) ||
+         (reply.ok === false && ['pre_accept_retryable', 'permanent'].includes(reply.failureKind)))) return reply
+  } catch {
+    // Reconcile the original idempotency key before any further attempt.
+  }
+  return { ok: false, provider: adapter.name, failureKind: 'unknown' }
+}
+
 export async function sendWithSafeFailover(
   payload: NormalizedEmailPayload,
   primary: EmailProviderAdapter,
   secondary: EmailProviderAdapter,
-  breaker: CircuitBreakerState
+  breaker: CircuitBreakerState,
+  priorOutcome: 'fresh' | 'unknown',
+  mayDispatch: (payload: NormalizedEmailPayload, provider: string) => Promise<boolean>
 ): Promise<ProviderSendResult> {
+  if (priorOutcome !== 'fresh' || !payload.idempotencyKey.trim()) {
+    return { ok: false, provider: primary.name, failureKind: 'unknown' }
+  }
   if (!breaker.isOpen(primary.name)) {
-    const first = await primary.send(payload);
+    if (!await mayDispatch(payload, primary.name)) {
+      return { ok: false, provider: primary.name, failureKind: 'suppressed' }
+    }
+    const first = await attempt(primary, payload);
     if (first.ok) {
       breaker.recordSuccess(primary.name);
       return first;
     }
-    if (first.failureKind === 'ambiguous_timeout' || first.failureKind === 'permanent_4xx') {
+    if (first.ok !== false || first.failureKind !== 'pre_accept_retryable') {
       // Do NOT blindly dispatch to secondary on ambiguous timeout (duplicate risk) or invalid recipient 4xx
       return first;
     }
@@ -67,7 +82,10 @@ export async function sendWithSafeFailover(
   }
 
   // Primary breaker is OPEN or failed deterministically before acceptance -> route to secondary
-  const fallback = await secondary.send(payload);
+  if (!await mayDispatch(payload, secondary.name)) {
+    return { ok: false, provider: secondary.name, failureKind: 'suppressed' }
+  }
+  const fallback = await attempt(secondary, payload);
   if (fallback.ok) {
     breaker.recordSuccess(secondary.name);
   }
@@ -101,7 +119,7 @@ A fintech platform configures Amazon SES as primary and Postmark as passive fail
 
 ## 9. Testing & Verification
 - Chaos-test the failover adapter in unit/integration tests:
-  1. Primary returns `503` -> secondary invoked and succeeds.
+  1. Primary proves retryable non-acceptance -> secondary invoked and succeeds.
   2. Primary throws `ambiguous_timeout` -> secondary is **NOT** invoked (prevents duplicate email).
   3. Primary returns `422 invalid recipient` -> secondary is **NOT** invoked.
 - Run DNS alignment check (`email_deliverability_verifier.py --check-dns`) against BOTH primary and secondary `Return-Path`/DKIM configurations before launch.

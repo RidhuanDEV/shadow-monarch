@@ -24,7 +24,7 @@ ROWS = [{"id": "1", "status": "PAID"}, {"id": "2", "status": "PENDING"}]
 
 
 def drift(filtered: list[dict[str, str]], unfiltered: list[dict[str, str]] = ROWS) -> str:
-    evidence = {"param": "status", "expected_value": "PAID", "unfiltered_rows": unfiltered, "filtered_rows": filtered}
+    evidence = {"dataset_revision":"rev1", "single_tenant":True, "param": "status", "expected_value": "PAID", "unfiltered_rows": unfiltered, "filtered_rows": filtered}
     return str(uat_evidence_verifier.check_param_effect(evidence)["status"])
 
 
@@ -35,7 +35,25 @@ class BatchUatAndParamDriftTests(unittest.TestCase):
         incomplete = uat_evidence_verifier.reconcile_batch(["FR-01", "FR-02"], {"FR-01": "PASS"})
         self.assertEqual((incomplete["signoff_ready"], incomplete["missing"]), (False, ["FR-02"]))
         ready = uat_evidence_verifier.reconcile_batch(["FR-01", "FR-02"], {"FR-01": "PASS", "FR-02": "PASS"})
-        self.assertTrue(ready["signoff_ready"])
+        self.assertFalse(ready["signoff_ready"])
+        self.assertTrue(ready["rtm_complete"])
+        subject = dict(environment="test", release_sha="a"*40, artifact_ref="sha256:" + "b"*64)
+        def status(**extra):
+            return uat_evidence_verifier.reconcile_batch(["A"], {"A":"PASS"}, {**subject, **extra})["status"]
+        owner = dict(**subject, accepted=True, by="owner")
+        self.assertEqual(status(open_defects=["Critical"], owner_acceptance=owner), "REJECT_REVISE")
+        self.assertEqual(status(open_defects=[]), "PENDING_OWNER_ACCEPTANCE")
+        self.assertEqual(status(open_defects=[], owner_acceptance=owner), "SIGNOFF_READY")
+        self.assertEqual(drift([dict(ROWS[0], id="wrong")]), "FAIL_IDENTITY_MEMBERSHIP")
+        self.assertEqual(drift(ROWS[:1], ROWS[:1]), "INSUFFICIENT_DISCRIMINATING_FIXTURE")
+
+    def test_snapshot_and_scope(self):
+        check = uat_evidence_verifier.check_param_effect
+        case = dict(param="status", expected_value="VOID", expect_empty=True, single_tenant=True,
+                    unfiltered_rows=ROWS, filtered_rows=[], dataset_revision="r1")
+        self.assertEqual(check(case)["status"], "VERIFIED")
+        for key, value in (("dataset_revision", None), ("single_tenant", False), ("offset", 1), ("tenant_id", "x")):
+            self.assertNotEqual(check(dict(case, **{key:value}))["status"], "VERIFIED")
 
     def test_vacuous_or_malformed_evidence_never_signs_off(self) -> None:
         for expected, results in (([], {}), ([], {"FR-01": "PASS"}), ("FR-01", {"FR-01": "PASS"}),

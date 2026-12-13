@@ -1,7 +1,7 @@
 # 02. AI/LLM Token Economics, Prefix Prompt Caching & Thinking/Output Token Caps
 
 ## 1. Purpose & Activation Conditions
-Use this playbook when estimating, auditing, or optimizing production **LLM, RAG, and AI Agent token costs**. Unbounded reasoning/thinking tokens and cache-busting dynamic prompt prefixes routinely inflate production AI bills by **`5x–15x`** without improving answer quality—and violate **`OWASP LLM06:2026` (Unbounded Consumption)**.
+Use this playbook for LLM token estimates, route limits and prefix reuse. Bound usage per request and over the billing period.
 
 Activate this playbook when:
 - Calculating monthly LLM API spend across input tokens, cached prefix discounts, visible output tokens, and hidden reasoning/thinking tokens (`finops_cost_auditor.py --estimate-llm`).
@@ -14,18 +14,15 @@ Activate this playbook when:
 - Note: A standalone LLM token-cost estimate needs **ZERO** Kubernetes cluster audit — keep scope right-sized!
 
 ## 3. Technical Principles & Constraints
-1. **Billing Reality: Thinking / Reasoning Tokens Are Billed at the Output Rate**:
-   On frontier reasoning models (Gemini thinking, Claude extended thinking, OpenAI o-series/GPT-5), hidden internal thinking tokens ($T_{\text{think}}$) are billed at the **Output Token rate** ($R_{\text{out}}$, typically `3x–6x` higher than $R_{\text{in}}$):
-   $$\text{Monthly Cost} = 30 \times N_{\text{calls/day}} \times \left[ \frac{T_{\text{in}}(1 - h)R_{\text{in}} + T_{\text{in}} h R_{\text{in}}(1 - d_{\text{cache}}) + (T_{\text{out}} + T_{\text{think}})R_{\text{out}}}{10^6} \right]$$
-   Omitting $T_{\text{think}}$ from FinOps models causes `2x–5x` invoice shocks on launch week!
-2. **Prefix Prompt Caching Discipline (`75%–95%` Input Discount)**:
+1. **Map the billing buckets before adding costs.** Use `--normalized-usage usage.json` with currency, billing_period, provider_model, rate_source and effective_date. Supply uncached_input and cached_read separately. Add cache_write_by_ttl counts by duration. Use either visible_output plus reasoning_output, or billed_output_total. Supply rates_per_1m per bucket, including `write_5m` for a `5m` write bucket. The estimator sums count × rate / 1,000,000 and blocks unknown tariffs. Reconcile storage charges separately.
+2. **Prefix Prompt Caching Discipline (provider-specific rates)**:
    - Place **100% static content FIRST** in every request: `[System Prompt] -> [Stable Tool Definitions] -> [Shared Few-Shot / Reference Docs]`.
    - Place **all dynamic per-request variables LAST** (inside the user turn): `current_timestamp`, `request_id`, `user_id`, random UUIDs, or live RAG chunks.
-   - Injecting `datetime.now()` or `Date.now()` into the system prompt prefix invalidates the KV/prefix cache on **100% of calls**, immediately destroying `75%–95%` cached input savings!
-3. **Mandatory Output & Thinking Token Caps (`OWASP LLM06:2026` Unbounded Consumption)**:
+   - A changing prefix can reduce cache reuse. Compare observed cached tokens and write charges before forecasting savings.
+3. **Mandatory Output & Thinking Token Caps (`OWASP LLM10:2025` Unbounded Consumption)**:
    - Every production LLM route MUST set explicit `max_output_tokens` / `max_completion_tokens` AND bounded `thinking_budget` (or `reasoning_effort`) matched to route complexity, plus hard loop-iteration caps on tool-calling agents (`max_steps <= 6–10`).
 4. **5 High-Leverage Token Cost Levers**:
-   1. **Prefix Prompt Caching** (static prefix -> `75%–95%` off cached input).
+   1. **Prefix Prompt Caching** (verify actual cached input rates).
    2. **Output & Thinking Caps** (prevents runaway reasoning loops).
    3. **Complexity-Based Model Routing** (frontier reasoning for planning/RCA; fast workhorse/flash models for extraction, classification, and formatting — often `5x–20x` cheaper).
    4. **Deterministic Short-Circuiting** (regex, SQL, BM25, schema validators run FIRST at `$0.00`; invoke an LLM only when deterministic logic cannot resolve the query).
@@ -94,7 +91,7 @@ export function buildCacheSafeMessages(
 **Impact:** Moving the timestamp to the user message (`84%` cache hit rate), capping thinking tokens (`0` for FAQ tier, `1,500` for escalations), and routing 75% of queries to a fast workhorse model slashed spend from **`$14,800/mo` -> `$2,650/mo` (`-82%`)** while cutting `p95` latency by `1.9s` with zero drop in `/shadow-eval` faithfulness score.
 
 ## 8. Failure Modes & Edge Cases
-- **WRONG (Injecting `Date.now()`, `uuid()`, or per-user memory into the top of `system_prompt` and leaving `max_output_tokens` unset):** Permanently busts prefix KV caching (`0%` hit rate) and invites `OWASP LLM06:2026` Unbounded Consumption runaway token exhaustion attacks.
+- **WRONG (Injecting `Date.now()`, `uuid()`, or per-user memory into the top of `system_prompt` and leaving `max_output_tokens` unset):** Permanently busts prefix KV caching (`0%` hit rate) and invites `OWASP LLM10:2025` Unbounded Consumption runaway token exhaustion attacks.
   **RIGHT:** Freeze static instructions/tools at the top of the prompt, append dynamic timestamps/user state at the end, and enforce strict `max_output_tokens`, `maxThinkingTokens`, and `maxAgentSteps` per route.
 - **WRONG (Re-ordering tool JSON keys dynamically on every request via unsorted dict iteration):** Silently changes prefix byte hash and invalidates prompt caching across worker replicas.
   **RIGHT:** Serialize tool schemas deterministically (`sort_keys=True`) at process startup.
@@ -104,13 +101,25 @@ export function buildCacheSafeMessages(
 - Verify any model-tier downgrade or thinking-budget reduction against an offline golden dataset (`/shadow-eval`) before rolling out to 100% of users.
 
 ## 10. Operational Considerations
-- Log `prompt_tokens`, `cached_input_tokens`, `output_tokens`, `thinking_tokens`, `model_id`, and `route_tier` as structured metrics (`/shadow-observe`) so cache-hit-rate drops (`< 60%`) trigger immediate FinOps alerts before month-end billing surprises!
+- Record the provider-specific mapping to disjoint billing buckets. Keep raw prompts and sensitive content out of telemetry.
 
 ## 11. Authoritative References
-- **OWASP Top 10 for LLM Applications 2026** — *LLM06:2026 Unbounded Consumption* (`https://raw.githubusercontent.com/GenAI-Security-Project/GenAI-LLM-Top10/main/README.md`).
+- [OWASP LLM10:2025 Unbounded Consumption](https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/).
 - **FinOps Foundation** — *FinOps for AI* (`https://www.finops.org/`).
 - **Shadow FinOps Auditor** — [`../scripts/finops_cost_auditor.py`](../scripts/finops_cost_auditor.py).
 
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** `/shadow-finops` to build RAG hybrid search or LLM gateway retry plumbing — implement architecture in `/shadow-ai-eng` and quality benchmarks in `/shadow-eval`.
 - **Do NOT claim** exact provider savings without plugging verified current provider rates (`R_in`, `R_out`, `d_cache`) into `--estimate-llm` (rates evolve frequently).
+
+## Decision checks
+
+- MUST declare currency, billing period, provider/model, rate source, and rate effective date for cost estimates.
+- MUST distinguish request cache-hit rate from cached-token share and account for cache writes when applicable.
+- MUST NOT add reasoning tokens to an output total that already includes them.
+- MUST reject negative, non-finite, or internally inconsistent usage and rate inputs.
+- SHOULD reconcile normalized usage against a small actual billing sample before presenting invoice-level forecasts.
+
+## Offline verifier scope
+
+The USD scenario multiplies request hit rate by --cacheable-prefix-tokens, defaulting to the full prefix explicitly. Charge --cache-write-tokens separately at --cache-write-rate. When --output-includes-thinking is set, pass --thinking-tokens 0. Record --billing-days, --provider-model, --rate-source and --effective-date, then reconcile with billed input, cached reads, writes and output before using this for forecasts.

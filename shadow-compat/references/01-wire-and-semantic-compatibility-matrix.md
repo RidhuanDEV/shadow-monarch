@@ -89,3 +89,11 @@ A backend team cleaned up `/api/v1/invoices` by renaming `total_price` to `total
 
 ## 12. Limitations & When NOT to Use
 - Do NOT freeze internal private helper functions inside a single unexposed module under public API compatibility ceremony — reserve full Expand-Contract & versioning for externally consumed APIs, shared events, and persisted schemas.
+
+## Decision checks
+
+- MUST evaluate request and response compatibility directionally for explicit producer/consumer version pairs.
+- MUST reject null, unresolved, or unsupported contract evidence as INVALID_INPUT or NOT_MEASURED.
+- MUST treat request type changes and narrowed accepted values as breaking unless an explicit migration contract proves compatibility.
+- MUST distinguish deprecation from scheduled retirement; MUST NOT invent a Sunset date.
+- SHOULD use native OpenAPI, Protobuf, or GraphQL tooling for schemas outside the simplified verifier's supported model.

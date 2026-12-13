@@ -95,9 +95,9 @@ When someone asks how you got to the budget, walk them through the four steps. I
 
 The four steps reconcile the target to the surviving base, then convert the remaining ARR gap into retained new customers and acquisition cost. Keep existing-base and new-cohort retention separate so replacement revenue is neither omitted nor counted twice.
 
-### Required buffer
+### Experiment allocation within capacity
 
-**Always add 10–20% as "experimental budget"** on top of the formula output. CAC is the main dependency; if CAC comes in 50% higher than estimated, the cascading effect is missing the revenue goal. It is much cheaper to overestimate CAC than to underestimate it.
+Include experiments inside the total ceiling. If goal-based spend exceeds it, show the shortfall, a reduced plan and the additional funding requiring approval. CAC is the main dependency; if CAC comes in 50% higher than estimated, the cascading effect is missing the revenue goal. It is much cheaper to overestimate CAC than to underestimate it.
 
 The experimental budget also funds the experiments that find your next channel before your current one plateaus (see `growth-patterns.md` — channel S-curves).
 

@@ -8,15 +8,15 @@ Architect multi-tier **L1 (In-Process Bounded LRU)** + **L2 (Distributed Redis/V
 - Confirmed multi-tenant isolation model (`tenant_id` + optional `user_id` / `role_hash`) from `/shadow-auth`.
 
 ## 3. Technical Principles & Constraints
-- **Mandatory Key Naming Contract (`{env}:tenant_{tenantId}:{domain}:v{schemaVer}:{entityId}`):**
+- **Mandatory Key Naming Contract (`{env}:tenant:{tenantId}:{domain}:v{schemaVer}:{entityId}`):**
   - **Environment prefix (`prod:` / `staging:`):** Prevents accidental staging traffic from colliding with production if clusters share infrastructure.
-  - **Tenant & principal scope (`tenant_42:` or `public:`):** NEVER store tenant-specific or user-specific payloads under a global key (`orders:list`). If data depends on RBAC permissions, include the normalized permission/role scope hash too.
+  - **Tenant & principal scope (`tenant:42:` or `public:`):** NEVER store tenant-specific or user-specific payloads under a global key (`orders:list`). If data depends on RBAC permissions, include the normalized permission/role scope hash too.
   - **Schema version (`v1:`, `v2:`):** Rolling deploys where `v2` expects a new JSON field will crash or corrupt `v1` pods if both share the same unversioned key. Bump `v2` in the key prefix for instant zero-downtime cache isolation across deploys!
 - **Cache-Aside + Delete-on-Write (Commit DB First!):**
   - Read path: Check L1 -> Check L2 Redis -> Query DB -> Populate L2 (with `EX` + jitter) -> Populate L1.
   - Write path: **1. Commit DB transaction FIRST -> 2. `DEL` Redis key (never `SET` before DB commit, and prefer `DEL` over `SET` to avoid concurrent write-order race conditions!) -> 3. Publish tiny key-invalidation event (if using L1 across replicas).**
 - **Strict L1 In-Process Bounds:** NEVER use an unbounded `new Map()` in Node.js/Python/Go as a cache! Every L1 cache MUST enforce `maxEntries` (LRU/TinyLFU eviction) and a short `ttlSec` (`5–60s`), reserved strictly for ultra-hot, small, read-mostly objects (JWKS public keys, tenant feature flags, static lookup tables).
-- **Zero Blocking Production Commands:** NEVER execute `KEYS *`, `FLUSHDB`, or `FLUSHALL` in production Redis (Redis is single-threaded — `KEYS *` over 2M keys freezes the entire cluster for seconds and trips every service's timeouts!). Use explicit key `UNLINK`, **Generation/Namespace Version Counters** (increment `tenant_42:orders:gen` to logically invalidate 10,000 list keys in O(1)!), or bounded `SCAN`.
+- **Zero Blocking Production Commands:** NEVER execute `KEYS *`, `FLUSHDB`, or `FLUSHALL` in production Redis (Redis is single-threaded — `KEYS *` over 2M keys freezes the entire cluster for seconds and trips every service's timeouts!). Use explicit key `UNLINK`, **Generation/Namespace Version Counters** (increment `tenant:42:orders:gen` to logically invalidate 10,000 list keys in O(1)!), or bounded `SCAN`.
 - **Eviction Policy & Graceful Fallback:** Configure dedicated Redis cache instances with `maxmemory` + `maxmemory-policy allkeys-lru` or `allkeys-lfu` (NEVER share the same Redis eviction pool between ephemeral cache keys and durable BullMQ queues — `allkeys-lru` will silently evict your job queues!). Wrap Redis calls in tight timeouts (`50–150ms`) + circuit breaker so a Redis blip degrades gracefully to DB (with shedding) rather than crashing requests with 500s.
 
 ## 4. Architecture & Implementation
@@ -31,16 +31,41 @@ export interface RedisLike {
 
 export interface CacheKeyParts {
   readonly env: 'prod' | 'staging' | 'dev'
-  readonly tenantId: string // use 'public' ONLY for verified non-tenant data
+  readonly tenantId: string // from authenticated context, including literal tenant 'public'
   readonly domain: string
   readonly schemaVersion: number
   readonly entityId: string
+  readonly principal: string
+  readonly permissionRevision: string
+  readonly epoch: string
 }
 
 export function buildVersionedCacheKey(parts: CacheKeyParts): string {
-  const clean = (segment: string): string => segment.replace(/[^a-zA-Z0-9._-]/g, '_')
-  const scope = parts.tenantId === 'public' ? 'public' : `tenant_${clean(parts.tenantId)}`
-  return `${parts.env}:${scope}:${clean(parts.domain)}:v${parts.schemaVersion}:${clean(parts.entityId)}`
+  function encode(segment: string): string {
+    if (typeof segment !== 'string' || !segment.length || segment.length > 256) throw new Error('invalid ID')
+    return encodeURIComponent(segment)
+  }
+  if (!Number.isSafeInteger(parts.schemaVersion) || parts.schemaVersion < 1) throw new Error('invalid version')
+  return [encode(parts.env), 'tenant', encode(parts.tenantId), encode(parts.domain),
+    'v' + parts.schemaVersion, encode(parts.principal), encode(parts.permissionRevision),
+    encode(parts.epoch), encode(parts.entityId)].join(':')
+}
+
+export interface EpochStore {
+  readPrimary(key: string): Promise<string | null>
+  setIfAbsent(key: string, value: string): Promise<void>
+  replace(key: string, value: string): Promise<void>
+}
+
+export async function captureEpoch(store: EpochStore, key: string): Promise<string | null> {
+  const current = await store.readPrimary(key)
+  if (current) return current
+  await store.setIfAbsent(key, crypto.randomUUID())
+  return store.readPrimary(key)
+}
+
+export async function invalidate(store: EpochStore, key: string): Promise<void> {
+  await store.replace(key, crypto.randomUUID())
 }
 
 export class BoundedL1Cache<T> {
@@ -86,15 +111,16 @@ export class BoundedL1Cache<T> {
 }
 ```
 
-### O(1) Namespace Generation Invalidation Pattern (Zero `KEYS *`)
-When a tenant has 200 cached filtered list pages (`orders:list:page=1&status=paid`, `page=2...`), deleting them with `KEYS *orders:list*` stalls Redis. Instead:
-1. Read `gen = await redis.get("prod:tenant_42:orders:v1:gen") ?? "1"`.
-2. Build list cache key incorporating `gen`: `prod:tenant_42:orders:v1:g${gen}:p1_paid`.
-3. On any order mutation (after DB commit), simply call `await redis.incr("prod:tenant_42:orders:v1:gen")` (`O(1)` atomic!) — all old paginated keys become unreachable instantly and expire naturally via their finite TTL!
+### Constant-time namespace invalidation
+
+1. Read the epoch on the primary. If absent, attempt `SET namespace <fresh cryptographic UUID> NX`, then read the winner. On another miss, empty token or exception bypass cache. Retry invalidation failures from the outbox. Public data needs a separate trusted builder and prefix. Private keys include encoded principal and permission revision.
+2. Capture that token *before* reading fresh state. Include it in every page key (also L1 and singleflight), only fill that original key with finite TTL. Recheck on return if the contract requires it.
+3. After commit deliver a durable outbox invalidation. Replace the token with a fresh random value on **each attempt**, even duplicate delivery. On failover or restore fence readers and rotate a global epoch before resuming. Pub/sub alone can miss invalidations. Bound stale fills by read deadline plus TTL, monitor outbox lag and use authoritative reads for strict read-after-write.
+
 
 ## 5. Platform/Vendor Variations
 - **Redis 7.x / Valkey 8.x:** Prefer non-blocking `UNLINK` over `DEL` for large hash/JSON values (`> 64KB`) so memory reclamation happens on a background thread; use Redis Cluster hash tags (`{tenant_42}`) when executing multi-key `MGET`/`EVAL` Lua scripts so all keys for one tenant hash to the same slot.
-- **Dedicated Cache vs Durable State Redis:** Run **two separate Redis instances/databases** — Cache instance (`allkeys-lfu`, persistence disabled `save ""` / `appendonly no` for speed) vs Queue/Session/Lock instance (`noeviction`, AOF enabled).
+- **Dedicated Cache vs Durable State Redis:** Run **independently configured instances or services (logical DB numbers share memory and eviction policy)** — Cache instance (`allkeys-lfu`, persistence disabled `save ""` / `appendonly no` for speed) vs Queue/Session/Lock instance (`noeviction`, AOF enabled). Specify replication, backup and recovery guarantees independently.
 - **Multi-Replica L1 Coherency:** If using L1 across 6 pods, subscribe to Redis Pub/Sub invalidation channels (or Valkey/Redis Client-Side Tracking) OR restrict L1 strictly to data tolerating `<= 15s` staleness (e.g., JWKS keys, public tier rates).
 
 ## 6. Decision Matrix & Trade-Offs
@@ -103,11 +129,14 @@ When a tenant has 200 cached filtered list pages (`orders:list:page=1&status=pai
 | :--- | :--- | :--- | :--- | :--- |
 | **L1 Bounded LRU (`5–30s` TTL)** | Eventual across pods | `< 0.05ms` | Safe ONLY with `maxEntries` | JWKS keys, tenant plan flags, tiny lookup maps |
 | **L2 Redis Cache-Aside + `UNLINK` on Write** | High (near-immediate post-commit) | `0.5–2ms` | Safe with `allkeys-lfu` + TTL | Entity details, user profiles, dashboard aggregates |
-| **O(1) Generation Counter Prefix** | Immediate logical purge | `+1` fast `GET` | Safe (old keys expire via TTL) | Paginated/filtered lists without `KEYS *` |
+| **Random epoch prefix** | Rotates after outbox delivery | `+1` fast `GET` | Safe (old keys expire via TTL) | Paginated/filtered lists without `KEYS *` |
 | **Write-Through to Redis Before DB Commit** | **BROKEN on rollback** | Medium | High stale-corruption risk | **AVOID** — always commit DB first! |
 
 ## 7. Real Production Scenario
-A B2B ERP deployed an order-list Redis cache under key `orders:list:page=1` and ran `KEYS orders:list:*` on every order save. Within 2 hours, two severe incidents struck simultaneously: Tenant B saw Tenant A's invoices in production, and Redis latency spiked to `4.2s` during bulk imports because `KEYS` froze the single-threaded event loop. Migrating to `prod:tenant_{id}:orders:v2:g{gen}:...` with `INCR` generation invalidation and blocking unpartitioned keys via `cache_policy_verifier.py` eliminated both cross-tenant leaks and Redis stalls permanently.
+An order listing cached without a tenant can leak invoices between accounts.
+Use authenticated tenant keys and rotate the list epoch after a committed update.
+Hold a reader across rotation and verify its late fill only writes the old epoch.
+The static policy checker cannot demonstrate this interleaving.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG:** Deleting Redis cache *before* committing the SQL transaction (a concurrent reader immediately repopulates Redis with the *old* uncommitted row, leaving stale data stuck until TTL expires!).

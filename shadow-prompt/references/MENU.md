@@ -17,10 +17,10 @@ berkas (misalnya `shadow-ai-eng:16`) atau nama tanpa `.md` (misalnya `shadow-idd
 - Pemasaran dan pencarian | next: A4
 
 ## A1 | single | Pekerjaan UI yang mana?
-- Rancang alur dan wireframe | load: shadow-design | next: CLIENT
-- Buat atau ubah komponen dan halaman | load: shadow-frontend, antislop-ui, modern-web-guidance | next: CLIENT
-- Rapikan tampilan dan versi HP | load: antislop-ui, antislop-layoutmobile | next: CLIENT
-- Aksesibilitas | load: shadow-accessibility, antislop-human | next: CLIENT
+- Rancang alur dan wireframe | load: shadow-design | next: UICLIENT
+- Buat atau ubah komponen dan halaman | load: shadow-frontend, antislop-ui, modern-web-guidance | next: UICLIENT
+- Rapikan tampilan dan versi HP | load: antislop-ui, antislop-layoutmobile | next: UICLIENT
+- Aksesibilitas | load: shadow-accessibility, antislop-human | next: UICLIENT
 
 ## A2 | single | Konten yang mana?
 - Teks antarmuka | load: antislop-copywriting
@@ -150,8 +150,13 @@ berkas (misalnya `shadow-ai-eng:16`) atau nama tanpa `.md` (misalnya `shadow-idd
 - Modernisasi sistem lama | load: shadow-modernize
 - Portofolio TI instansi atau enterprise | load: shadow-ea | next: CLIENT
 
-## CLIENT | single | Untuk siapa hasilnya?
+## UICLIENT | single | Untuk siapa tampilan ini?
 - Instansi pemerintah | load: shadow-idds | refs: shadow-idds:setup, shadow-idds:components | next: RISK
+- Perusahaan swasta | next: RISK
+- Produk internal atau pribadi | next: RISK
+
+## CLIENT | single | Untuk siapa hasilnya?
+- Instansi pemerintah | next: RISK
 - Perusahaan swasta | next: RISK
 - Produk internal atau pribadi | next: RISK
 

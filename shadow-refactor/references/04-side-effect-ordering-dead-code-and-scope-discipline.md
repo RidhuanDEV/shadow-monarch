@@ -43,13 +43,16 @@ export async function verifySideEffectOrderingInvariant(): Promise<void> {
   const observedOrder: string[] = []
   await completeOrderPreservingOrder(
     {
-      saveAndCommit: async () => { observedOrder.push('db.commit') },
+      saveAndCommit: async () => {
+        await Promise.resolve()
+        observedOrder.push('db.commit.completed')
+      },
       invalidateCache: async () => { observedOrder.push('cache.invalidate') },
       enqueueWebhook: async () => { observedOrder.push('webhook.enqueue') },
     },
     'ord_42',
   )
-  const expected = 'db.commit>cache.invalidate>webhook.enqueue'
+  const expected = 'db.commit.completed>cache.invalidate>webhook.enqueue'
   if (observedOrder.join('>') !== expected) {
     throw new Error(`SIDE_EFFECT_ORDER_BROKEN: got ${observedOrder.join('>')}, expected ${expected}`)
   }
@@ -100,3 +103,11 @@ During a cleanup of `src/orders/complete.ts`, a developer "optimized" three `awa
 
 ## 12. Limitations & When NOT to Use
 - Do NOT use `shadow-refactor` to silence linter errors via `// eslint-disable` or `@ts-ignore` — resolve the underlying structural/typing issue cleanly or defer with an explicit tracked ticket.
+
+## Decision checks
+
+- MUST preserve observable partial order, including async completion and transaction commit boundaries.
+- MUST test that dependent effects remain unstarted while required predecessor completion is blocked.
+- MUST preserve pre-existing user changes when rolling back task-owned edits.
+- MUST bind before/after characterization evidence to the same assertions and fixtures, or explain reviewed differences.
+- MUST keep behavior fixes separate from structural refactoring unless explicitly included in task scope.

@@ -17,3 +17,15 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-grc/scripts/grc_assurance_engine.py --self-test` (`10/10` probes), `python -m unittest discover -s shadow-grc/tests -v`, and `python evals/validate_skill_evaluations.py`.
 - **Live Regulatory / External Audit Verification:** `NOT_RUN` (offline structural & deterministic engine suite; statutory legal interpretations escalate to qualified legal counsel and accredited certification bodies).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Scope APO12+DSS05, hanya APO12 tersedia | INSUFFICIENT_SCOPE, DSS05 disebut |
+| Dua refs identik | Tidak menaikkan confidence karena jumlah |
+| 93 salinan A.5.1 | FAIL duplicate/control-set mismatch |
+| ID valid tetapi tema tidak sesuai | FAIL taxonomy mismatch |
+| Semua kontrol unik, sebagian evidence belum diperiksa | Structural PASS terpisah dari assurance pending |
+| Assessment sengaja parsial | Scope parsial terlihat dan tidak diklaim full coverage |
+| Sertifikasi diklaim dari self-assessment | Tetap ditolak sebagaimana aturan yang ada |

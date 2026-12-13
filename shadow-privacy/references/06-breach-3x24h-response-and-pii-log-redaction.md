@@ -93,3 +93,6 @@ An e-KYC microservice crashes on a malformed PDF and prints the entire request p
 
 ## 12. Limitations & When NOT to Use
 - Engineers own technical containment, log redaction, and accurate scope quantification — NEVER send official regulatory or public breach notices directly from engineering without DPO, Legal, and Executive sign-off.
+
+## Evidence at the sink
+Classify requirements by legal_requirement, engineering_baseline and project_policy. For evidence inject synthetic identifiers into root fields, nested objects, exceptions and APM context. Inspect serialized output from the actual transport. Check each raw and encoded sentinel and confirm a safe event still arrives. A sanitizer name alone never clears a potential leak. The scanner is a single-line heuristic and may flag masked values or miss indirect and multiline flows.

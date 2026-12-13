@@ -19,7 +19,7 @@ Use this skill during development or at **SDLC Stage 4 (Verification Gate)** to 
 ## 1. The 7 Mandatory Quality Checks
 
 ### 1. Strict Compiler & Type Safety Gate (`0 Errors`, `0 Warnings`)
-- **TypeScript**: Verify `tsc --noEmit` passes with zero errors, zero `any`, zero `as Type` / `<Type>` / `!` typecasting, and zero `@ts-ignore` / `@ts-expect-error`.
+- **TypeScript**: Verify `tsc --noEmit` passes with zero errors, zero `any`, zero `as Type` / `<Type>` / `!` typecasting, and no production compiler suppressions.
 - **Python**: Verify `ruff check .` and `mypy` / `pyright` pass cleanly.
 - **Go / Rust / Java / PHP / .NET**: Verify native compiler and static analyzers (`golangci-lint`, `cargo clippy`, `phpstan`) report zero issues.
 
@@ -96,3 +96,23 @@ When asked to review code or a PR, report findings ordered by severity:
 | Skill Evaluation Harness (`validate_skill_evaluations.py`), Baseline Regression & Non-Compensatory Safety Gates | [references/skill-evaluation-and-regression-gates.md](references/skill-evaluation-and-regression-gates.md) |
 
 Graded specialist scenarios live in [evaluations.md](evaluations.md) (6 scenarios).
+
+## Decision checks
+
+- MUST declare the comparison base, head revision, and actual scanned file set for a quality scan.
+- MUST NOT promote an empty scan or a single static scanner result to VERIFIED-LOCAL readiness.
+- MUST aggregate readiness only from required checks with executed, revision-bound evidence.
+- MAY allow documented @ts-expect-error assertions in dedicated negative type tests when the compiler verifies them.
+- MUST reject unexplained production suppressions and stale unused directives.
+
+For CI use --base BASE --head HEAD on the clean checked-out head. Local
+working-tree and --files paths are relative to --repo. A static scan alone
+cannot establish readiness. Match the required lint, typecheck and test
+receipts against the same revision and file hashes. Missing checks stay NOT_RUN.
+
+The sole compiler exception is a documented // @ts-expect-error: reason
+in tests/ or type-tests/ with a negative.test.ts filename or .negative.test.ts
+suffix. Supply --compiler-receipt from a trusted CI producer. Its JSON must
+include compiler "tsc", executed true, integer exit_code 0, full head SHA and
+files mapping checked repository paths to SHA-256 hex digests. Include only
+inputs actually compiled. Never trust receipts supplied by the patch author.

@@ -73,3 +73,7 @@ Use these 9 graded real-world scenarios to evaluate whether an agent executing `
   - [ ] Halts abuse/bot signup vector or rolls back broken template/DKIM config immediately before draining retries.
   - [ ] Prevents `DLQ` replay storm by filtering suppressed `email_hmac` entries and pacing replay throughput.
   - [ ] Closes with blameless RCA (`/shadow-maintain`) + automated CI gate (`email_deliverability_verifier.py`).
+
+## Regression scenario
+
+Count secondary calls after missing kind, unknown timeout, confirmed pre-accept rejection and a previously unknown attempt with open breaker. Expect 0, 0, 1 and 0. Recheck consent between attempts. A list opt-out permits a requested reset when no safety block exists.

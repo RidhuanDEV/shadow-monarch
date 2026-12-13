@@ -50,13 +50,13 @@ Activate this playbook when:
    - **TLS cert expired**: Check `openssl s_client -connect app.example.go.id:443 -servername app.example.go.id </dev/null 2>/dev/null | openssl x509 -noout -dates` and renew via Certbot/ACME.
 ```
 
-### Warranty Scope & Escalation Matrix
+### Illustrative warranty scope subject to signed coverage, SLA and approval authority
 | Ticket Category | Covered Under Warranty? | Target SLA & Handling Path |
 | :--- | :--- | :--- |
 | **Functional / security deviation from signed SRS/UAT baseline** | **YES (Warranty Defect)** | Handled under `/shadow-maintain` (`SEV1 < 15m` ack, `SEV2 < 30m` ack) |
 | **Waived Minor (`SEV4`) punch-list item listed on BAST Annex** | **YES (Committed Punch-List)** | Closed within agreed post-BAST remediation window |
 | **New report, new role, or uncontracted third-party integration** | **NO (Out of Warranty)** | Logged & routed to `/shadow-pmo` Paid CR governance |
-| **Client-side OS/network outage or unapproved manual DB edits** | **NO (Best-Effort Support)** | Advisory assistance; formal incident remediation scoped separately |
+| **Client OS, network or manual change incident** | Pending review of managed operations and exclusions | Record signed clause, affected service and approving authority before triage |
 
 ## 5. Platform / Vendor Variations
 - **Indonesian Public Sector (`BA Pelatihan` & `Manual Book`)**: Include formal **Berita Acara Pelatihan (ToT)** attendance list, role-specific training syllabus, and Bahasa Indonesia screenshots matching the live deployed UI labels cleanly (`templates/16_MANUAL.md`).

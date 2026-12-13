@@ -24,7 +24,7 @@ Integrates with the shared foundation [`shadow-monarch/reference/CONSULTING-INTE
    - Model `CAPEX` + recurring multi-year `OPEX` (cloud/hosting, licensing, FX sensitivity, annual renewal uplift, VAPT/audit, support, contingency), `NPV`, and **Commercial Margin / Milestone Cashflow** (`Man-Month` utilization, overhead, PPN).
 4. **Indonesian Procurement Boundary (`Perpres 46 Tahun 2025`)**:
    - Strictly separate **Provider Commercial Estimate (`RAB` / `BoQ`)** from **Official `HPS` (`Harga Perkiraan Sendiri`)** which may ONLY be established by an authorized **PPK / PA / KPA**.
-   - Validate **PDN / TKDN** priority (`Pasal 66`) and minimum **40% domestic UMKK** allocation (`Perpres 46/2025`), citing price evidence sources (`e-Katalog`, vendor quotes, SSH/SBU).
+   - Separate domestic product evidence from supplier qualification. Verify applicability, obligated entity, denominator, period and dated pricing with the procurement owner. Provider CAPEX shares are internal scenarios only.
 
 ---
 
@@ -60,3 +60,13 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 **Our rules win.** US-style contract review. It is not legal advice; Indonesian procurement rules in this skill come first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
 
 - [anthropic-review-contract](references/external-upstreams/anthropic-review-contract/SKILL.md) from `anthropics/knowledge-work-plugins`
+
+## Decision checks
+
+- MUST separate provider estimates, internal targets and statutory procurement assessments.
+- MUST identify the obligated entity and correct denominator before applying a regulatory percentage.
+- MUST keep supplier qualification and domestic-product evidence as separate facts.
+- MUST evaluate required failover capacity explicitly before claiming workload availability under failure.
+- MUST register every default parameter as an assumption with provenance and confidence.
+- MUST NOT report zero unverified assumptions merely because the caller omitted the assumptions array.
+- SHOULD require dated tax and pricing bases rather than silently applying universal defaults.

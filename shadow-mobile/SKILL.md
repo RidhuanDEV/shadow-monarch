@@ -40,11 +40,11 @@ Grounded in authoritative standards and platform rules indexed in the `## Refere
 
 ### Gate 3: Google Play Console & Android Build Readiness
 - Build signed **Android App Bundle (`.aab`)** with Play App Signing; verify `targetSdkVersion` meets current Google Play minimum API level policy.
-- Verify 16 KB ELF alignment for native `.so` libraries on Android 15+ devices (`NDK r27+` / AGP 8.5.1+).
+- Verify 16 KB ELF alignment for native `.so` libraries on Android 15+ devices (`NDK r28+` / AGP 8.5.1+).
 - Never hardcode `storePassword`, `keyPassword`, or `.jks`/`.p12` credentials in `build.gradle` or Git — load exclusively from CI secrets/environment variables.
 
 ### Gate 4: Verified Deep Linking (Universal Links & App Links)
-- **iOS Universal Links**: Serve signed `/.well-known/apple-app-site-association` over HTTPS (`200 OK`, no redirects, `application/json`).
+- **iOS Universal Links**: Serve JSON at `/.well-known/apple-app-site-association` over HTTPS (`200 OK`, no redirects, `application/json`).
 - **Android App Links**: Serve `/.well-known/assetlinks.json` containing the exact Play App Signing **SHA-256** fingerprint (`adb shell pm get-app-links`).
 
 ### Gate 5: Mobile E2E & Crash-Free Gate
@@ -74,7 +74,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | :--- | :--- |
 | OWASP MASVS v2.1.0 (`STORAGE`, `CRYPTO`, `AUTH`, `NETWORK`, `PLATFORM`, `CODE`), Rotatable SPKI Pinning & Merged Manifest Checks | [references/01-owasp-masvs-v21-storage-crypto-network-platform.md](references/01-owasp-masvs-v21-storage-crypto-network-platform.md) |
 | iOS App Store Compliance, `PrivacyInfo.xcprivacy` (`ITMS-91053`), ATS, Sign in with Apple & Server-Verified App Attest | [references/02-ios-app-store-privacy-manifest-and-app-attest.md](references/02-ios-app-store-privacy-manifest-and-app-attest.md) |
-| Google Play Console `.aab`, 16 KB ELF Page Alignment (`NDK r27+`), Signing Hygiene & Server-Verified Play Integrity API | [references/03-android-play-console-16kb-signing-and-integrity.md](references/03-android-play-console-16kb-signing-and-integrity.md) |
+| Google Play Console `.aab`, 16 KB ELF Page Alignment (`NDK r28+`), Signing Hygiene & Server-Verified Play Integrity API | [references/03-android-play-console-16kb-signing-and-integrity.md](references/03-android-play-console-16kb-signing-and-integrity.md) |
 | Verified Universal Links / App Links (`AASA` / `assetlinks.json`), In-Place Upgrade Migrations & Maestro/Detox E2E | [references/04-deep-links-upgrade-migrations-and-maestro-e2e.md](references/04-deep-links-upgrade-migrations-and-maestro-e2e.md) |
 | Automated Mobile MASVS & Store Release Gate Auditor | [scripts/mobile_release_gate.py](scripts/mobile_release_gate.py) (`python shadow-mobile/scripts/mobile_release_gate.py --self-test`) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |

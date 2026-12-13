@@ -11,7 +11,7 @@ Prevent false bottleneck diagnoses by separating **generator pressure**, **netwo
 - **Never Average Percentiles (`p95`/`p99`):** The arithmetic mean of route A's `p95` (`100ms`) and route B's `p95` (`900ms`) is mathematically meaningless (`500ms` is NOT the combined `p95`). Always aggregate raw latency histograms (`HdrHistogram` / Prometheus buckets) or report per-route/cohort percentiles separately alongside sample counts (`N`).
 - **Discard Warm-Up Intervals:** JIT compilation (V8 TurboFan, JVM C2), TLS session caches, cold DB buffer pools, and pool pre-warming distort the first `2–5` minutes of a run. Report steady-state windows separately from cold-start behavior.
 - **Include Errors & Timeouts in Latency Analysis:** A server that starts returning fast `503` errors in `2ms` makes average/p95 latency look *better* while customers are failing! Always pair latency percentiles with error rate, timeout count, and achieved vs offered RPS.
-- **Generator vs Service Bottleneck Separation:** High `clientP95Ms` while `serverP95Ms` stays low and `generatorCpuPct` is saturated (`> 80%`) with `achievedRps < targetRps` proves the **load generator** is the bottleneck, NOT the application.
+- **Generator vs Service Bottleneck Separation:** High `clientP95Ms` while `serverP95Ms` stays low and `generatorCpuPct` is saturated (`> 80%`) with `achievedRps < targetRps` suggests generator pressure. Compare aligned queue time, network and service traces before attributing cause.
 - **Multi-Stage Pipeline Decomposition (e.g., RAG Slow TTFT):** When a RAG endpoint has healthy DB (`20ms`) and healthy LLM tokens/sec (`45 tok/s`) yet Time-To-First-Token (TTFT) is `4.2s`, decompose every intermediate span: `auth -> query_embed -> vector_search -> rerank -> prompt_assembly -> llm_ttft -> stream_flush`.
 
 ## 4. Architecture & Implementation
@@ -19,7 +19,7 @@ Prevent false bottleneck diagnoses by separating **generator pressure**, **netwo
 ### Stored-Window Diagnostic CLI (`diagnose_window.mjs`)
 ```json
 {
-  "window": { "start": "2026-11-22T10:05:00Z", "end": "2026-11-22T10:20:00Z" },
+  "start": "2026-11-22T10:05:00Z", "end": "2026-11-22T10:20:00Z",
   "targetRps": 200,
   "achievedRps": 142,
   "generatorCpuPct": 93,
@@ -36,14 +36,15 @@ node shadow-perf/scripts/diagnose_window.mjs path/to/window.json
 ```
 
 ### Multi-Stage Latency Budget Breakdown Table (API & RAG TTFT Example)
-| Pipeline Stage | Healthy Budget (`p95`) | Measured (`p95`) | Share of Total | Discriminating Check |
-| :--- | :--- | :--- | :--- | :--- |
-| **Client / Generator / TLS** | `<= 25ms` | `20ms` | `0.5%` | Compare `clientP95Ms - serverP95Ms` + `generatorCpuPct` |
-| **Auth + Tenant Context** | `<= 15ms` | `12ms` | `0.3%` | Check JWKS cache hit vs remote IdP introspection |
-| **Embedding + Hybrid Retrieval** | `<= 120ms` | `95ms` | `2.3%` | Inspect `pgvector`/OpenSearch query span + prefilter selectivity |
-| **Cross-Encoder Reranker (Suspect!)** | `<= 150ms` | **`3,150ms`** | **`76.5%`** | Synchronous serial rerank of 200 chunks on CPU instead of top-25 batch! |
-| **Prompt Assembly + LLM TTFT** | `<= 800ms` | `840ms` | `20.4%` | Check prompt prefix cache hit & prompt token length |
-| **Total End-to-End TTFT** | `<= 1,110ms` | **`4,117ms`** | `100%` | Target reranker candidate count (`200 -> 25`) before touching DB/LLM |
+Use independent stage percentiles for triage. Measure end-to-end p95 on complete requests. Never sum marginal p95s or infer their shares.
+
+| Pipeline Stage | Healthy Budget (`p95`) | Measured (`p95`) | Discriminating Check |
+| :--- | :--- | :--- | :--- |
+| **Client / Generator / TLS** | `<= 25ms` | `20ms` | Compare paired client and server traces with `generatorCpuPct` |
+| **Auth + Tenant Context** | `<= 15ms` | `12ms` | Check JWKS cache hit vs remote IdP introspection |
+| **Embedding + Hybrid Retrieval** | `<= 120ms` | `95ms` | Inspect `pgvector`/OpenSearch query span + prefilter selectivity |
+| **Cross-Encoder Reranker (Suspect!)** | `<= 150ms` | **`3,150ms`** | Synchronous serial rerank of 200 chunks on CPU instead of top-25 batch! |
+| **Prompt Assembly + LLM TTFT** | `<= 800ms` | `840ms` | Check prompt prefix cache hit & prompt token length |
 
 ```ts
 // Strict TypeScript Stage Latency Budget Tracker (0 any, 0 casts)
@@ -122,3 +123,11 @@ A team complained that a RAG customer-support API had `4.1s` p95 latency and pre
 ## 12. Limitations & When NOT to Use
 - `diagnose_window.mjs` classifies pressure hypotheses from aggregate window metrics; CPU and p95 alone cannot prove root cause — always pair with queue wait, lock, or flamegraph evidence (`03` & `04`).
 - Do NOT use `shadow-perf` for continuous production SLO alerting — route production monitoring to `/shadow-observe`.
+
+## Decision checks
+
+- MUST keep documented input examples executable against the supported diagnostic schema.
+- MUST NOT add or subtract independent percentiles to claim end-to-end latency or overhead percentiles.
+- MUST distinguish single-trace serial durations from population quantiles and overlapping spans.
+- MUST describe aggregate pressure classifications as hypotheses until discriminating measurements support causality.
+- SHOULD report sample count, cohort, errors, and achieved load with each latency comparison.

@@ -93,7 +93,18 @@ A SaaS app allows `"Sign in with Google"` and automatically links incoming OIDC 
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG:** Binding enterprise tenant membership strictly from the user's email domain suffix (`@acme.com`) across a multi-tenant IdP (or trusting `returnTo` query parameter blindly -> open redirect).
-- **RIGHT:** Bind tenant strictly from the verified IdP connection/organization claim (`tid`/`org_id`) and restrict post-login `returnTo` strictly to relative same-origin paths (`/^\/(?!\/)/`).
+- **RIGHT:** Bind tenant strictly from the verified IdP connection/organization claim (`tid`/`org_id`) and restrict post-login `returnTo` to a server-side route allowlist or the normalized result below. Send it directly as Location without decoding it again.
+
+```typescript
+export function returnPath(value: string, configuredOrigin: string): string {
+  if (!value.startsWith('/') || value.startsWith('//') || /[\\\u0000-\u001f\u007f]/u.test(value)) return '/';
+  const base = new URL(configuredOrigin);
+  const target = new URL(value, base);
+  if (target.origin !== base.origin || target.username || target.password || target.pathname.startsWith('//')) return '/';
+  return target.pathname + target.search + target.hash;
+}
+```
+
 - **WRONG:** Using `access_token` as an authentication proof without validating audience/introspection, or decoding `id_token` JWT payload via `JSON.parse(atob(...))` without signature verification.
 - **RIGHT:** Verify `id_token` signatures against the IdP's HTTPS JWKS endpoint using a vetted library (`jose`, `openid-client`, `authlib`).
 

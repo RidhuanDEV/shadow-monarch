@@ -25,9 +25,6 @@ Achieve measurably fast, jank-free web experiences across **Largest Contentful P
 
 ```html
 <!-- LCP-Optimized Hero + Zero-CLS Responsive Image + Offscreen content-visibility -->
-<head>
-  <link rel="preload" as="image" href="/images/hero-800.avif" fetchpriority="high" />
-</head>
 <body>
   <section class="hero">
     <picture>
@@ -71,14 +68,17 @@ export async function processChunkedForLowInp<T, R>(
   mapper: (item: T) => R,
   chunkSize = 100,
 ): Promise<readonly R[]> {
+  if (!Number.isSafeInteger(chunkSize) || chunkSize <= 0) throw new RangeError('Invalid chunkSize')
   const results: R[] = []
-  for (let i = 0; i < items.length; i += chunkSize) {
-    const slice = items.slice(i, i + chunkSize)
-    for (const item of slice) {
-      results.push(mapper(item))
-    }
-    if (i + chunkSize < items.length) {
+  let started = performance.now()
+  let count = 0
+  for (const item of items) {
+    results.push(mapper(item))
+    count += 1
+    if (results.length < items.length && (count >= chunkSize || performance.now() - started >= 8)) {
       await yieldToMainThread()
+      started = performance.now()
+      count = 0
     }
   }
   return results

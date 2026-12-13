@@ -13,6 +13,7 @@ wrote the code:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -60,32 +61,32 @@ DOCKER_COMPOSE_UP_RE = re.compile(r"^\s*(?:sudo\s+)?docker(?:\s+compose|-compose
 DOCKER_BUILD_TAG_RE = re.compile(r"^\s*(?:sudo\s+)?docker\s+build\b[^\n;]*\s+-t\s+(?P<tag>\S+)", re.MULTILINE)
 
 
+def git_output(root: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True,
+                          timeout=15).stdout.decode("utf-8")
+
+
 def get_git_modified_files(repo_root: Path) -> list[Path]:
-    """Return modified and untracked files from git status, or empty list if not a git repo."""
-    try:
-        proc = subprocess.run(
-            ["git", "-C", str(repo_root), "status", "--porcelain"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
-        )
-        if proc.returncode != 0:
-            return []
-        files: list[Path] = []
-        for raw_line in proc.stdout.splitlines():
-            if len(raw_line) < 4:
-                continue
-            rel_part = raw_line[3:].strip()
-            if " -> " in rel_part:
-                rel_part = rel_part.split(" -> ", 1)[1].strip()
-            rel_part = rel_part.strip('"')
-            candidate = (repo_root / rel_part).resolve()
-            if candidate.is_file():
-                files.append(candidate)
-        return files
-    except Exception:
-        return []
+    names = git_output(repo_root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    records = iter(names.split("\0"))
+    files = []
+    for item in records:
+        if item:
+            files.append(repo_root / item[3:])
+            if "R" in item[:2] or "C" in item[:2]:
+                next(records)
+    return files
+
+
+def comparison(root: Path, base: str, head: str) -> tuple[str, str, list[Path]]:
+    def revision(ref: str) -> str:
+        return git_output(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
+
+    start, end = revision(base), revision(head)
+    if end != revision("HEAD") or git_output(root, "status", "--porcelain=v1", "-z"):
+        raise ValueError("Comparison requires a clean checkout of the requested head")
+    names = git_output(root, "diff", "--name-only", "-z", start + "..." + end, "--")
+    return start, end, [root / name for name in names.split("\0") if name]
 
 
 def is_comment_line(line: str) -> bool:
@@ -93,7 +94,16 @@ def is_comment_line(line: str) -> bool:
     return stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*") or stripped.startswith("#")
 
 
-def check_strict_typescript(file_path: Path, rel_path: str) -> list[dict[str, Any]]:
+def verified_compilation(receipt: object, head: str | None, path: str, digest: str) -> bool:
+    if not isinstance(receipt, dict) or not head or receipt.get("head") != head:
+        return False
+    files = receipt.get("files")
+    code = receipt.get("exit_code")
+    return (receipt.get("compiler") == "tsc" and receipt.get("executed") is True
+            and type(code) is int and code == 0 and isinstance(files, dict) and files.get(path) == digest)
+
+
+def check_strict_typescript(file_path: Path, rel_path: str, compiled: bool = False) -> list[dict[str, Any]]:
     violations: list[dict[str, Any]] = []
     if file_path.suffix not in (".ts", ".tsx") or file_path.name.endswith(".d.ts"):
         return violations
@@ -105,6 +115,11 @@ def check_strict_typescript(file_path: Path, rel_path: str) -> list[dict[str, An
 
     for idx, line in enumerate(lines, start=1):
         if TS_SUPPRESS_RE.search(line):
+            if (compiled and ("tests" in Path(rel_path).parts or "type-tests" in Path(rel_path).parts)
+                    and (file_path.name.endswith(".negative.test.ts") or file_path.name == "negative.test.ts")
+                    and re.fullmatch(
+                        r"\s*//\s*@ts-expect-error:\s*\S.+", line)):
+                continue
             violations.append({
                 "severity": "CRITICAL",
                 "code": "STRICT_TYPING_SUPPRESS",
@@ -390,9 +405,20 @@ def run_shadow_gate(
     repo_root: Path,
     changed_files: list[Path] | None = None,
     probes_verified: bool = False,
+    compiler_receipt: object = None,
+    head: str | None = None,
 ) -> dict[str, Any]:
     root = repo_root.resolve()
-    files = changed_files if changed_files is not None else get_git_modified_files(root)
+    discovered = changed_files if changed_files is not None else get_git_modified_files(root)
+    files = []
+    excluded = {}
+    for path in discovered:
+        if not path.resolve().is_relative_to(root) or path.resolve() != path or path.is_symlink():
+            raise ValueError(f"Outside scan scope or linked: {path}")
+        if not path.is_file():
+            excluded[str(path)] = "missing or non-regular"
+        else:
+            files.append(path)
 
     violations: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
@@ -405,11 +431,13 @@ def run_shadow_gate(
 
     has_base_css_pointer = _repo_has_base_button_cursor_css(root)
 
+    hashes = {}
     for f in files:
-        if not f.is_file():
-            continue
+        name = f.relative_to(root).as_posix()
+        hashes[name] = hashlib.sha256(f.read_bytes()).hexdigest()
         rel = str(f.relative_to(root)) if f.is_relative_to(root) else str(f)
-        violations.extend(check_strict_typescript(f, rel))
+        compiled = verified_compilation(compiler_receipt, head, name, hashes[name])
+        violations.extend(check_strict_typescript(f, rel, compiled))
         violations.extend(check_secrets(f, rel))
         violations.extend(check_docker_test_cleanup(f, rel))
         warnings.extend(check_backend_raw_console_log(f, rel))
@@ -552,17 +580,29 @@ def run_shadow_gate(
             })
 
     blocking = [v for v in violations if v.get("severity") in ("CRITICAL", "HIGH")]
-    passed = len(blocking) == 0
+    for name, digest in hashes.items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"File changed during scan: {name}")
+    if changed_files is None and discovered != get_git_modified_files(root):
+        raise ValueError("Working-tree scope changed during scan")
+    passed = bool(files) and not blocking
 
     return {
         "gate": "shadow-gate v1.0",
         "repository": str(root),
         "checked_files_count": len(files),
+        "discovered_count": len(discovered),
+        "eligible_count": len(files),
+        "sha256": hashes,
+        "scanned": [f.relative_to(root).as_posix() for f in files],
+        "excluded": excluded,
+        "scan_status": "EMPTY_SCOPE" if not files else ("SCAN_PASS" if passed else "FAIL"),
+        "achieved_readiness": "NOT_MEASURED",
         "execution_approval_gate_verified": approval_gate_verified,
         "official_first_gate_verified": official_first_verified,
         "document_engine_gate_verified": doc_engine_verified,
         "passed": passed,
-        "recommended_max_readiness": "VERIFIED-LOCAL" if passed and not warnings else ("IMPLEMENTED" if passed else "BLOCKED"),
+        "recommended_max_readiness": "IMPLEMENTED" if passed else "BLOCKED",
         "blocking_violations_count": len(blocking),
         "total_violations_count": len(violations),
         "warnings_count": len(warnings),
@@ -776,6 +816,10 @@ def run_self_test() -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Shadow Gate — Deterministic Multi-Agent Quality & Rigor Gate")
     parser.add_argument("--repo", "--repo-dir", dest="repo", default=".", help="Repository root directory")
+    parser.add_argument("--compiler-receipt", type=Path, help="Trusted tsc evidence bound to revision and file hashes")
+    parser.add_argument("--base", help="Compare a clean HEAD against this merge base")
+    parser.add_argument("--head", help="Expected checked-out revision (default HEAD)")
+    parser.add_argument("--working-tree", action="store_true", help="Scan modified and untracked files (default)")
     parser.add_argument("--files", "--changed-files", dest="files", nargs="*", default=None, help="Explicit changed files to check")
     parser.add_argument("--probes-verified", action="store_true", help="Confirm Rigor Protocol precision/recall probes were executed")
     parser.add_argument("--check-docker-leaks", action="store_true", help="Check running/stopped Docker containers for leftover test/migration/drill containers")
@@ -797,8 +841,34 @@ def main() -> int:
         print(json.dumps({"status": "installed", "hook": str(hook)}, indent=2))
         return 0
 
-    changed = [Path(f).resolve() for f in args.files] if args.files is not None else None
-    report = run_shadow_gate(repo_root, changed, probes_verified=args.probes_verified)
+    if args.working_tree and (args.files is not None or args.base or args.head):
+        parser.error("Use --working-tree separately from --files or --base")
+    if (args.base and args.files is not None) or (args.head and not args.base):
+        parser.error("Use --base [--head] or --files separately")
+    changed = [repo_root / f for f in args.files] if args.files is not None else None
+    base = head = None
+    try:
+        if args.base:
+            base, head, changed = comparison(repo_root, args.base, args.head or "HEAD")
+        else:
+            try:
+                head = git_output(repo_root, "rev-parse", "--verify", "HEAD").strip()
+            except subprocess.CalledProcessError:
+                pass
+        receipt = json.loads(args.compiler_receipt.read_text(encoding="utf-8")) if args.compiler_receipt else None
+        report = run_shadow_gate(repo_root, changed, probes_verified=args.probes_verified,
+                                 compiler_receipt=receipt, head=head)
+        if args.files is not None and report["excluded"]:
+            raise ValueError("Explicit scan contains missing files")
+        if head and head != git_output(repo_root, "rev-parse", "--verify", "HEAD").strip():
+            raise ValueError("HEAD changed during scan")
+        if args.base and comparison(repo_root, base, head) != (base, head, changed):
+            raise ValueError("Comparison changed during scan")
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(json.dumps({"passed": False, "scan_status": "BLOCKED", "reason": str(exc)}))
+        return 1
+    report.update(base=base, head=head, scope="comparison" if base else
+                  ("explicit" if changed is not None else "working-tree"))
 
     if args.check_docker_leaks or args.cleanup_docker_leaks:
         docker_report = inspect_or_cleanup_docker_leaks(
@@ -828,6 +898,7 @@ def main() -> int:
                 "corrective_action": "Verify run ownership and terminal state using the trusted provisioning ledger.",
             })
 
+    report["overall_status"] = "PASS" if report["passed"] else "FAIL"
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["passed"] else 1
 

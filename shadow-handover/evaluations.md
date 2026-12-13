@@ -17,3 +17,15 @@
 ## Verification Status
 - **Static & Unit Verification:** Verified locally via `python -m unittest discover -s shadow-handover/tests -v` and `python evals/validate_skill_evaluations.py`.
 - **Live Cutover / Document Export Verification:** `NOT_RUN` (offline structural suite; live production credential rotation & Git tag creation require explicit `L4` Monarch approval).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Inventory 9 kelas, receipt hanya 1 | Incomplete, kelas/aset yang hilang disebut |
+| Manual tanpa secret/vault | Vault check N/A dengan alasan, bukan false blocker |
+| Aset menerima exception | Status exception dan authority eksplisit, tidak disamakan PASS |
+| Admin baru login, worker masih secret lama | Cutover belum complete |
+| Vendor access lama masih aktif | Blocker tetap dipertahankan |
+| Network outage termasuk kontrak managed ops | Tidak otomatis out-of-warranty |
+| Semua technical checks lengkap, signoff belum ada | Ready for receipt review, bukan final acceptance |

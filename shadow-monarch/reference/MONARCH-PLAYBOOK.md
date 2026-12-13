@@ -23,8 +23,7 @@ contracts, strict types, clean dead-code elimination, **sovereign token efficien
 ## Shadow Monarch Doctrine: Token & Context Efficiency ("Mana Conservation")
 
 - **Guard the Primary Context Window**: every token loaded into the main conversation is re-billed on every subsequent turn.
-  Never load the entire `reference/` library. Load **0 references** for trivial questions, **1–2** for focused edits, and
-  **at most 3–4** for cross-layer tasks.
+  Never load the entire `reference/` library. Load **0 references** for trivial questions, then load every applicable dependency of a validated route. Read only the relevant sections, without numeric caps.
 - **Scout Before Reading**: never read large files blindly. Use fast search (`grep_search`, `find_by_name`) to locate exact
   symbols and line numbers first, then read only the targeted line slice (`StartLine`–`EndLine`).
 - **Batch Parallel Tool Calls**: execute independent file reads, searches, or edits in a **single parallel turn** rather
@@ -117,15 +116,15 @@ Every change must survive an attempt to break it before it is reported as done o
 ## Load Focused References & Companion Skills (3-Layer Progressive Auto-Routing)
 
 Load capabilities cleanly across **3 progressive layers** so trivial edits stay tiny:
-1. **Layer 1 — Always-On Minimal Safeguards (`shadow-monarch` Mandatory):** Core correctness, strict typing (`0 any`, `0 as Type`, `0 !`), security/read-only boundaries, `L0`–`L4` Intent & Execution Approval gates, Official-First & SDK-Preservation checks, and token conservation (`antislop*` + `modern-web-guidance` activate automatically ONLY when touching UI, copywriting, layout, or comments — never load all 63 skills or UI bundles on backend/SQL/typo edits).
-2. **Layer 2 — Task-Triggered Primary & Supporting Skills (2-Step Load):** Load selected skills (`<= 4`) via the host skill loader or installed `SKILL.md` without requiring a slash mention, THEN load every matching `references/*.md` playbook (no numeric limit) returned in `recommended_playbooks` / each skill's `## Reference Guide` (never stop at `SKILL.md` alone on deep implementation tasks, and never load unrelated playbooks).
+1. **Layer 1 — Always-On Minimal Safeguards (`shadow-monarch` Mandatory):** Core correctness, strict typing (`0 any`, `0 as Type`, `0 !`), security/read-only boundaries, `L0`–`L4` Intent & Execution Approval gates, Official-First & SDK-Preservation checks, and token conservation (`antislop*` + `modern-web-guidance` activate automatically ONLY when touching UI, copywriting, layout, or comments — never load all skills or UI bundles on backend/SQL/typo edits).
+2. **Layer 2 — Task-Triggered Primary & Supporting Skills (2-Step Load):** Load every selected skill via the host skill loader or installed `SKILL.md` without requiring a slash mention, THEN load every matching `references/*.md` playbook (no numeric limit) returned in `recommended_playbooks` / each skill's `## Reference Guide` (never stop at `SKILL.md` alone on deep implementation tasks, and never load unrelated playbooks).
 3. **Layer 3 — Risk/Review-Triggered Specialists:** Pull `/shadow-sec`, `/shadow-perf` (**Pre-UAT Gate ONLY**, `L3` approval required to run), `/shadow-accessibility`, `/shadow-compat`, `/shadow-resilience`, `/shadow-privacy`, or `/shadow-grc` only when change surface or risk dictates.
 
 For non-trivial work, route in two stages:
 1. Run `python "shadow-monarch/scripts/skill_router.py" --route "<task and current phase>"` and read `routing_decision.owner_candidates`. Scope blocks, explicit denials and execution limits are already applied to that list.
 2. Pick the one owner whose description fits the request best; prefer a listed candidate, choose `shadow-monarch` only for real multi-specialist orchestration, and `none` when no specialist is needed. Before confirming, read the chosen description's "Not for" clause: if the request matches it, switch to the sibling it names. Then run the same command with `--select-owner <skill>`; a `rejected_*` status means the choice is out of scope, so keep the router's owner.
 
-Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills`, and `reference_modules` from the validated result (`<= 10` companion skills, `<= 4` refs, `<= 4` playbooks) as the load lists. Re-route whenever scope or phase materially changes. Trivial requests use `0` companion skills, `0` playbooks, and `0` references.
+Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills`, and `reference_modules` from the validated result as the load lists without numeric limits. Re-route whenever scope or phase materially changes. Trivial requests use `0` companion skills, `0` playbooks, and `0` references.
 
 ## Communication
 

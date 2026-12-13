@@ -105,6 +105,49 @@ def inventory(records: object, platform: str | None) -> tuple[set[tuple], list[t
     return included, excluded
 
 
+def inventory_digest(spec):
+    normalized = [spec.get(k) for k in ("lockfile_packages", "sbom_components")]
+    payload = json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def check_subject(spec, policy, receipt, digest, errors, missing):
+    fields = ("source_repository", "source_revision", "platform", "external_parameters")
+    if any(k not in policy or k not in receipt for k in fields):
+        missing.append("INCOMPLETE_SOURCE_EXPECTATION")
+    else:
+        for key in fields[:3]:
+            text_field(policy[key], key)
+        if (not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", policy["source_revision"])
+                or not isinstance(policy["external_parameters"], dict)
+                or any(json.dumps(policy[k], sort_keys=True, allow_nan=False) !=
+                       json.dumps(receipt[k], sort_keys=True, allow_nan=False) for k in fields)):
+            errors.append("FAIL_SOURCE_EXPECTATION")
+    for key in ("lockfile_sha256", "sbom_sha256"):
+        expected = policy.get(key)
+        if not isinstance(expected, str) or not re.fullmatch("[a-f0-9]{64}", expected):
+            missing.append("INCOMPLETE_INVENTORY_PROVENANCE")
+        elif receipt.get(key) != expected:
+            errors.append("STALE_INVENTORY_SOURCE")
+    if receipt.get("normalized_sha256") != inventory_digest(spec):
+        missing.append("INCOMPLETE_INVENTORY_PROVENANCE")
+    approvals = receipt.get("waiver_approvals", [])
+    for waiver in spec.get("waivers", []):
+        keys = ("purl", "scope", "owner", "reason", "authority", "signed_approval_ref", "compensating_control")
+        if any(not isinstance(waiver.get(k), str) or not waiver[k].strip() for k in keys):
+            missing.append("INCOMPLETE_WAIVER_AUTHORITY")
+            continue
+        subjects = {("pkg:" + p["ecosystem"] + "/" + p["name"] + "@" + p["version"], p.get("scope", "runtime"))
+                    for p in spec["lockfile_packages"] if "ecosystem" in p}
+        if ((waiver["purl"], waiver["scope"]) not in subjects
+                or waiver.get("subject_sha256") != digest
+                or not isinstance(approvals, list)
+                or "revoked" in waiver or "status" in waiver
+                or not any(isinstance(a, dict) and a.get("revoked") is False and
+                           a == dict(waiver, revoked=False, status="AUTHORIZED") for a in approvals)):
+            errors.append("WAIVER_NOT_AUTHORIZED")
+
+
 def verify_supplychain_manifest(spec: dict[str, Any], *, policy=None, receipt=None,
                                artifact_digest=None, as_of=None) -> dict[str, Any]:
     """Reconcile a normalized inventory with evidence supplied by the consumer's trusted CI."""
@@ -172,12 +215,14 @@ def verify_supplychain_manifest(spec: dict[str, Any], *, policy=None, receipt=No
                 rules = {tuple(text_field(rule.get(key), key) for key in fields) for rule in trusted}
                 if observed in rules:
                     provenance = "VERIFIED_RECEIPT"
+                    check_subject(spec, policy, receipt, artifact_digest, errors, missing)
                 else:
                     errors.append("Verifier, issuer, builder or build type differs from consumer policy.")
     except (TypeError, ValueError) as exc:
         errors.append(str(exc))
     status = "FAIL" if errors else "INCOMPLETE" if missing else "PASS"
-    return {"skill_id": "shadow-supplychain",
+    return {"eligibility": "SUPPLYCHAIN_ELIGIBLE" if status == "PASS" else status,
+            "skill_id": "shadow-supplychain",
             "manifest_id": spec.get("manifest_id", "SC-UNASSIGNED") if isinstance(spec, dict) else "SC-UNASSIGNED",
             "status": status, "valid": status == "PASS", "provenance_status": provenance,
             "platform_exclusions": exclusions, "error_count": len(errors) + len(missing), "errors": errors + missing}
@@ -195,12 +240,15 @@ def run_self_test() -> dict[str, Any]:
         "ci_actions": ["actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11"],
         "container_base": "node:22-alpine@sha256:" + ("a" * 64),
         "provenance": {"signer_verified": True, "slsa_level": "SLSA_BUILD_L2"},
-        "waivers": [{"cve_id": "CVE-2025-0001", "expires_at": "2026-12-31"}],
+        "waivers": [],
     }
     rule = {"issuer": "test-issuer", "builder_id": "test-builder", "build_type": "test-build", "verifier": "fixture"}
     def check(manifest):
-        return verify_supplychain_manifest(manifest, policy={"trusted_builds": [rule]},
-                    receipt={**rule, "status": "VERIFIED", "subject_sha256": "a" * 64},
+        source = dict(source_repository="fixture", source_revision="f"*40, platform="linux",
+                      external_parameters={}, lockfile_sha256="b"*64, sbom_sha256="c"*64)
+        return verify_supplychain_manifest(manifest, policy={"trusted_builds": [rule], **source},
+                    receipt={**rule, **source, "status": "VERIFIED", "subject_sha256": "a" * 64,
+                             "normalized_sha256": inventory_digest(golden)},
                     artifact_digest="a" * 64, as_of="2026-11-16")
     res_ok = check(golden)
     results.append({"probe": "PRECISION-1: Synced SBOM + pinned SHA + verified signer pass", "passed": res_ok["valid"]})
@@ -274,7 +322,7 @@ def main(argv: list[str] | None = None, *, today: date | None = None) -> int:
                 artifact_digest=digest, as_of=as_of)
             out_data.update(assessment_date=as_of, assessment_mode=mode)
             if mode == "HISTORICAL_ANALYSIS" and out_data["status"] == "PASS":
-                out_data.update(status="ANALYSIS_ONLY", valid=False)
+                out_data.update(status="ANALYSIS_ONLY", eligibility="ANALYSIS_ONLY", valid=False)
         except (OSError, ValueError) as exc:
             out_data = {"skill_id": "shadow-supplychain", "status": "INCOMPLETE", "valid": False,
                         "provenance_status": "UNVERIFIED", "errors": [str(exc)]}

@@ -55,3 +55,13 @@ Contract proof: `python -m unittest discover -s shadow-init/tests -v`.
 | [stack-rules.json](references/stack-rules.json) | Per-stack development and security rules, each citing its source guide | Adding a stack, changing a rule, or merging rules into a team's section |
 | [code-structure.md](references/code-structure.md) | Readability and structure rules per language, with an example to avoid and lint rules that enforce them | Writing or reviewing code in a repository set up by shadow-init, or adding a language |
 | [evaluations.md](evaluations.md) | Graded scenarios (`INIT-EVAL-01..09`) | Auditing this skill's behavior |
+
+## Decision checks
+
+- MUST infer stack components from parsed manifest fields or verified runtime evidence, not arbitrary comments.
+- MUST attach provenance to each generated project fact and distinguish declaration from installation and execution.
+- MUST NOT emit framework-specific endpoints merely because the framework name appears in prose.
+- MUST preserve unmanaged instructions byte-for-byte unless the user explicitly requests their modification.
+- MUST verify target content has not changed between planning and publication.
+- MUST publish existing rules files atomically and retain a recoverable prior version.
+- SHOULD report unsupported manifest structures and scan-depth limits explicitly.

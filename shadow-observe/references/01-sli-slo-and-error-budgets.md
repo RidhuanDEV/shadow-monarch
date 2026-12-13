@@ -18,10 +18,10 @@ Define user-meaningful **Service Level Indicators (SLIs)**, **Service Level Obje
 ## 4. Architecture & Implementation
 
 ### Standard SLO & Multi-Window Burn-Rate Formulae
-For a 28-day availability SLO of `99.9%` (allowed error budget `B = 1 - 0.999 = 0.001`, or `40.32` minutes):
-- **Fast Burn (P1 Critical Page):** Consumes `2%` of the 28-day budget in `1h` -> burn rate `14.4x` (`error_ratio > 14.4 * 0.001 = 1.44%`) confirmed over `5m`.
-- **Medium Burn (P1/P2 High Page):** Consumes `5%` of the 28-day budget in `6h` -> burn rate `6x` (`error_ratio > 6 * 0.001 = 0.6%`) confirmed over `30m`.
-- **Slow Burn (P2 Ticket — Business Hours):** Consumes `10%` of the 28-day budget in `3d` -> burn rate `1x` (`error_ratio > 0.1%`) confirmed over `6h`.
+For a 28-day availability SLO of `99.9%` (allowed error budget `B = 1 - 0.999 = 0.001`, equivalent to `40.32` minutes only for a time-based SLO):
+- **Fast Burn (P1 Critical Page):** Consumes `2%` of the 28-day budget in `1h` -> burn rate `13.44x` (`error_ratio > 13.44 * 0.001 = 1.344%`) confirmed over `5m`.
+- **Medium Burn (P1/P2 High Page):** Consumes `5%` of the 28-day budget in `6h` -> burn rate `5.6x` (`error_ratio > 5.6 * 0.001 = 0.56%`) confirmed over `30m`.
+- **Slow Burn (P2 Ticket — Business Hours):** Consumes `10%` of the 28-day budget in `3d` -> burn rate `0.9333x` (`error_ratio > 0.09333%`) confirmed over `6h`.
 
 ```yaml
 # Prometheus Recording & Multi-Window Burn-Rate Alert Rules (Versioned in Git)
@@ -31,37 +31,37 @@ groups:
     rules:
       - record: slo:checkout_http_error_ratio:5m
         expr: |
-          sum(rate(http_server_requests_total{service="checkout",status_class="5xx"}[5m]))
+          sum(rate(http_server_requests_total{service="checkout",route_template!="/health",status_class="5xx"}[5m]))
           /
-          clamp_min(sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[5m])), 1)
+          (sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[5m])) > 0)
       - record: slo:checkout_http_error_ratio:1h
         expr: |
-          sum(rate(http_server_requests_total{service="checkout",status_class="5xx"}[1h]))
+          sum(rate(http_server_requests_total{service="checkout",route_template!="/health",status_class="5xx"}[1h]))
           /
-          clamp_min(sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[1h])), 1)
+          (sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[1h])) > 0)
       - record: slo:checkout_http_error_ratio:30m
         expr: |
-          sum(rate(http_server_requests_total{service="checkout",status_class="5xx"}[30m]))
+          sum(rate(http_server_requests_total{service="checkout",route_template!="/health",status_class="5xx"}[30m]))
           /
-          clamp_min(sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[30m])), 1)
+          (sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[30m])) > 0)
       - record: slo:checkout_http_error_ratio:6h
         expr: |
-          sum(rate(http_server_requests_total{service="checkout",status_class="5xx"}[6h]))
+          sum(rate(http_server_requests_total{service="checkout",route_template!="/health",status_class="5xx"}[6h]))
           /
-          clamp_min(sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[6h])), 1)
+          (sum(rate(http_server_requests_total{service="checkout",route_template!="/health"}[6h])) > 0)
 
   - name: checkout_slo_alerts
     rules:
       - alert: CheckoutErrorBudgetFastBurn
         expr: |
-          slo:checkout_http_error_ratio:1h > (14.4 * 0.001)
+          slo:checkout_http_error_ratio:1h > (13.44 * 0.001)
           and
-          slo:checkout_http_error_ratio:5m > (14.4 * 0.001)
+          slo:checkout_http_error_ratio:5m > (13.44 * 0.001)
         labels:
           severity: critical
           service: checkout
         annotations:
-          summary: "Checkout API fast error-budget burn (14.4x over 1h & 5m)"
+          summary: "Checkout API fast error-budget burn (13.44x over 1h & 5m)"
           runbook_url: "https://runbooks.internal/checkout/fast-burn"
           triage_command: "kubectl logs -l app=checkout --since=10m | jq 'select(.statusCode >= 500)'"
 ```
@@ -75,7 +75,7 @@ export interface SloSpec {
 
 export interface ErrorBudgetSnapshot {
   readonly allowedErrorRatio: number
-  readonly budgetMinutes: number
+  readonly timeBudgetMinutes: number
   readonly consumedFraction: number
   readonly remainingFraction: number
   readonly fastBurnThresholdRatio: number
@@ -83,15 +83,15 @@ export interface ErrorBudgetSnapshot {
 
 export function computeErrorBudget(spec: SloSpec, observedErrorRatio: number): ErrorBudgetSnapshot {
   const allowedErrorRatio = Math.max(0, 1 - spec.sloTarget)
-  const budgetMinutes = spec.windowDays * 24 * 60 * allowedErrorRatio
+  const timeBudgetMinutes = spec.windowDays * 24 * 60 * allowedErrorRatio
   const consumedFraction = allowedErrorRatio === 0 ? 1 : observedErrorRatio / allowedErrorRatio
   const remainingFraction = Math.max(0, 1 - consumedFraction)
   return {
     allowedErrorRatio,
-    budgetMinutes: Number(budgetMinutes.toFixed(2)),
+    timeBudgetMinutes: Number(timeBudgetMinutes.toFixed(2)),
     consumedFraction: Number(consumedFraction.toFixed(4)),
     remainingFraction: Number(remainingFraction.toFixed(4)),
-    fastBurnThresholdRatio: Number((allowedErrorRatio * 14.4).toFixed(6)),
+    fastBurnThresholdRatio: Number((allowedErrorRatio * 0.02 * spec.windowDays * 24).toFixed(6)),
   }
 }
 ```
@@ -99,7 +99,7 @@ export function computeErrorBudget(spec: SloSpec, observedErrorRatio: number): E
 ## 5. Platform/Vendor Variations
 - **Prometheus / Grafana Alerting / VictoriaMetrics:** Use recording rules (`slo:*`) to pre-aggregate ratios across short (`5m`, `30m`) and long (`1h`, `6h`, `3d`) windows so alert evaluation remains sub-second and immune to raw histogram query timeouts.
 - **Datadog / Honeycomb / Cloud Monitoring:** Native SLO burn-rate monitors implement the exact same multi-window formula; export them via Terraform/IaC so alerts cannot drift silently in the UI.
-- **Low-Traffic Internal APIs (`< 5 req/min`):** A single 500 error in a 5-minute window can falsely trip a 14.4x ratio; add a minimum request volume guard (`and sum(increase(http_server_requests_total[5m])) >= 10`) or rely on synthetic probe availability SLIs.
+- **Low-Traffic Internal APIs (`< 5 req/min`):** A single 500 error in a 5-minute window can falsely trip a 13.44x ratio; add a minimum request volume guard (`and sum(increase(http_server_requests_total{service="checkout",route_template!="/health"}[5m])) >= 10`) or rely on synthetic probe availability SLIs.
 
 ## 6. Decision Matrix & Trade-Offs
 
@@ -137,3 +137,5 @@ A SaaS invoicing platform had 47 Prometheus alerts (`CPU > 75%`, `Heap > 70%`, `
 ## 12. Limitations & When NOT to Use
 - Do NOT use `shadow-observe` to provision Terraform/Docker/Kubernetes infrastructure for Prometheus/Grafana stacks — route infra provisioning to `/shadow-ops`.
 - Do NOT invent artificial `99.999%` SLOs when upstream dependencies (e.g., payment gateway or cloud DB) only guarantee `99.9%`.
+
+Threshold multiplier = fraction of budget * window hours / alert hours. Preinitialize status counters. Evaluate eligible traffic and scrape completeness separately. Ten eligible requests including five failures yield 0.5 even at low rates. Exclude health traffic on both sides. A zero denominator is NO_TRAFFIC, missing telemetry is UNKNOWN. Apply rate before aggregation so resets are handled per series. Never convert failed request counts into downtime minutes.

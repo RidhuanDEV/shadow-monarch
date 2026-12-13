@@ -51,13 +51,13 @@ async function doctor() {
       const r = await run(bin, [...args], { timeoutMs: 15_000 });
       line(r.code === 0, name, r.stdout.split(/\r?\n/)[0] ?? "");
     } catch (e) {
-      line(false, name, `${(e as Error).message}  ->  winget install --id Gyan.FFmpeg -e`);
+      line(false, name, `${(e instanceof Error ? e.message : "Unknown error")}  ->  winget install --id Gyan.FFmpeg -e`);
     }
   }
   try {
     line(true, "tts", await getProvider().check());
   } catch (e) {
-    line(false, "tts", (e as Error).message.split("\n")[0] ?? "");
+    line(false, "tts", (e instanceof Error ? e.message : "Unknown error").split("\n")[0] ?? "");
   }
   const exe = chromium.executablePath();
   line(existsSync(exe), "chromium", existsSync(exe) ? exe : "npx playwright install chromium");
@@ -65,13 +65,13 @@ async function doctor() {
   try {
     line(true, "BASE_URL", baseUrl());
   } catch (e) {
-    line(false, "BASE_URL", (e as Error).message);
+    line(false, "BASE_URL", (e instanceof Error ? e.message : "Unknown error"));
   }
   try {
     const p = project();
     line(true, "config", `${p.appName}: ${p.chapters.length} chapter(s), ${p.guides.length} guide(s), roles ${p.rolePrefixes.join("/")}`);
   } catch (e) {
-    line(false, "config", (e as Error).message.replace(/\s*\n\s*/g, " | ") || projectFile);
+    line(false, "config", (e instanceof Error ? e.message : "Unknown error").replace(/\s*\n\s*/g, " | ") || projectFile);
   }
   line(existsSync(PATHS.storageState), "session", existsSync(PATHS.storageState) ? PATHS.storageState : "npm run login");
 }
@@ -120,6 +120,7 @@ async function main() {
       // npm run e2e -- <id> [--headed] [--shots] [--trace]; without <id>: every scenes/*.json except 00-*
       const ids = target ? [target] : readdirSync(PATHS.scenes).filter((f) => f.endsWith(".json") && !f.startsWith("00-")).map((f) => f.replace(/\.json$/, "")).sort();
       const opts = e2eOptions(flags);
+      if (!ids.length) throw new Error("No scenes selected");
       let failed = 0;
       for (const id of ids) if ((await e2e(loadTutorial(id), opts)).status === "FAIL") failed++;
       process.exitCode = failed ? 1 : 0;
@@ -129,6 +130,7 @@ async function main() {
       return snapshot(target ?? "LOGIN", positional[1] ?? project().login.landing, positional.slice(2));
     case "verify": {
       const ids = target ? [target] : readdirSync(PATHS.scenes).filter((f) => f.endsWith(".json") && !f.startsWith("00-")).map((f) => f.replace(/\.json$/, "")).sort();
+      if (!ids.length) throw new Error("No scenes selected");
       let failed = 0;
       for (const id of ids) if (!(await verify(loadTutorial(id)))) failed++;
       process.exitCode = failed ? 1 : 0;
@@ -162,6 +164,7 @@ async function main() {
 }
 
 main().catch((e: unknown) => {
-  console.error(`\nERROR: ${e instanceof Error ? e.message : String(e)}`);
+  const sensitive = ["record", "login", "snapshot", "e2e", "build", "final"].includes(process.argv[2] ?? "");
+  console.error(sensitive ? "Action failed. Review private staging diagnostics." : e instanceof Error ? e.message : "Command failed");
   process.exitCode = 1;
 });

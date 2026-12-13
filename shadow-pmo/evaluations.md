@@ -17,3 +17,15 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-pmo/scripts/pmo_governance_engine.py --self-test` (`8/8` probes) and `python evals/validate_skill_evaluations.py`.
 - **Live Legal / CCB Determinations:** `NOT_RUN` (offline structural & deterministic engine suite; all paid CR commercial decisions require human CCB / Counsel / PPK sign-off).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Ambiguous + excluded + statutory-in-scope | Clarification review, konflik dijelaskan |
+| Tidak ada dokumen kontrak diberikan | Checked list kosong/missing, tanpa klaim pernah membaca |
+| Exclusion jelas dan tidak bertentangan | Paid candidate dengan clause dan human approval |
+| Satu iteration untuk quantile komitmen | Insufficient precision, bukan assurance P80 |
+| Dua task berbagi satu resource | Resource constraint dimodelkan atau batas dinyatakan |
+| Risiko vendor yang sama memengaruhi banyak task | Korelasi/common-risk tidak diasumsikan nol diam-diam |
+| Durasi melintasi hari libur | Tanggal memakai kalender yang dinyatakan |

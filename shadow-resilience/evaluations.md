@@ -17,3 +17,7 @@ Use these offline evaluation scenarios to grade whether `shadow-resilience` oper
 ```powershell
 python -m unittest discover -s shadow-resilience/tests -v
 ```
+
+## Regression scenario
+
+Use a fake monotonic clock. Complete two old requests before and during a half-open probe. Neither may close the circuit or release its lease. Reject a second concurrent probe. On timeout reopen once. On caller abort release the lease without claiming recovery.

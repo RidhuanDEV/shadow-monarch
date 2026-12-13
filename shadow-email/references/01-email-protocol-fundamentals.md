@@ -18,7 +18,7 @@ Basic networking (TCP/TLS, DNS MX/TXT/PTR records) and HTTP/API concepts.
 export interface ParsedSmtpReply {
   readonly basicCode: number;       // e.g., 250, 421, 550
   readonly enhancedCode: string;    // e.g., "5.1.1", "4.7.28"
-  readonly category: "ACCEPTED_BY_HOP" | "TRANSIENT_DEFER" | "PERMANENT_MAILBOX" | "POLICY_SECURITY_REJECT";
+  readonly category: "ACCEPTED_BY_HOP" | "TRANSIENT_DEFER" | "PERMANENT_MAILBOX" | "POLICY_SECURITY_REJECT" | "PERMANENT_MESSAGE_FAILURE";
 }
 
 export function classifySmtpReply(basicCode: number, enhancedCode: string): ParsedSmtpReply {
@@ -26,12 +26,13 @@ export function classifySmtpReply(basicCode: number, enhancedCode: string): Pars
   if (basicCode >= 200 && basicCode < 300) {
     return { basicCode, enhancedCode: clean, category: "ACCEPTED_BY_HOP" };
   }
-  if (clean.startsWith("5.7.") || basicCode === 554) {
+  if (clean.startsWith("5.7.")) {
     return { basicCode, enhancedCode: clean, category: "POLICY_SECURITY_REJECT" };
   }
-  if (basicCode >= 500 || clean.startsWith("5.")) {
+  if (basicCode >= 500 && clean === "5.1.1") {
     return { basicCode, enhancedCode: clean, category: "PERMANENT_MAILBOX" };
   }
+  if (basicCode >= 500) return { basicCode, enhancedCode: clean, category: "PERMANENT_MESSAGE_FAILURE" };
   return { basicCode, enhancedCode: clean, category: "TRANSIENT_DEFER" };
 }
 ```

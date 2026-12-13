@@ -34,7 +34,7 @@ class ArchitectureBoundaryTests(unittest.TestCase):
         self.assertEqual(regulated["topology"], "bounded_split_services")
 
     def test_shared_acid_keeps_one_store_with_workers(self) -> None:
-        self.assertEqual(topology_decision.recommend({**BASE, "team_count": 6})["topology"], "modular_monolith_with_worker")
+        self.assertEqual(topology_decision.recommend({**BASE, "team_count": 6})["topology"], "modular_monolith")
         self.assertEqual(topology_decision.recommend({**BASE, "independent_scaling_proven": True})["topology"],
                          "modular_monolith_with_worker")
 

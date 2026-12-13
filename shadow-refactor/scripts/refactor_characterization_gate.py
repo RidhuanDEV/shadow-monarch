@@ -34,10 +34,15 @@ def verify_refactor_plan(plan: dict[str, Any]) -> dict[str, Any]:
             raise InvalidInput(f"{field} must contain at least one nonblank evidence string.")
 
     char = plan.get("characterization_suite", {})
-    if not isinstance(char, dict) or int(char.get("cases_count", 0)) < 1:
+    if not isinstance(char, dict) or type(char.get("cases_count")) is not int or char["cases_count"] < 1:
         errors.append("Characterization test suite requires at least 1 recorded case.")
     else:
-        if int(char.get("before_refactor_exit_code", -1)) != 0 or int(char.get("after_refactor_exit_code", -1)) != 0:
+        for key in ("suite", "fixture", "oracle", "snapshot"):
+            initial = char.get("before_" + key)
+            if not isinstance(initial, str) or not initial.strip() or initial.startswith("<") or initial != char.get("after_" + key):
+                errors.append(f"INSUFFICIENT_EQUIVALENCE_EVIDENCE: {key}")
+        if any(type(char.get(key)) is not int or char[key] != 0
+               for key in ("before_refactor_exit_code", "after_refactor_exit_code")):
             errors.append("Characterization suite must exit 0 both before and after refactoring.")
 
     if plan.get("silent_contract_changes"):
@@ -56,7 +61,9 @@ def verify_refactor_plan(plan: dict[str, Any]) -> dict[str, Any]:
     if out_of_scope:
         errors.append(f"Collateral modification of untouched/out-of-scope files: {out_of_scope}")
 
-    if not str(plan.get("rollback", "")).strip():
+    if not isinstance(plan.get("baseline_hash"), str) or not plan["baseline_hash"].strip() or plan.get("baseline_hash") != plan.get("rollback_base_hash"):
+        errors.append("BLOCKED_ROLLBACK_CONFLICT")
+    if not isinstance(plan.get("rollback"), str) or not plan["rollback"].strip() or "git checkout --" in plan["rollback"]:
         errors.append("Missing explicit 'rollback' instruction.")
 
     return {
@@ -76,12 +83,17 @@ def run_self_test() -> dict[str, Any]:
         "record_id": "REF-100",
         "precedents_inspected": ["src/orders/discount.ts:10-65"],
         "invariants_locked": ["Returns exact 422 envelope on negative qty", "Preserves legacy currency rounding"],
-        "characterization_suite": {"cases_count": 8, "before_refactor_exit_code": 0, "after_refactor_exit_code": 0},
+        "characterization_suite": {"cases_count": 8,
+                                   "before_suite": "discount-v1", "after_suite": "discount-v1",
+                                   "before_fixture": "cents", "after_fixture": "cents",
+                                   "before_oracle": "422", "after_oracle": "422",
+                                   "before_snapshot": "initial", "after_snapshot": "initial", "before_refactor_exit_code": 0, "after_refactor_exit_code": 0},
         "changed_files": ["src/orders/pricing.ts", "tests/orders/pricing.char.spec.ts"],
         "allowed_scope_files": ["src/orders/pricing.ts", "tests/orders/pricing.char.spec.ts"],
         "silent_contract_changes": [],
         "introduces_new_architecture_pattern": False,
-        "rollback": "git checkout -- src/orders/pricing.ts",
+        "rollback": "Reverse only owned hunks against the captured dirty baseline after approval.",
+        "baseline_hash": "baseline-a", "rollback_base_hash": "baseline-a",
     }
     results.append({"probe": "PRECISION-1: Characterization-backed scoped refactor passes", "passed": verify_refactor_plan(golden)["valid"]})
 

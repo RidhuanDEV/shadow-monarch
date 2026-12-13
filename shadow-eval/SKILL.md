@@ -11,7 +11,7 @@ Use this skill whenever the **Monarch** evaluates RAG pipelines, prompt classifi
 
 1. **Stratified Holdout Hygiene:** Separate `dev_tuning` from immutable `blind_holdout` snapshots (`dataset_vX.Y`). Cover 6 archetypes: normal, ambiguous, out-of-scope abstention, negative/topic-switch contrast probes (`>= 5` precision + `>= 3` recall probes on heuristics), adversarial security, and incident regressions.
 2. **Decoupled RAG Attribution & Zero-Tolerance Gates:** Separate Retrieval (`/shadow-search`: `Recall@K`, `MRR`, `NDCG`, pre-top-K tenant ACL) from Generation (`/shadow-eval`: claim-level Faithfulness, citation support, abstention calibration). Enforce **100% Tenant ACL Isolation**, **100% valid Citation IDs**, and non-compensatory safety gates.
-3. **Deterministic Graders First, Calibrated Judges Second:** Use code graders for objective invariants (`ai_eval_gate.py`, action-trace assertions); calibrate any LLM-as-a-Judge with atomic binary rubrics at `temp=0`, swapped-order pairwise checks, and Cohen's kappa + false-pass-rate validation against human anchors.
+3. **Deterministic Graders First, Calibrated Judges Second:** Use code graders for objective invariants (`ai_eval_gate.py`, action-trace assertions); calibrate any LLM-as-a-Judge with atomic binary rubrics at `temp=0`, swapped-order pairwise checks, and Cohen's kappa + false-pass-rate validation against both human anchor classes, reporting insufficient evidence on missing classes (03). Grade runtime effects independently of static scans and RAG (04).
 4. **OWASP LLM 2026, Agentic Top 10 (`ASI01`–`ASI10`) & NIST AI 600-1 Containment:** Never treat system prompts as security boundaries (`LLM08` Hidden Context Exposure; confirm against the 2026 document); block unsafe sinks (`LLM10`), require HITL/RBAC on mutating tools (`LLM03`), enforce token/step caps (`LLM06`), and grade complete agent tool trajectories — not final text alone.
 5. **Honest Measurement & `L1` vs `L3` Boundary:** Offline deterministic scoring is `L1_SAFE_VERIFICATION`; paid live LLM judge/red-team sweeps are **`L3_RESOURCE_INTENSIVE`** requiring explicit Monarch approval + budget cap. Report unexecuted live evals explicitly as **`NOT_RUN`**.
 
@@ -24,6 +24,7 @@ Paths in these commands start at the skills folder. From a project, put that fol
 python "shadow-eval/scripts/ai_eval_gate.py" --self-test
 python "shadow-eval/scripts/ai_eval_gate.py" --score-rag path/to/rag_eval_dataset.json
 python "shadow-eval/scripts/ai_eval_gate.py" --compare-rag path/to/baseline.json path/to/candidate.json
+python "shadow-eval/scripts/ai_eval_gate.py" --grade-evidence observed.json policy.json
 python "shadow-eval/scripts/ai_eval_gate.py" --redteam-check path/to/src_or_prompt.py
 python -m unittest discover -s "shadow-eval/tests" -v
 ```

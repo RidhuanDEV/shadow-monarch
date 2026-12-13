@@ -34,7 +34,7 @@ Read [`methodologies/HYBRID-BM25-VECTOR-RRF-AND-ACL.md`](methodologies/HYBRID-BM
 4. **Measure Baseline (`Recall@K`, `MRR@K`, `NDCG@K`):** Evaluate retrieval independently from LLM answer generation (`/shadow-eval`).
 5. **Verify Tenant ACL & Freshness Tombstones:** Test cross-tenant isolation and near-real-time document deletion/revocation.
 6. **Tune Hybrid RRF / Rerank Under Latency & Cost Budget:** Compare lexical-only vs vector-only vs RRF ($k=60$) + optional cross-encoder rerank.
-7. **Zero-Downtime Alias Reindexing:** Build `index_v2` -> backfill -> verify counts/parity -> atomic alias swap (`index_live`), keeping `index_v1` for instant rollback.
+7. **Zero-Downtime Alias Reindexing:** Build `index_v2` -> backfill -> verify counts/parity -> atomic alias swap (`index_live`), keeping `index_v1` synchronized through rollback, including deletes and permission changes (04).
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-search/scripts/..."`, and keep data paths relative to the project.
 

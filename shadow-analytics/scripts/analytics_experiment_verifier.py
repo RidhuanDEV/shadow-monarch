@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from statistics import NormalDist
 import re
 import sys
 from pathlib import Path
@@ -176,20 +177,53 @@ def check_event(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _finite(value: object) -> bool:
+    return (type(value) is int and abs(value) <= 2**53 - 1) or (type(value) is float and math.isfinite(value))
+
+
+def _missing_profile(payload: dict, variants: list[dict], guardrails: list[dict]) -> list[str]:
+    profile = payload.get("decision_profile", {})
+    if not isinstance(profile, dict):
+        raise InvalidInput("decision_profile must be an object")
+    missing = []
+    for key in ("randomization_unit", "primary_metric", "preregistration"):
+        value = profile.get(key)
+        if not isinstance(value, str) or not value.strip():
+            missing.append(key)
+    for key, expected in (("stopping_rule", "fixed_horizon"), ("multiplicity", "single_primary")):
+        if profile.get(key) != expected:
+            missing.append(key)
+    for key in ("minimum_exposed_per_arm", "minimum_days", "observed_days"):
+        if key not in profile:
+            missing.append(key)
+        elif type(profile[key]) is not int or profile[key] < 1:
+            raise InvalidInput(f"{key} must be a positive integer")
+    if profile.get("observed_days", 0) < profile.get("minimum_days", 0):
+        missing.append("calendar horizon")
+    if any(v.get("exposed_count", 0) < profile.get("minimum_exposed_per_arm", 1) for v in variants):
+        missing.append("exposure target")
+    if not guardrails or any(not isinstance(g.get("name"), str) or not g["name"].strip() for g in guardrails):
+        missing.append("named guardrails")
+    return missing
+
+
 def _required_sample_per_variant_proportion(
     p0: float,
     mde_relative: float,
     alpha: float = 0.05,
     power: float = 0.80,
 ) -> int:
-    if not (0.0 < p0 < 1.0) or mde_relative <= 0.0:
-        raise ValueError("baseline_rate must be in (0, 1) and mde_relative > 0")
-    p1 = min(0.999999, p0 * (1.0 + mde_relative))
-    # Standard normal quantiles for common alpha/power defaults
-    z_alpha = 1.959963984540054 if abs(alpha - 0.05) < 1e-9 else 2.5758293035489004
-    z_beta = 0.8416212335729143 if abs(power - 0.80) < 1e-9 else 1.2815515655446004
+    if any(not _finite(x) for x in (p0, mde_relative, alpha, power)):
+        raise InvalidInput("Expected finite design numbers")
+    p1 = p0 * (1 + mde_relative)
+    if not (0 < p0 < p1 < 1 and 0 < alpha / 2 < 0.5 and 0.5 < power < 1):
+        raise InvalidInput("Invalid baseline, MDE, alpha or power")
+    z_alpha = -NormalDist().inv_cdf(alpha / 2)
+    z_beta = NormalDist().inv_cdf(power)
     num = ((z_alpha + z_beta) ** 2) * (p0 * (1.0 - p0) + p1 * (1.0 - p1))
     den = (p1 - p0) ** 2
+    if den == 0 or not math.isfinite(num / den):
+        raise InvalidInput("Effect outside supported numerical range")
     return math.ceil(num / den)
 
 
@@ -216,7 +250,14 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
     if srm_alpha != 0.001 and not (isinstance(justification, str) and justification.strip()):
         raise InvalidInput("srm_alpha_justification is required for a non-default srm_alpha.")
     metrics["srm_alpha"] = srm_alpha
-    alpha = float(payload.get("alpha", 0.05))
+    alpha = payload.get("alpha", 0.05)
+    power = payload.get("power", 0.8)
+    if not _finite(alpha) or not 0 < alpha / 2 < 0.5:
+        raise InvalidInput("Expected 0 < alpha < 1 within numerical range")
+    if type(power) not in (int, float) or not 0.5 < power < 1:
+        raise InvalidInput("Expected 0.5 < power < 1")
+    metrics.update(alpha=alpha, power=power)
+    incomplete = []
     for variant in variants:
         if not isinstance(variant, dict):
             raise InvalidInput("Each variants entry must be a JSON object.")
@@ -224,8 +265,11 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
         assigned = variant.get("assigned_count")
         if type(ratio) not in (int, float) or not 0 < ratio <= 1:
             raise InvalidInput("Each expected_ratio must be a finite JSON number in (0, 1].")
-        if type(assigned) is not int or assigned <= 0:
+        if type(assigned) is not int or not 0 < assigned <= 2**53 - 1:
             raise InvalidInput("Each assigned_count must be a positive JSON integer.")
+        for field in ("conversions", "exposed_count"):
+            if field in variant and (type(variant[field]) is not int or not 0 <= variant[field] <= assigned):
+                raise InvalidInput(f"{field} must be an integer within assignment count")
     ratio_sum = sum(v["expected_ratio"] for v in variants)
     if abs(ratio_sum - 1.0) > 1e-4:
         errors.append(f"Expected allocation ratios must sum to 1.0 (got {ratio_sum:.6f}).")
@@ -264,12 +308,6 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
     # Assignment vs Exposure check
     if not strict_bool(payload.get("assignment_exposure_separated", True), "assignment_exposure_separated"):
         errors.append("Assignment and exposure events are conflated; separate Assignment (ITT) from Exposure.")
-    for v in variants:
-        if "exposed_count" in v and int(v["exposed_count"]) > int(v["assigned_count"]):
-            errors.append(
-                f"Variant '{v.get('name')}' has exposed_count ({v['exposed_count']}) > assigned_count ({v['assigned_count']})."
-            )
-
     # CUPED pre-experiment covariate check
     cuped_invalid = False
     cuped = payload.get("cuped", {})
@@ -285,7 +323,9 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
                 "Invalid CUPED covariate: covariate MUST be measured strictly pre-experiment and unaffected by treatment assignment."
             )
         elif "correlation_rho" in cuped:
-            rho = float(cuped["correlation_rho"])
+            rho = cuped["correlation_rho"]
+            if type(rho) not in (int, float) or not -1 <= rho <= 1:
+                raise InvalidInput("Invalid CUPED correlation")
             metrics["cuped_variance_reduction_pct"] = round((rho ** 2) * 100.0, 2)
 
     # Guardrails
@@ -309,12 +349,14 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
 
     # Power / MDE check
     underpowered = False
-    if "baseline_rate" in payload and "mde_relative" in payload:
+    metric_type = str(payload.get("metric_type", "proportion")).lower()
+    supported = metric_type == "proportion" and len(variants) == 2 and all(v["expected_ratio"] == 0.5 for v in variants)
+    if supported and "baseline_rate" in payload and "mde_relative" in payload:
         req_n = _required_sample_per_variant_proportion(
-            float(payload["baseline_rate"]),
-            float(payload["mde_relative"]),
+            payload["baseline_rate"],
+            payload["mde_relative"],
             alpha=alpha,
-            power=float(payload.get("power", 0.80)),
+            power=power,
         )
         min_n = min(int(v.get("assigned_count", 0)) for v in variants)
         metrics["required_n_per_variant"] = req_n
@@ -325,7 +367,6 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
 
     # Effect estimator (2-variant proportion Z-test OR Delta Method ratio metric)
     stat_sig_positive = False
-    metric_type = str(payload.get("metric_type", "proportion")).lower()
     if len(variants) == 2:
         c, t = variants[0], variants[1]
         if metric_type == "proportion" and "conversions" in c and "conversions" in t:
@@ -333,12 +374,17 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
             nt = int(t["assigned_count"])
             xc = int(c["conversions"])
             xt = int(t["conversions"])
+            if min(xc, xt, nc - xc, nt - xt) < 5:
+                return {"check": "experiment", "passed": False, "metrics": metrics, "warnings": warnings,
+                        "errors": errors + ["Sparse cells require an alternative estimator"],
+                        "verdict": ("BLOCKED_SRM" if srm_detected else "BLOCKED_GUARDRAIL" if blocking_guardrail
+                                    else "BLOCKED_INVALID_DESIGN" if errors else "INSUFFICIENT_EVIDENCE")}
             pc = xc / nc
             pt = xt / nt
             abs_lift = pt - pc
             rel_lift = (abs_lift / pc) if pc > 0 else None
             se = math.sqrt((pc * (1.0 - pc) / nc) + (pt * (1.0 - pt) / nt))
-            z = (abs_lift / se) if se > 0 else 0.0
+            z = abs_lift / se
             p_val = _normal_two_sided_p(z)
             ci_low = abs_lift - 1.959963984540054 * se
             ci_high = abs_lift + 1.959963984540054 * se
@@ -361,20 +407,33 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
             if all(k in c and k in t for k in req_fields):
                 def _ratio_stats(v: dict[str, Any]) -> tuple[float, float]:
                     n = int(v["assigned_count"])
+                    if any(not _finite(v[k]) for k in req_fields):
+                        raise InvalidInput("Expected finite numeric moments")
                     my = float(v["numerator_mean"])
                     mx = float(v["denominator_mean"])
                     vy = float(v["var_num"])
                     vx = float(v["var_den"])
                     cxy = float(v["cov_num_den"])
+                    if n < 2 or mx <= 0 or min(vx, vy) < 0 or abs(cxy) > math.sqrt(vx) * math.sqrt(vy):
+                        raise InvalidInput("Impossible ratio summary")
                     r = my / mx
-                    var_r = (vy - 2.0 * r * cxy + (r ** 2) * vx) / (n * (mx ** 2))
-                    return r, max(0.0, var_r)
+                    scale = n * mx * mx
+                    if not math.isfinite(scale) or scale == 0 or not math.isfinite(r):
+                        raise InvalidInput("Ratio outside numerical range")
+                    var_r = (vy - 2.0 * r * cxy + r * r * vx) / scale
+                    if not math.isfinite(var_r) or var_r < 0:
+                        raise InvalidInput("Invalid ratio variance")
+                    return r, var_r
 
                 rc, var_rc = _ratio_stats(c)
                 rt, var_rt = _ratio_stats(t)
                 diff = rt - rc
                 se = math.sqrt(var_rc + var_rt)
-                z = (diff / se) if se > 0 else 0.0
+                if not math.isfinite(se) or not se:
+                    raise InvalidInput("Undefined ratio uncertainty")
+                z = diff / se
+                if not math.isfinite(z) or (rc and not math.isfinite(diff / rc)):
+                    raise InvalidInput("Non-finite ratio effect")
                 p_val = _normal_two_sided_p(z)
                 metrics.update(
                     {
@@ -391,6 +450,16 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
                 if p_val < alpha and diff > 0:
                     stat_sig_positive = True
 
+    if payload.get("assignment_exposure_separated") is not True:
+        incomplete.append("assignment_exposure_separated")
+    incomplete.extend(_missing_profile(payload, variants, guardrails))
+    if not supported:
+        incomplete.append("unsupported power design")
+    elif "required_n_per_variant" not in metrics:
+        incomplete.append("baseline_rate and mde_relative")
+    if "estimator" not in metrics:
+        incomplete.append("estimator")
+    metrics["missing_design_evidence"] = incomplete
     # Precedence: SRM > Invalid Design/CUPED > Blocking Guardrail > Underpowered > Ship Candidate > Inconclusive
     if srm_detected:
         verdict = "BLOCKED_SRM"
@@ -400,6 +469,8 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
         verdict = "BLOCKED_GUARDRAIL"
     elif underpowered:
         verdict = "UNDERPOWERED"
+    elif incomplete:
+        verdict = "INCOMPLETE"
     elif stat_sig_positive:
         verdict = "SHIP_CANDIDATE"
     else:
@@ -407,7 +478,7 @@ def check_experiment(payload: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "check": "experiment",
-        "passed": len(errors) == 0,
+        "passed": verdict == "SHIP_CANDIDATE",
         "verdict": verdict,
         "errors": errors,
         "warnings": warnings,
@@ -515,6 +586,12 @@ def run_self_test() -> dict[str, Any]:
     r4 = check_experiment(
         {
             "assignment_exposure_separated": True,
+            "guardrails": [{"name": "errors", "regressed": False}],
+            "decision_profile": {
+                "preregistration": "plan-17", "primary_metric": "purchase", "randomization_unit": "user",
+                "stopping_rule": "fixed_horizon", "multiplicity": "single_primary",
+                "minimum_exposed_per_arm": 12000, "minimum_days": 14, "observed_days": 14,
+            },
             "baseline_rate": 0.10,
             "mde_relative": 0.10,
             "cuped": {
@@ -524,8 +601,8 @@ def run_self_test() -> dict[str, Any]:
                 "correlation_rho": 0.5,
             },
             "variants": [
-                {"name": "control", "expected_ratio": 0.5, "assigned_count": 16000, "conversions": 1600},
-                {"name": "treatment", "expected_ratio": 0.5, "assigned_count": 15940, "conversions": 1801},
+                {"name": "control", "expected_ratio": 0.5, "assigned_count": 16000, "exposed_count": 15000, "conversions": 1600},
+                {"name": "treatment", "expected_ratio": 0.5, "assigned_count": 15940, "exposed_count": 15000, "conversions": 1801},
             ],
         }
     )
@@ -586,8 +663,8 @@ def run_self_test() -> dict[str, Any]:
     )
     probes.append(
         (
-            "PRECISION-3: Delta Method computes ratio variance and yields SHIP_CANDIDATE",
-            r6["verdict"] == "SHIP_CANDIDATE" and r6["metrics"]["estimator"] == "delta_method_ratio",
+            "PRECISION-3: Delta Method computes ratio variance without ratio power evidence stays INCOMPLETE",
+            r6["verdict"] == "INCOMPLETE" and r6["metrics"]["estimator"] == "delta_method_ratio",
         )
     )
 
@@ -645,7 +722,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["passed"] else 1
 
     if args.check_experiment:
-        res = check_experiment(_load_json(args.check_experiment))
+        try:
+            res = check_experiment(_load_json(args.check_experiment))
+        except (ValueError, OSError, ArithmeticError) as exc:
+            raise InvalidInput(str(exc)) from exc
         print(json.dumps(res, indent=2))
         return 0 if res["passed"] else 1
 

@@ -15,6 +15,8 @@ Enforce multi-tenant database isolation via PostgreSQL / Supabase **Row-Level Se
 ## 4. Architecture & Implementation
 ```sql
 -- 1. Enable & Force RLS with InitPlan-cached tenant predicate + leading composite index
+-- Dedicated connection. Execute the concurrent build outside any runner transaction.
+SET lock_timeout = '3s';
 ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;
 
@@ -36,6 +38,7 @@ CREATE POLICY invoices_tenant_update
   WITH CHECK (tenant_id = (SELECT current_setting('app.tenant_id', true)::uuid));
 
 -- 2. Hardened SECURITY DEFINER helper RPC (Zero search_path hijack)
+BEGIN;
 CREATE OR REPLACE FUNCTION public.get_tenant_membership_role(p_tenant_id uuid)
 RETURNS text
 LANGUAGE sql
@@ -52,7 +55,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.get_tenant_membership_role(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_tenant_membership_role(uuid) TO authenticated;
+COMMIT;
+RESET lock_timeout;
 ```
+
+Verify the effective owner, ACL and inherited grants for each exact signature after commit ([PostgreSQL function security](https://www.postgresql.org/docs/current/sql-createfunction.html)). Run two tenants with the production-equivalent non-owner NOBYPASSRLS role. Test denied writes and reads, missing context and reuse of one pooled connection after both rollback and commit. Inspect ENABLE/FORCE, policy composition, USING and WITH CHECK separately. SQL lint leaves these runtime checks unmeasured.
 
 ## 5. Platform / Vendor Variations
 | Environment | Tenant Context Injection | Critical Gotcha |

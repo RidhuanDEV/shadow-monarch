@@ -15,3 +15,6 @@ provenance:
   slsa_level: "SLSA_BUILD_L2"
 waivers: []
 ```
+
+## Exception register
+Match CVE, exact versioned package URL, dependency scope and artifact digest to a current independently signed decision. Require an owner, authority, reason, compensating control, signed approval reference, expiry date and active revocation check. Follow [consumer inputs](../references/04-slsa-v12-provenance-cosign-and-expiring-waivers.md). Unverified, stale or incomplete decisions block release.

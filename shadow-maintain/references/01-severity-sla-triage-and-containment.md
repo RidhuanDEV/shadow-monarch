@@ -33,64 +33,16 @@ Activate this playbook when:
 | **`P2 / SEV3`** | Scoped defect with documented safe operational workaround | `< 4 business hrs` | `< 3–5 days` | Scoped patch + Regression Test in next scheduled release |
 | **`P3 / SEV4`** | Cosmetic UI glitch, minor copy polish, preventive hygiene | Next grooming | Monthly Harwat | Tracked in Harwat/OMKT monthly backlog |
 
-### Strict TypeScript Rollback Compatibility Gate
-```typescript
-export interface RollbackCompatibilityInput {
-  readonly incidentId: string;
-  readonly severity: 'SEV1' | 'SEV2' | 'SEV3' | 'SEV4';
-  readonly evidencePreserved: boolean;
-  readonly oldArtifactReadsCurrentSchema: boolean;
-  readonly oldArtifactReadsCurrentWrites: boolean;
-  readonly oldArtifactReadsQueuedEvents: boolean;
-  readonly featureFlagAvailable: boolean;
-  readonly commanderApproved: boolean;
-}
+### Containment and binary compatibility
 
-export type MitigationAction =
-  | 'HOLD_PRESERVE_EVIDENCE'
-  | 'HOLD_COMMANDER_APPROVAL'
-  | 'EXECUTE_COMPATIBLE_ROLLBACK'
-  | 'CONTAIN_VIA_FLAG_AND_FORWARD_FIX'
-  | 'PAUSE_AFFECTED_WRITER_AND_FORWARD_FIX';
+Preserve incident evidence before any intervention. Apply the [offline decision helper](../scripts/rollback_decision.py) to a reviewed [receipt fixture](../tests/test_incident_rollback_gate.py). Record current_digest and target_digest in sha256 form and both versions in compatibility with an evidence_ref. For schema, current_writes, events, jobs, cache, protocol, configuration and external_effects, true requires verified compatibility, false means incompatible and missing means unknown. Both incompatible and unknown block binary rollback. Incident commander approval and separate authorization remain required.
 
-export function decideIncidentMitigation(
-  input: RollbackCompatibilityInput,
-): { readonly action: MitigationAction; readonly reason: string } {
-  if (!input.evidencePreserved) {
-    return {
-      action: 'HOLD_PRESERVE_EVIDENCE',
-      reason: 'Capture logs, metrics, and impact timestamp before mutating production state.',
-    };
-  }
-  if (!input.commanderApproved) {
-    return {
-      action: 'HOLD_COMMANDER_APPROVAL',
-      reason: 'Production rollback/containment requires explicit Incident Commander / Monarch L4 approval.',
-    };
-  }
-  const fullyCompatible =
-    input.oldArtifactReadsCurrentSchema &&
-    input.oldArtifactReadsCurrentWrites &&
-    input.oldArtifactReadsQueuedEvents;
-
-  if (fullyCompatible) {
-    return {
-      action: 'EXECUTE_COMPATIBLE_ROLLBACK',
-      reason: 'Previous artifact verified compatible with current schema, writes, and queued events.',
-    };
-  }
-  if (input.featureFlagAvailable) {
-    return {
-      action: 'CONTAIN_VIA_FLAG_AND_FORWARD_FIX',
-      reason: 'Rollback incompatible with live writes/schema/queue; disable feature flag and ship forward fix.',
-    };
-  }
-  return {
-    action: 'PAUSE_AFFECTED_WRITER_AND_FORWARD_FIX',
-    reason: 'Rollback incompatible and no flag exists; pause affected writer cleanly to stop corruption and ship forward fix.',
-  };
-}
-```
+| Action | Scope and proof | Abort condition | Recovery signal |
+|---|---|---|---|
+| FLAG_OFF | Flag receipt bound to active digest, propagated to affected replicas, safe fallback tested | Partial propagation or stale cache | Impact reduced for affected users |
+| STOP_NEW_WRITES | Named writer and queue, confirm no new commits | Queue saturation or unbounded loss | Corruption stops, backlog bounded |
+| BINARY_ROLLBACK | Verified previous digest against current writes and queued versions | Any incompatible or unknown dimension | Error rate and job failures recover |
+| FORWARD_FIX | Minimal fix with regression proof and reviewed deployment plan | Regression or failed canary | Original invariant and service indicators restored |
 
 ## 5. Platform / Vendor Variations
 - **Stateless Web / API Containers (Kubernetes / ECS / PM2)**: Compatible artifact rollback is usually fast (`< 2 min`) when DB migrations follow Expand-Contract (`/shadow-data`); watch out for changed Redis session/cache serialization keys (`/shadow-cache`).

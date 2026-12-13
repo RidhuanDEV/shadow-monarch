@@ -25,7 +25,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 ---
 
 ## 1. Preconditions, Security & Accuracy Rules
-- **Revocation Gate:** A mid-session permission downgrade, logout, or token expiration MUST terminate or pause unauthorized event streams immediately — never continue pushing events on a stale open socket, and never pass long-lived JWTs in `?token=` URL query strings.
+- **Revocation Gate:** A mid-session permission downgrade, logout, or token expiration MUST stop delivery on revocation or lease expiry (reference 03). For strict policies verify each send against current authority, failing closed on outage — never continue pushing events on a stale open socket, and never pass long-lived JWTs in `?token=` URL query strings.
 - **Presence Honesty:** Document explicit TTL-lease staleness bounds (`heartbeat_interval + grace_window`) rather than claiming exact real-time online counts across flaky mobile networks.
 
 ---

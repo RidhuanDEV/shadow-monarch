@@ -15,23 +15,25 @@ import json
 import re
 import sys
 
-DURATION_RE = re.compile(r"\b(\d+)\s*(days?|hari)\b", re.IGNORECASE)
-BASIS_RE = re.compile(r"\b(?:calendar|kalender|business|working|kerja)\s*(?:days?|hari)\b|\bhari\s+(?:kerja|kalender)\b", re.IGNORECASE)
+DURATION_RE = re.compile(
+    r"\b(\d+)\s*(?:(calendar|business|working)\s+)?(days?|hari)\b(?:\s+(kerja|kalender)\b)?",
+    re.IGNORECASE,
+)
 
 
 def detect(requirement: object) -> dict[str, object]:
     """Return one clarifying question per duration whose day basis is not stated."""
     if not isinstance(requirement, str) or not requirement.strip():
         return {"status": "INVALID_INPUT", "ambiguous": False, "questions": [], "assumptions_invented": False}
-    if BASIS_RE.search(requirement):
-        return {"status": "CLEAR", "ambiguous": False, "questions": [], "assumptions_invented": False}
-    durations = list(dict.fromkeys(match[1] for match in DURATION_RE.finditer(requirement)))
+    matches = list(DURATION_RE.finditer(requirement))
+    durations = [m for m in matches if not (m[2] or m[4])]
     if not durations:
-        return {"status": "NO_DURATION", "ambiguous": False, "questions": [], "assumptions_invented": False}
+        return {"status": "CLEAR" if matches else "NO_DURATION", "ambiguous": False,
+                "questions": [], "assumptions_invented": False}
     questions = [
-        f"Should the {count}-day deadline be counted in calendar days or business/working days "
+        f"Should the {match[1]}-day deadline at offset {match.start()} be counted in calendar days or business/working days "
         "(excluding weekends and public holidays)?"
-        for count in durations
+        for match in durations
     ]
     return {"status": "AMBIGUOUS", "ambiguous": True, "questions": questions, "assumptions_invented": False}
 

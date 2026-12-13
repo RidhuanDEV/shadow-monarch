@@ -18,3 +18,7 @@ Use these offline evaluation scenarios to grade whether `shadow-search` operates
 python shadow-search/scripts/search_relevance_acl_gate.py --self-test
 python -m unittest discover -s shadow-search/tests -v
 ```
+
+## Regression scenario
+
+Update, delete and revoke after cutover. Block stale rollback until both targets match the fenced watermark. Test deterministic tied candidates, expired PIT and changed ACL. Record exact and ANN recall separately.

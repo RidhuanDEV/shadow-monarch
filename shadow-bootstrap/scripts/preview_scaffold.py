@@ -30,7 +30,10 @@ def preview(target: Path, profile: str, capabilities: list[str]) -> dict:
     unknown = set(capabilities) - CAPABILITIES.keys()
     if unknown:
         raise ValueError("Unknown capabilities: " + ", ".join(sorted(unknown)))
-    if target.is_symlink() or getattr(target, "is_junction", lambda: False)():
+    if ".." in target.parts or any(
+        item.is_symlink() or getattr(item, "is_junction", lambda: False)()
+        for item in (target, *target.absolute().parents)
+    ):
         raise ValueError("Select a concrete destination; a linked target requires inspection.")
     if target.exists() and not target.is_dir():
         raise ValueError("Destination is not a directory.")

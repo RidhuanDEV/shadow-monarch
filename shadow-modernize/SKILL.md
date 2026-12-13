@@ -49,3 +49,13 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | Strangler Fig vs Rewrite 3–5 Yr Coexistence TCO, Shadow-Compare Parity & Mandatory Slice Retirement | [references/03-strangler-vs-rewrite-coexistence-tco-and-cutover-parity.md](references/03-strangler-vs-rewrite-coexistence-tco-and-cutover-parity.md) |
 | Deep Methodology & Cutover Templates | [methodologies/TECHNICAL-FORENSICS-AND-MIGRATION-ECONOMICS.md](methodologies/TECHNICAL-FORENSICS-AND-MIGRATION-ECONOMICS.md) & [playbooks/DUE-DILIGENCE-AND-CUTOVER-TEMPLATES.md](playbooks/DUE-DILIGENCE-AND-CUTOVER-TEMPLATES.md) |
 | Deterministic Forensics & Economics Engine & Specialist Eval Suite | [scripts/modernize_forensics_engine.py](scripts/modernize_forensics_engine.py) & [evaluations.md](evaluations.md) |
+
+## Decision checks
+
+- MUST require traceable evidence for every weighted risk dimension used to rank strategies.
+- MUST keep missing evidence distinct from a low measured risk score.
+- MUST validate score ranges, weight semantics and allowed confidence levels explicitly.
+- MUST expose every default economic coefficient and label uncalibrated values as assumptions.
+- MUST NOT present a heuristic risk penalty as an observed project cost.
+- SHOULD report ranking sensitivity and decision-changing uncertainties before recommending migration commitment.
+- MUST preserve archaeology and characterization gates before extracting undocumented business rules.

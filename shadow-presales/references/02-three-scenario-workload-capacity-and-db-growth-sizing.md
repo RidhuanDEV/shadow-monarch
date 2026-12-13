@@ -18,7 +18,7 @@ Activate this playbook when:
    - Target CPU utilization ceiling MUST remain inside safe queuing headroom **`0.10 <= target_cpu_utilization <= 0.65`** (hard engine upper guard `0.85` — NEVER size at `95%–100%` utilization where queuing latency explodes nonlinearly!).
    - Compute required vCPU:
      $$\text{vCPU} = \max\left(\text{ha\_instances} \times 2,\; \left\lceil \frac{\sum_c (\text{RPS}_c \cdot m \cdot D_{\text{cpu},c})}{U_{\text{target}}} \right\rceil\right)$$
-   - Enforce **`ha_instances >= 2`** (N+1 redundancy) for any production workload requiring `>= 99.5%` availability — zero single-point-of-failure server quotes!
+   - Validate each failure domain with `failure_domain_instances`. Size remaining nodes for the workload at target utilization. Verify routing, memory and runtime failover separately.
 2. **Mandatory 3-Scenario Output + Sensitivity Sweep**:
    - Always output **3 scenarios**:
      - **`Conservative (1.0x)`**: Baseline steady-state commitment.
@@ -67,6 +67,7 @@ export interface WorkloadClass {
 export interface SizingGuardInput {
   readonly targetCpuUtilization: number;
   readonly haInstances: number;
+  readonly lostInstances: number;
   readonly multiplier: number;
   readonly classes: readonly WorkloadClass[];
 }
@@ -77,7 +78,8 @@ export function computeScenarioVcpu(
   if (input.targetCpuUtilization < 0.1 || input.targetCpuUtilization > 0.85) {
     throw new Error('INVALID_TARGET_UTILIZATION: must lie in [0.10, 0.85].');
   }
-  if (input.haInstances < 2) {
+  if (!Number.isInteger(input.haInstances) || !Number.isInteger(input.lostInstances) ||
+      input.lostInstances < 1 || input.lostInstances >= input.haInstances) {
     throw new Error('SINGLE_POINT_OF_FAILURE: production sizing requires haInstances >= 2.');
   }
   const rawCpuCores = input.classes.reduce(
@@ -88,7 +90,7 @@ export function computeScenarioVcpu(
     input.haInstances * 2,
     Math.ceil(rawCpuCores / input.targetCpuUtilization),
   );
-  const perNodeVcpu = Math.ceil(requiredVcpu / input.haInstances);
+  const perNodeVcpu = Math.ceil(requiredVcpu / (input.haInstances - input.lostInstances));
   return { totalVcpu: perNodeVcpu * input.haInstances, perNodeVcpu };
 }
 ```

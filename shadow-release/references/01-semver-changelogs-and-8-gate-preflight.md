@@ -96,3 +96,6 @@ A team deployed `v2.3.0` using `:latest` Docker tags without checking `.env.exam
 
 ## 12. Limitations & When NOT to Use
 - Preparing release manifests, SemVer notes, and running `release_readiness_verifier.py` is `L0_READ_ONLY` — it NEVER grants permission to execute live deploys, tag pushes, or prod DB migrations (`04`).
+
+## Exact release manifest
+Use [the executable manifest fixture](../scripts/release_readiness_verifier.py) in run_self_test for the full schema. Set artifact_kind to oci for name@sha256 or file for bare sha256. Use full lowercase digests and the exact release_sha. Each named gate has its own receipt with status PASS, artifact_ref, release_sha and evidence. Bind rollback_command_tested to the distinct rollback_ref. An applicable expires_at must include a UTC offset. Apply independent gate-specific freshness and authority checks before providing receipts. Gate 8 requires SUPPLYCHAIN_ELIGIBLE. A static manifest cannot attest to rollout behavior.

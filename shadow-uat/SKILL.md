@@ -59,7 +59,7 @@ Before handing the Staging environment to client testers, run an internal **Inte
 - [ ] All UAT scenarios have verified screenshot/document evidence attached (`NOT TESTED` explicitly labeled if any manual check was skipped).
 - [ ] Formal UAT Sign-Off sheet (`Berita Acara UAT`) ready for client signature.
 
-**Evidence helper:** `python "shadow-uat/scripts/uat_evidence_verifier.py" --batch evidence.json` signs off only when every RTM ID has `PASS` (an empty list never signs off); `--param-drift` flags ignored filters and empty results (`--self-test` for probes).
+**Evidence helper:** `python "shadow-uat/scripts/uat_evidence_verifier.py" --batch evidence.json` requires complete RTM PASS, open_defects without blocking severity, release_sha, artifact_ref digest and environment matched by owner_acceptance with accepted true and a named by field; `--param-drift` flags ignored filters and empty results (`--self-test` for probes).
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-uat/scripts/..."`, and keep data paths relative to the project.
 

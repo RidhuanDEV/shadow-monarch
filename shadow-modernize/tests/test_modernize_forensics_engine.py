@@ -58,6 +58,22 @@ def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 class EvaluateOptionsTests(unittest.TestCase):
+    def test_rank_requires_supported_dimensions(self) -> None:
+        spec = deepcopy(STABLE_LEGACY)
+        for dim, row in list(spec["risk_dimensions"].items())[1:]:
+            row["evidence_refs"] = []
+        result = mod.evaluate_modernization_options(spec)
+        self.assertEqual(result["status"], "INSUFFICIENT_EVIDENCE")
+        self.assertEqual(len(result["missing_risk_dimensions"]), 5)
+        spec["risk_dimensions"]["operations_slo"]["confidence"] = "UNKNOWN"
+        with self.assertRaises(mod.InvalidInput):
+            mod.evaluate_modernization_options(spec)
+        with self.assertRaises(mod.InvalidInput):
+            mod.evaluate_modernization_options(dict(STABLE_LEGACY, dimension_weights={"operations_slo": 0.9}))
+        ranked = mod.evaluate_modernization_options(STABLE_LEGACY)
+        self.assertIn("coexistence_strangler", ranked["assumptions"])
+        self.assertGreaterEqual(ranked["sensitivity"]["winner_cost_increase_to_tie"], 0)
+
     def test_stable_rule_heavy_core_avoids_blind_rewrite(self) -> None:
         res = mod.evaluate_modernization_options(deepcopy(STABLE_LEGACY))
         self.assertEqual(res["status"], "EVALUATED")

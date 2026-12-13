@@ -60,7 +60,9 @@ class TemplatePolicyTests(unittest.TestCase):
 
     def test_compose_template_passes_the_skills_own_verifier(self) -> None:
         compose = _blocks("01", "yaml")[0]
-        self.assertEqual(ohv.check_compose_text(compose), [])
+        self.assertTrue(all(v["code"] == "INCOMPLETE_CONFIG" for v in ohv.check_compose_text(compose)))
+        rendered = re.sub(r"(?<!\$)\$\{[^}]+}", "fixture", compose)
+        self.assertEqual(ohv.check_compose_text(rendered), [])
         self.assertNotIn("build:", compose)
 
     def test_kubernetes_bundle_contains_what_its_heading_promises(self) -> None:

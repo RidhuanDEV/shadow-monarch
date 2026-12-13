@@ -1,6 +1,6 @@
 # Delivery Gate, blocks 2 to 4
 
-Run with Block 1 in SKILL.md. Every block is mandatory; a report with any FAIL is not delivered.
+Run with Block 1 in SKILL.md. Evaluate each applicable block. Report open findings and missing evidence. Any failure blocks approval of that behavior. Always deliver the requested audit.
 
 ### Block 2: Purpose-Gate (technique allowed, reason required)
 
@@ -58,3 +58,13 @@ Check every applicable rule before delivering, then pick the report format that 
 
 - **Full report (one line per item across all four blocks):** required for a new page, a new screen or app shell, a full redesign, or a full `after` audit. Every `PASS` carries concrete evidence.
 - **Scoped report (compact):** allowed for a bounded edit such as a single component, a section tweak, a copy pass, or a code-comment cleanup. List one line with concrete evidence for every rule the edit touches (including every relevant Hard Gate rule and any active skill checklist items), then close with one line noting the untouched blocks (for example: `Untouched blocks (outside this edit): N/A`). Never use the scoped format to skip a rule the edit can break: a color change still touches R-25 and R-39, a copy edit still touches R-02, R-15, R-16, R-36, and R-38, and an interactive change still touches R-26 and R-35.
+
+## Decision checks
+
+- MUST preserve explicit session mode and its provenance.
+- MUST distinguish unresolved mode from a persisted preference.
+- MUST NOT silently convert ask or malformed settings into an active mode.
+- MUST keep read-only task scope independent of the selected mode.
+- MUST allow a completed review to report unresolved findings.
+- MUST distinguish review completeness from implementation readiness.
+- MUST label unperformed verification NOT_RUN; never convert it to PASS.

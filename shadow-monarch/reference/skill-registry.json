@@ -229,7 +229,7 @@
    "home_domain": "shared",
    "secondary_domains": [],
    "roles": ["primary", "utility"],
-   "contrast_with": ["shadow-bootstrap"]
+   "contrast_with": ["shadow-bootstrap", "shadow-discovery"]
   },
   "shadow-integrate": {
    "home_domain": "backend",

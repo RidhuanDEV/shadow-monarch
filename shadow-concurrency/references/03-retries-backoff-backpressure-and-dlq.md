@@ -41,12 +41,15 @@ export function computeFullJitterBackoffMs(
 ): number {
   const expCap = Math.min(capDelayMs, baseDelayMs * 2 ** Math.max(0, attempt - 1));
   const jittered = Math.floor(rand01() * expCap);
-  if (retryAfterSec !== undefined && retryAfterSec > 0) {
-    return Math.min(capDelayMs, Math.max(jittered, retryAfterSec * 1000));
+  if (retryAfterSec !== undefined) {
+    if (!Number.isSafeInteger(retryAfterSec) || !Number.isSafeInteger(retryAfterSec * 1000) || retryAfterSec < 0) throw new RangeError('Invalid delay');
+    return Math.max(50, jittered, retryAfterSec * 1000);
   }
   return Math.max(50, jittered);
 }
 ```
+Parse Retry-After as nonnegative integer seconds or an HTTP-date relative to a trusted clock (round up, allow clock skew). Handle invalid headers explicitly. If the delay exceeds the deadline or timer range, durably defer to the eligible instant or stop. Never shorten the server minimum.
+
 Bounded DLQ inspection & safe idempotent replay SQL:
 ```sql
 -- 1. Inspect top DLQ error groups before replaying (NEVER blind-replay unfixed bugs!)

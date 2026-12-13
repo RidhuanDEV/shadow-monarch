@@ -68,7 +68,11 @@ export function evaluateBrowserHealthOracle(opts: {
 ```ts
 // Playwright test snippet (Strict TS: 0 any, 0 casts)
 // 1. Intercept POST /api/v1/exports with 202 Accepted and verify honest Queued state:
-// await page.route('**/api/v1/exports', async (route) => {
+// const endpoint = new URL('/api/v1/exports', page.url()).href
+// let hitCount = 0
+// await page.route(endpoint, async (route) => {
+//   if (route.request().method() !== 'POST') return route.fallback()
+//   hitCount += 1
 //   await route.fulfill({
 //     status: 202,
 //     contentType: 'application/json',
@@ -78,6 +82,7 @@ export function evaluateBrowserHealthOracle(opts: {
 // await page.getByRole('button', { name: 'Export CSV' }).click()
 // await expect(page.getByRole('status')).toContainText(/queued|diproses/i)
 // await expect(page.getByRole('status')).not.toContainText(/completed|selesai/i)
+// expect(hitCount).toBe(1)
 ```
 
 ## 5. Platform/Vendor Variations
@@ -116,3 +121,11 @@ Users reported clicking "Submit Expense" on slow mobile connections and either s
 
 ## 12. Limitations & When NOT to Use
 - Do NOT use `page.route()` to bypass testing real backend authorization/IDOR enforcement — test server-side `401`/`403` security directly in `/shadow-test` and `/shadow-auth`.
+
+## Decision checks
+
+- MUST combine action assertions with page-error and unexpected-network-error evidence before claiming browser verification PASS.
+- MUST label an action-only comparator result as ACTION_ONLY when health evidence is absent.
+- MUST isolate server-side mutable fixtures by worker and tenant when tests run concurrently.
+- MUST prove that each injected fault intercepted the intended request at least once.
+- SHOULD block Service Workers in route-interception tests, and test real Service Worker behavior in a separately declared profile.

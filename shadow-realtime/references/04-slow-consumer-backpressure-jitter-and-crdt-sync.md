@@ -48,21 +48,26 @@ export function enqueueBoundedRealtimeFrame(
   incoming: QueuedRealtimeFrame,
   limits: { readonly maxFrames: number; readonly maxTotalBytes: number },
 ): BackpressureDecision {
-  const currentBytes = queue.reduce((acc, item) => acc + item.payloadBytes, 0)
-  if (queue.length < limits.maxFrames && currentBytes + incoming.payloadBytes <= limits.maxTotalBytes) {
-    queue.push(incoming)
-    return 'ENQUEUED'
+  const valid = (n: number): boolean => Number.isSafeInteger(n) && n > 0
+  if (!valid(limits.maxFrames) || !valid(limits.maxTotalBytes) ||
+      !valid(incoming.payloadBytes) || queue.some(item => !valid(item.payloadBytes))) {
+    throw new RangeError('invalid queue limits or frame size')
   }
-  const droppableIdx = queue.findIndex((item) => item.droppable)
-  if (droppableIdx !== -1) {
-    queue.splice(droppableIdx, 1)
-    queue.push(incoming)
-    return 'COALESCED_DROPPED'
+  let bytes = queue.reduce((sum, item) => sum + item.payloadBytes, 0)
+  if (bytes > limits.maxTotalBytes || queue.length > limits.maxFrames) throw new RangeError('invalid queue')
+  const kept = queue.slice()
+  while (kept.length >= limits.maxFrames || bytes > limits.maxTotalBytes - incoming.payloadBytes) {
+    const index = kept.findIndex(item => item.droppable)
+    if (index < 0) return incoming.droppable ? 'COALESCED_DROPPED' : 'DISCONNECT_SLOW_CONSUMER'
+    const removed = kept.splice(index, 1)[0]
+    if (!removed) throw new Error('missing frame')
+    bytes -= removed.payloadBytes
   }
-  if (incoming.droppable) {
-    return 'COALESCED_DROPPED'
-  }
-  return 'DISCONNECT_SLOW_CONSUMER'
+  const dropped = kept.length < queue.length
+  queue.length = 0
+  for (const frame of kept) queue.push(frame)
+  queue.push(incoming)
+  return dropped ? 'COALESCED_DROPPED' : 'ENQUEUED'
 }
 ```
 
@@ -76,8 +81,8 @@ export function enqueueBoundedRealtimeFrame(
 | **Wallet Balance / Stock / Seat Booking** | **Server-Authoritative ACID TX** | **NO** (online commit required) | **NEVER** use CRDTs (prevents double-spend/oversell) |
 
 ## 5. Platform/Vendor Variations
-- **Node.js `ws` Library `bufferedAmount` Guard:** Check `ws.bufferedAmount > 262_144` (`256KB`) BEFORE calling `ws.send()` — `ws.send()` alone does not enforce backpressure automatically and will happily queue gigabytes into C++/V8 memory!
-- **SSE (`res.write()`) Node Stream Backpressure:** Respect the boolean return value of `res.write(chunk)` — if `false`, the OS TCP send buffer is full! Track pending overflow per client and close slow SSE consumers cleanly instead of ignoring `res.write() === false`.
+- **Node.js `ws` Library `bufferedAmount` Guard:** Check `ws.bufferedAmount + encodedFrameBytes > 262_144` (`256KB`) BEFORE calling `ws.send()` — `ws.send()` alone does not enforce backpressure automatically and will happily queue gigabytes into C++/V8 memory!
+- **SSE (`res.write()`) Node Stream Backpressure:** Respect the boolean return value of `res.write(chunk)` — if `false`, pause until drain or disconnect. Include transport buffers in the per-client budget and count actual encoded bytes. Track pending overflow per client and close slow SSE consumers cleanly instead of ignoring `res.write() === false`.
 - **Yjs Production Persistence (`y-websocket` / Hocuspocus / Liveblocks):** Persist incremental binary updates in Postgres/S3 and schedule compaction merging updates into a fresh encoded state snapshot (`Y.encodeStateAsUpdate`) every `N` edits so cold-loading a 6-month-old document stays `< 50ms`.
 
 ## 6. Decision Matrix & Trade-Offs
@@ -85,8 +90,8 @@ export function enqueueBoundedRealtimeFrame(
 | Overflow Strategy | Memory Safety | Client Experience | Right For |
 | :--- | :--- | :--- | :--- |
 | **Unbounded RAM Queue** | **CRASHES POD (OOM)** | All users go down | **NEVER** |
-| **Drop / Coalesce Latest Frame** | **100% Bounded** | Skips intermediate cursor/price ticks smoothly | Telemetry, cursors, typing indicators, live prices |
-| **Disconnect (`1008`) + `snapshot_required`** | **100% Bounded** | Brief reconnect -> clean authoritative state | Ordered feeds, chat, collaborative state streams |
+| **Drop / Coalesce Latest Frame** | Count and byte caps plus transport limit | Skips intermediate cursor/price ticks smoothly | Telemetry, cursors, typing indicators, live prices |
+| **Disconnect (`1008`) + `snapshot_required`** | Count and byte caps plus transport limit | Brief reconnect -> clean authoritative state | Ordered feeds, chat, collaborative state streams |
 
 ## 7. Real Production Scenario
 During a live auction event with 18,000 concurrent viewers, a backend deploy restarted all 6 WebSocket pods simultaneously. All 18,000 mobile clients executed `setTimeout(connect, 1000)`, slamming the auth database with 18,000 JWT/session queries in 1 second, while ~300 users on stalled 3G connections caused `ws.bufferedAmount` to balloon to `2.1 GB` per pod and trigger cascading `OOMKilled` loops. Implementing staggered 25-second graceful drain on `SIGTERM`, client full-jitter exponential backoff (`computeJitteredReconnectMs`), and strict `256KB` `bufferedAmount` slow-consumer eviction + `snapshot_required` dropped reconnect peak auth RPS by 92% and capped per-pod RAM flat at `380 MB`.

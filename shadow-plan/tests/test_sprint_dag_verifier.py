@@ -11,6 +11,24 @@ from sprint_dag_verifier import audit_sprint_plan, run_self_test
 
 
 class SprintDagVerifierTests(unittest.TestCase):
+    def test_evidence_gates_and_cycles(self) -> None:
+        base = dict(task_id="A", definition_of_ready=["ok"], definition_of_done=["ok"],
+                    fr_ref="FR-A", ac_refs=["AC-A"], story_id="US-A")
+        scope = ["FR-A", "AC-A", "US-A"]
+        def run(*tasks):
+            return audit_sprint_plan({"tasks": list(tasks), "approved_reference_ids": scope})
+        self.assertEqual(run(base)["executable_waves"], [["A"]])
+        for change in (dict(depends_on="A"), dict(depends_on=["missing"]), dict(ac_refs=["AC-A", "bad"]),
+                       dict(definition_of_done=[" "]), dict(approval_tier="L8"), dict(fr_ref="FR-X")):
+            self.assertFalse(run(base | change)["waves"])
+        cycle = run(dict(base, depends_on=["B"]), dict(base, task_id="B", depends_on=["A"]),
+                    dict(base, task_id="C", depends_on=["B"]))
+        self.assertEqual(cycle["cyclic_nodes"], ["A", "B"])
+        self.assertEqual(cycle["blocked_by_cycle"], ["C"])
+        gate = run(dict(base, approval_tier="L2", approval_required=True, title="[APPROVAL-REQUIRED] A"))
+        self.assertEqual(gate["pending_gates"], ["A"])
+        self.assertEqual(gate["executable_waves"], [])
+
     def test_self_test_all_precision_and_recall_probes_pass(self) -> None:
         report = run_self_test()
         self.assertTrue(report["all_passed"], report)
@@ -23,7 +41,7 @@ class SprintDagVerifierTests(unittest.TestCase):
                 {
                     "task_id": "W0-CONTRACT",
                     "title": "Shared API & DB Contract",
-                    "kind": "enabler",
+                    "kind": "enabler", "capability_or_risk_ref": "FR-ORD-012",
                     "approval_tier": "L1",
                     "depends_on": [],
                     "definition_of_ready": ["FR locked"],

@@ -24,6 +24,13 @@ Select and execute the mathematically correct statistical estimator for every me
 - **Confidence Intervals > Bare p-Values:** Always report Point Estimate + **95% Confidence Interval** (both absolute and relative) + p-value + sample size + MDE. A statistically significant `+0.05%` lift (`p = 0.01`) can still be **practically insignificant** if engineering maintenance costs exceed the value!
 
 ## 4. Architecture & Implementation
+The CLI allows SHIP_CANDIDATE for a two-arm 50/50 proportion comparison with explicit assignment/exposure separation, baseline and relative MDE, and named guardrails. Also supply a decision_profile with preregistration ID
+(`preregistration`), `randomization_unit`, `primary_metric`, `stopping_rule=fixed_horizon`,
+`multiplicity=single_primary`, `minimum_exposed_per_arm`, `minimum_days` and
+`observed_days`. Both arms must report sufficient `exposed_count`. Effects use
+assigned counts and unadjusted estimates. CUPED checks are diagnostics only.
+The reported 95% interval is fixed, while significance uses the requested alpha.
+The CLI returns success only for a SHIP_CANDIDATE. Power uses a normal approximation for independent units. Sparse cells require separate inference. Ratio summaries need independent power evidence and a denominator far from zero. Before promotion verify the actual randomization unit, prespecified stopping, multiplicity, guardrail measurements and contamination independently.
 ```typescript
 export interface RatioUnitSummary {
   readonly nUsers: number;
@@ -38,7 +45,7 @@ export interface RatioComparisonResult {
   readonly controlRatio: number;
   readonly treatmentRatio: number;
   readonly absoluteLift: number;
-  readonly relativeLift: number;
+  readonly relativeLift: number | null;
   readonly standardError: number;
   readonly zScore: number;
   readonly ci95Low: number;
@@ -51,24 +58,30 @@ export function compareRatioMetricsDeltaMethod(
   treatment: RatioUnitSummary
 ): RatioComparisonResult {
   const ratioAndVar = (s: RatioUnitSummary): { readonly r: number; readonly v: number } => {
+    if (!Number.isSafeInteger(s.nUsers) || s.nUsers < 2 ||
+        ![s.meanNumerator, s.meanDenominator, s.varNumerator, s.varDenominator, s.covNumDen].every(Number.isFinite) ||
+        s.meanDenominator <= 0 || Math.min(s.varNumerator, s.varDenominator) < 0 ||
+        Math.abs(s.covNumDen) > Math.sqrt(s.varNumerator) * Math.sqrt(s.varDenominator)) throw new Error('invalid moments');
     const r = s.meanNumerator / s.meanDenominator;
     const v =
       (s.varNumerator - 2 * r * s.covNumDen + r * r * s.varDenominator) /
       (s.nUsers * s.meanDenominator * s.meanDenominator);
-    return { r, v: Math.max(0, v) };
+    if (!Number.isFinite(v) || v < 0) throw new Error('invalid variance');
+    return { r, v };
   };
 
   const c = ratioAndVar(control);
   const t = ratioAndVar(treatment);
   const diff = t.r - c.r;
   const se = Math.sqrt(c.v + t.v);
-  const z = se > 0 ? diff / se : 0;
+  if (!Number.isFinite(se) || !se) throw new Error('degenerate ratio');
+  const z = diff / se;
   const z95 = 1.959963984540054;
   return {
     controlRatio: c.r,
     treatmentRatio: t.r,
     absoluteLift: diff,
-    relativeLift: c.r !== 0 ? diff / c.r : 0,
+    relativeLift: c.r !== 0 ? diff / c.r : null,
     standardError: se,
     zScore: z,
     ci95Low: diff - z95 * se,

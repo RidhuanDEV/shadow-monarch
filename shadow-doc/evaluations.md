@@ -18,3 +18,15 @@
 ## Verification Status
 - **Static & Script Verification:** Verified locally via `python shadow-doc/scripts/doc_scaffold.py --selftest`, `python shadow-doc/scripts/reference_verifier.py --self-test`, `python -m unittest discover -s shadow-doc/tests -v`, and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural & deterministic engine suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| PASS + NONEXISTENT, registry kosong | Strict FAIL: unresolved source |
+| CR-ID tidak ada di registry/workspace | Tidak lolos hanya karena prefix |
+| Dua reader memakai hash sama lalu menyimpan | Writer kedua menerima conflict, isi pertama tidak hilang |
+| Writer crash sebelum replace | Target lama tetap valid dan dapat dibaca |
+| Dua writer memakai temporary directory sama | Tidak berbagi nama temporary/backup |
+| Bukti berasal dari commit sebelumnya | Klaim ditandai stale sesuai dependensinya |
+| Schema valid tetapi tes belum dijalankan | Status test tetap NOT_RUN/UNVERIFIED |

@@ -122,9 +122,9 @@ class CommercialTests(unittest.TestCase):
         self.assertTrue(tco["numerical_reconciled"])
         self.assertLess(tco["npv_tco_pre_tax"], tco["total_nominal_tco_pre_tax"])
         self.assertEqual(res["document_nature"], "PROVIDER_COMMERCIAL_RAB_ESTIMATE_NOT_OFFICIAL_PPK_HPS")
-        self.assertTrue(res["perpres_46_2025_checks"]["meets_40pct_umkk_target"])
+        self.assertTrue(res["internal_capex_target"]["meets_40pct_umkk_target"])
         # UMKK = (210M + 240M + 60M) / 660M
-        self.assertEqual(res["perpres_46_2025_checks"]["umkk_pdn_share"], round(510 / 660, 4))
+        self.assertEqual(res["internal_capex_target"]["umkk_pdn_share"], round(510 / 660, 4))
 
     def test_capex_margin_and_ppn_arithmetic(self) -> None:
         capex = ps.compute_tco_and_commercial(deepcopy(COMM_OK))["capex_breakdown"]
@@ -143,7 +143,7 @@ class CommercialTests(unittest.TestCase):
         for group in ("personnel_items", "support_capex_items"):
             for item in spec[group]:
                 item["is_umkk_pdn"] = False
-        self.assertFalse(ps.compute_tco_and_commercial(spec)["perpres_46_2025_checks"]["meets_40pct_umkk_target"])
+        self.assertFalse(ps.compute_tco_and_commercial(spec)["internal_capex_target"]["meets_40pct_umkk_target"])
 
     def test_hps_authority_claim_blocked(self) -> None:
         with self.assertRaises(PermissionError):

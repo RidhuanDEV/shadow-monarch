@@ -22,7 +22,7 @@ CREATE TABLE email_outbox (
   recipient_domain text NOT NULL,        -- e.g. 'gmail.com' for per-MX pacing
   template_id text NOT NULL,
   payload_json jsonb NOT NULL,
-  status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'SENT', 'SUPPRESSED', 'DLQ_FAILED')),
+  status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'SENT', 'SUPPRESSED', 'UNKNOWN', 'EXPIRED', 'DLQ_FAILED')),
   attempts int NOT NULL DEFAULT 0,
   next_attempt_at timestamptz NOT NULL DEFAULT now(),
   provider_message_id text,
@@ -43,9 +43,9 @@ Claim rows safely across concurrent workers with `SELECT ... FROM email_outbox W
 ## 6. Decision Matrix & Trade-Offs
 | Error Type on Send | Retry Policy | DLQ / Action |
 | :--- | :--- | :--- |
-| Pre-accept `429` / `503` / `4.x.x` defer | Full-jitter exponential backoff (`30s -> 2m -> 10m -> 1h`, max `24h` bulk / `5m` OTP) | Fail to `DLQ_FAILED` after max attempts; **expire OTPs past TTL (`10m`) rather than delivering stale codes!** |
+| Confirmed retryable pre-accept rejection under provider contract | Full-jitter exponential backoff (`30s -> 2m -> 10m -> 1h`, max `24h` bulk / `5m` OTP) | Fail to `DLQ_FAILED` after max attempts; **expire OTPs past TTL (`10m`) rather than delivering stale codes!** |
 | `5.1.1` Hard Bounce / `400` Bad Payload | **0 retries** | Mark `SUPPRESSED` or `DLQ_FAILED` immediately |
-| Recipient exists in `email_suppressions` | **Skip pre-send (`0` ESP call)** | Mark `SUPPRESSED` cleanly |
+| Applicable safety or purpose suppression matches (07) | **Skip pre-send (`0` ESP call)** | Mark `SUPPRESSED` cleanly |
 | Ambiguous POST timeout (`ETIMEDOUT` after write) | **Do NOT blindly re-send** | Reconcile via provider idempotency key / lookup API before deciding |
 
 ## 7. Real Production Scenario
@@ -58,7 +58,7 @@ A marketing blast queued 80,000 promo emails into a single FIFO BullMQ queue; lo
   **RIGHT:** Always pass DLQ replays through the suppression gate and rate-limiter.
 
 ## 9. Testing & Verification
-Write integration tests proving: (1) duplicate `idempotency_key` inserts are rejected/ignored cleanly, (2) critical priority=1 OTP overtakes 1,000 pending bulk rows, (3) expired OTPs are not dispatched, and (4) suppressed `recipient_hmac` rows never hit `EmailProviderPort.send()`.
+Write integration tests proving: (1) duplicate `idempotency_key` inserts are rejected/ignored cleanly, (2) critical priority=1 OTP overtakes 1,000 pending bulk rows, (3) expired OTPs are not dispatched, and (4) recipients blocked for the current purpose or by a safety suppression never hit `EmailProviderPort.send()`.
 
 ## 10. Operational Considerations
 Monitor `queue_depth{stream}`, `time_to_first_attempt_p95{stream}`, `dlq_count`, and `suppressed_skips` (Module `10`).

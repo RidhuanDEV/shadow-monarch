@@ -36,8 +36,8 @@ Treat any missing required artifact as **`BLOCKED`** — never "warn and ship":
 4. **Gate 4 — Pre-Deploy Recovery Point:** Verified authorized backup + tested restore path (`/shadow-resilience`) for stateful services, or verified previous immutable version for static sites/libraries.
 5. **Gate 5 — Expand-Only Migration-Before-Code (`/shadow-data`):** Expand-Only migrations execute **before** deploying new containers so `N-1` rollback stays safe; defer destructive `DROP` Contract DDL until old instances finish draining.
 6. **Gate 6 — Environment Parity:** Every new key in `.env.example` is confirmed present in target server/secret manager.
-7. **Gate 7 — Immutable Rollback Target Ready:** Previous working immutable tag/digest (`PREV_TAG`, zero `:latest`) recorded with a tested 1-command rollback script.
-8. **Gate 8 — Supply-Chain SBOM, Provenance & Pinning (`/shadow-supplychain`):** CycloneDX/SPDX SBOM matches lockfile, pinned digests/versions (8-field Official-First Decision Record), and verified SLSA provenance (`supplychain_sbom_gate.py`).
+7. **Gate 7 — Immutable Rollback Target Ready:** Distinct previous working digest bound to the rollback evidence recorded with a tested 1-command rollback script.
+8. **Gate 8 — Supply-Chain SBOM, Provenance & Pinning (`/shadow-supplychain`):** CycloneDX/SPDX SBOM matches lockfile, pinned digests/versions (8-field Official-First Decision Record), and SUPPLYCHAIN_ELIGIBLE evidence (`supplychain_sbom_gate.py`).
 
 ---
 

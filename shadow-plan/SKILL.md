@@ -80,3 +80,13 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-plan/scripts/..."`, and keep data paths relative to the project.
+
+## Decision checks
+
+- MUST reject malformed dependencies instead of treating them as no dependencies.
+- MUST validate every supplied acceptance criterion reference and every readiness/done item.
+- MUST distinguish identifier format validity from resolution to the approved requirement baseline.
+- MUST validate approval tiers against a closed set of allowed values and retain unresolved gate state.
+- MUST NOT publish a task as executable when its required dependency is missing or invalid.
+- SHOULD distinguish nodes in a cycle from nodes merely blocked by a cycle.
+- MUST keep enabler exceptions explicit and trace their purpose to the affected product capability or risk.

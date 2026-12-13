@@ -17,3 +17,14 @@ Use these offline evaluation scenarios to grade whether `shadow-git` enforces **
 ```powershell
 python -m unittest discover -s shadow-git/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Dua writer membaca versi registry sama | Keduanya tersimpan, atau salah satu retry setelah conflict |
+| Proses mati saat penulisan | File lama atau baru valid; tidak ada JSON parsial |
+| Existing registry bukan JSON valid | BLOCKED_REGISTRY_CORRUPT |
+| Source/target SHA berubah setelah preview | STALE_EVIDENCE; merge ditunda untuk revalidation |
+| Scope `src/api/`, file `src/api-private/x.ts` | OUT_OF_SCOPE |
+| Metadata hilang tetapi worktree ditemukan | UNKNOWN_OWNER; tidak langsung cleanup |

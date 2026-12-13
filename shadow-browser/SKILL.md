@@ -54,3 +54,11 @@ Paths in these commands start at the skills folder. From a project, put that fol
 python shadow-browser/scripts/compare_action.py expected.json observed.json
 python -m unittest discover -s shadow-browser/tests -v
 ```
+
+## Action evidence
+
+Capture uncaughtPageErrors and consoleErrors as arrays from
+listeners attached before navigation. Missing health evidence yields
+ACTION_ONLY. Require fixtureIsolated in the expected record for parallel
+mutations. For fault injection require faultInjection and exactly one
+matching hitCount. CLI exit 2 means incomplete or blocked evidence.

@@ -59,9 +59,11 @@ class PreviewBoundaryTests(unittest.TestCase):
             (target / name).write_text("x")
             self.assertEqual(scaffold.preview(target, "http", ["ci"])["status"], "REVIEW_EXISTING")
 
-    def test_parent_segments_are_reported_as_the_real_path(self) -> None:
+    def test_parent_segments_are_refused_before_link_resolution(self) -> None:
         (self.root / "app").mkdir()
-        result = scaffold.preview(self.root / "app" / ".." / "other", "cli", [])
+        with self.assertRaises(ValueError):
+            scaffold.preview(self.root / "app" / ".." / "other", "cli", [])
+        result = scaffold.preview(self.root / "other", "cli", [])
         self.assertEqual(Path(result["target"]), (self.root / "other").resolve())
 
     def test_unknown_profile_and_capability_are_refused(self) -> None:

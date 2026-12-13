@@ -6,8 +6,7 @@ Usage:
 
 Input: {"team_count": 2, "independent_scaling_proven": false, "shared_acid_transactions": true,
         "regulatory_isolation_required": false}
-The thresholds are heuristics (team size around 3, Fowler's "MonolithFirst", Team Topologies).
-They support an ADR; they do not replace one. Flags must be JSON booleans.
+Team count alone cannot establish a scaling or isolation requirement. Flags must be JSON booleans.
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ from pathlib import Path
 import sys
 
 FLAGS = ("independent_scaling_proven", "shared_acid_transactions", "regulatory_isolation_required")
-SMALL_TEAM_LIMIT = 3
 
 
 def recommend(drivers: object) -> dict[str, object]:
@@ -32,7 +30,7 @@ def recommend(drivers: object) -> dict[str, object]:
     if errors:
         return {"topology": None, "status": "INVALID_INPUT", "reason": " ".join(errors)}
     regulated = drivers["regulatory_isolation_required"]
-    if not drivers["independent_scaling_proven"] and not regulated and team_count <= SMALL_TEAM_LIMIT:
+    if not drivers["independent_scaling_proven"] and not regulated:
         return {
             "topology": "modular_monolith", "status": "RECOMMENDED", "rejected": ["microservices"],
             "reason": "One deployable unit with strict module boundaries avoids distributed-transaction overhead.",
@@ -53,7 +51,7 @@ def self_test() -> list[str]:
             "regulatory_isolation_required": False}
     checks = [
         (recommend(base)["topology"], "modular_monolith"),
-        (recommend({**base, "team_count": 6})["topology"], "modular_monolith_with_worker"),
+        (recommend({**base, "team_count": 6})["topology"], "modular_monolith"),
         (recommend({**base, "team_count": 6, "regulatory_isolation_required": True})["topology"], "bounded_split_services"),
         (recommend({**base, "independent_scaling_proven": "false"})["status"], "INVALID_INPUT"),
         (recommend({**base, "team_count": 0})["status"], "INVALID_INPUT"),

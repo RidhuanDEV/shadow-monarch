@@ -16,6 +16,7 @@ Design tight Aggregate consistency boundaries that enforce multi-field business 
 ```typescript
 export interface OrderLine {
   readonly skuId: string;
+  readonly currency: string;
   readonly quantity: number;
   readonly unitPriceMinor: number;
 }
@@ -26,6 +27,7 @@ export interface PurchaseOrderAggregate {
   readonly requesterId: string;
   readonly status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
   readonly lines: readonly OrderLine[];
+  readonly currency: string;
   readonly totalMinor: number;
   readonly version: number;
 }
@@ -46,11 +48,22 @@ export function addOrderLine(
   if (order.tenantId !== actorTenantId) return { ok: false, code: 'TENANT_MISMATCH' };
   if (order.version !== expectedVersion) return { ok: false, code: 'VERSION_CONFLICT' };
   if (order.status !== 'DRAFT') return { ok: false, code: 'NOT_EDITABLE' };
-  if (!Number.isInteger(line.quantity) || line.quantity <= 0 || !Number.isInteger(line.unitPriceMinor) || line.unitPriceMinor < 0) {
-    return { ok: false, code: 'INVALID_LINE' };
+  if (!Number.isSafeInteger(order.version) || order.version < 0 || !Number.isSafeInteger(order.version + 1)) {
+    return { ok: false, code: 'VERSION_CONFLICT' };
   }
   const nextLines = [...order.lines, line];
-  const nextTotalMinor = nextLines.reduce((sum, item) => sum + item.quantity * item.unitPriceMinor, 0);
+  let nextTotalMinor = 0;
+  for (const item of nextLines) {
+    if (!order.currency || order.currency !== item.currency || !Number.isSafeInteger(item.quantity)
+        || item.quantity <= 0 || !Number.isSafeInteger(item.unitPriceMinor) || item.unitPriceMinor < 0) {
+      return { ok: false, code: 'INVALID_LINE' };
+    }
+    const subtotal = item.quantity * item.unitPriceMinor;
+    if (!Number.isSafeInteger(subtotal) || !Number.isSafeInteger(nextTotalMinor + subtotal)) {
+      return { ok: false, code: 'INVALID_LINE' };
+    }
+    nextTotalMinor += subtotal;
+  }
   return {
     ok: true,
     aggregate: {
@@ -62,6 +75,8 @@ export function addOrderLine(
   };
 }
 ```
+Validate currency against the supported catalog before constructing the aggregate. Route conversion through an explicit exchange record. Define price/quantity limits and rounding mode at each tax or discount boundary with the business owner. For larger ranges use bigint minor units, canonical decimal strings on JSON boundaries and range-checked database types.
+
 Persistence CAS update enforcing both tenant boundary and optimistic lock:
 ```sql
 UPDATE purchase_orders
@@ -81,7 +96,8 @@ RETURNING version;
 | :--- | :---: | :---: | :--- |
 | **Small Focused Aggregate (`Order + Lines`)** | Strong inside tx | Low | **Default standard** |
 | **God Aggregate (`Tenant + All Users + All Invoices`)** | Strong | Catastrophic (serializes whole tenant!) | **NEVER build God Aggregates** |
-| **Cross-Aggregate Coordination (`Order -> Inventory`)** | Eventual via Outbox/Saga | Low | Reference by ID + Transactional Outbox (`shadow-concurrency`) |
+| **Immediate invariant in one database (transfer)** | Atomic | Ordered locks | One short transaction with both writes, audit and constraints |
+| **Cross-service or deferrable coordination (`Order -> Inventory`)** | Eventual via Outbox/Saga | Low | Reference by ID + Transactional Outbox (`shadow-concurrency`) |
 
 ## 7. Real Production Scenario
 Two finance approvers open the same `PENDING_APPROVAL` purchase order simultaneously: Approver 1 clicks `"Approve"` while Approver 2 edits a line item total from `Rp 5M` to `Rp 50M`. Without `version` CAS and state invariants, Approver 2 overwrites the amount AFTER approval, authorizing a `Rp 50M` payout that was only approved for `Rp 5M`! Enforcing `status === 'DRAFT'` on line edits + `WHERE id = $1 AND tenant_id = $2 AND version = $3` guarantees the concurrent edit fails cleanly with `409 Conflict`.

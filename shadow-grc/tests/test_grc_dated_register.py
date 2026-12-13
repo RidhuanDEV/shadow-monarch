@@ -150,6 +150,25 @@ class FindingsGate(unittest.TestCase):
 
 
 class CobitGate(unittest.TestCase):
+    def test_missing_scope_and_duplicate_evidence(self) -> None:
+        report = engine.assess_cobit_2019({
+            "objectives": [{"objective_id": "APO12", "capability_level": 3, "evidence_refs": ["E", "E"]}],
+            "focus_areas": [{"name": "Cyber", "objective_ids": ["APO12", "DSS05"]}]})
+        self.assertFalse(report["assurance_ready"])
+        self.assertEqual(report["objective_capabilities"][0]["evidence_confidence"], "MEDIUM")
+        self.assertEqual(report["focus_area_maturity"][0]["missing_objectives"], ["DSS05"])
+
+    def test_exact_taxonomy(self) -> None:
+        rows = [control(control_id=f"A.{n}.{i}", theme=theme)
+                for n, (theme, count) in enumerate(engine.EXPECTED_ANNEX_A_COUNTS.items(), 5)
+                for i in range(1, count + 1)]
+        result = engine.validate_iso27001_soa(soa(*rows, require_full_93_controls=True))
+        self.assertEqual(result["structural_status"], "PASS")
+        self.assertEqual(result["assurance_status"], "PENDING_INDEPENDENT_REVIEW")
+        rows[1] = rows[0]
+        self.assertFalse(engine.validate_iso27001_soa(soa(*rows, require_full_93_controls=True))["valid"])
+        self.assertFalse(engine.validate_iso27001_soa(soa(control(theme="PEOPLE")))["valid"])
+
     def test_focus_maturity_is_weakest_capability(self) -> None:
         res = engine.assess_cobit_2019({
             "objectives": [

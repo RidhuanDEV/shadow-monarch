@@ -78,8 +78,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/healthz"]
     networks:
       - proxy_net
       - backend_net
@@ -134,3 +134,6 @@ networks:
 volumes:
   pg_data:
 ```
+
+## Scope of evidence
+Select the shipped Dockerfile stage with --target. An unknown base USER needs independent local image metadata. Supply effective Compose JSON after interpolation, overrides and active profile selection to --check-compose. Never save rendered secrets in a report. Block unresolved models. The built-in YAML subset only covers simple block fixtures, without aliases or includes. Check every service independently and keep the exact profile selection with the report. Runtime identity and enforcement require separate evidence.

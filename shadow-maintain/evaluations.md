@@ -17,3 +17,7 @@
 ## Verification Status
 - **Static & Unit Verification:** Verified locally via `python -m unittest discover -s shadow-maintain/tests -v` and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenario
+
+Run a compatible downgrade with a proven fallback. Change the current digest or introduce an unsupported enum or event version. The binary rollback must block. Evaluate containment independently and refuse to call an unpropagated flag effective.

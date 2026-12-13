@@ -12,12 +12,18 @@ Because canvas and WebGL output opaque pixels, code compilation alone never prov
 ## 3. Implementation Examples
 ```ts
 // Deterministic frame-time p95 sampler + context-loss test helper
-export function measureFrameTimeP95(samplesMs: ReadonlyArray<number>): { readonly p50: number; readonly p95: number } {
-  if (samplesMs.length === 0) return { p50: 0, p95: 0 }
-  const sorted = [...samplesMs].sort((a, b) => a - b)
-  const p50 = sorted[Math.floor(sorted.length * 0.5)] ?? 0
-  const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0
-  return { p50, p95 }
+export function measureFrameTimeP95(samplesMs: ReadonlyArray<number>, conditions: string) {
+  const count = samplesMs.length
+  if (!count) return { status: 'NOT_MEASURED', count, conditions } as const
+  const sorted = [...samplesMs]
+  if (!conditions.trim() || sorted.some(n => !Number.isFinite(n) || n <= 0)) {
+    return { status: 'INVALID', count, conditions } as const
+  }
+  sorted.sort((a, b) => a - b)
+  const p50 = sorted[Math.ceil(count * 0.5) - 1]
+  const p95 = sorted[Math.ceil(count * 0.95) - 1]
+  if (p50 === undefined || p95 === undefined) throw new Error('missing frame')
+  return { status: 'MEASURED', count, conditions, p50, p95 } as const
 }
 
 export function triggerWebGlContextLossDrill(gl: WebGL2RenderingContext, delayMs = 150): boolean {

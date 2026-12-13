@@ -28,6 +28,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts"))
+from atomic_publish import publish_locked, snapshot, writer_lock
+
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 SECRET_REDACT_PATTERNS = [
@@ -75,28 +78,49 @@ def get_git_common_dir(repo_dir: Path) -> Path:
 def get_registry_path(repo_dir: Path) -> Path:
     common = get_git_common_dir(repo_dir)
     reg_dir = common / "shadow-worktrees"
-    reg_dir.mkdir(parents=True, exist_ok=True)
     return reg_dir / "agents_registry.json"
 
 
 def load_agent_registry(repo_dir: Path) -> dict[str, Any]:
-    reg_path = get_registry_path(repo_dir)
-    if reg_path.exists():
-        try:
-            return json.loads(reg_path.read_text(encoding="utf-8"))
-        except Exception:
-            return {"worktrees": {}}
-    return {"worktrees": {}}
+    original = snapshot(get_registry_path(repo_dir))
+    try:
+        registry = json.loads(original) if original is not None else {"worktrees": {}}
+        owners = registry["worktrees"]
+        if not isinstance(owners, dict) or any(
+            not isinstance(owner, dict) or not owner.get("agent_id")
+            or not isinstance(owner.get("allowed_paths"), list)
+            or not all(isinstance(item, str) and item for item in owner["allowed_paths"])
+            for owner in owners.values()
+        ):
+            raise ValueError("Invalid ownership records")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError("BLOCKED_REGISTRY_CORRUPT") from exc
+    return {**registry, "_original": original}
 
 
 def save_agent_registry(repo_dir: Path, data: dict[str, Any]) -> None:
-    reg_path = get_registry_path(repo_dir)
-    reg_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    with writer_lock(get_registry_path(repo_dir)):
+        _save_locked(repo_dir, data)
 
 
-# ============================================================================
-# FR-01: BRANCHING STRATEGY DETECTION
-# ============================================================================
+def _save_locked(repo_dir: Path, data: dict[str, Any]) -> None:
+    payload = json.dumps({k: v for k, v in data.items() if k != "_original"}, indent=2, ensure_ascii=False).encode()
+    publish_locked(get_registry_path(repo_dir), payload, data["_original"])
+    data["_original"] = payload
+
+
+def path_owned(filename: str, scope: str) -> bool:
+    parts = filename.replace("\\", "/").split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return False
+    if scope == "*":
+        return True
+    base = scope.replace("\\", "/").removesuffix("*").rstrip("/")
+    if not base or "*" in base or ".." in base.split("/"):
+        return False
+    return "/".join(parts) == base or "/".join(parts).startswith(base + "/")
+
+
 def detect_branching_strategy(repo_dir: Path) -> dict[str, Any]:
     _, branches_raw, _ = run_git(repo_dir, ["branch", "-a", "--format=%(refname:short)"])
     branches = [b.strip() for b in branches_raw.splitlines() if b.strip()]
@@ -165,18 +189,21 @@ def inspect_worktree_status(wt_path: Path) -> dict[str, Any]:
     if not wt_path.exists():
         return {"exists": False, "dirty": False, "staged": 0, "unstaged": 0, "untracked": 0, "conflicted": 0, "modified_files": []}
 
-    _, status_out, _ = run_git(wt_path, ["status", "--porcelain"], check=True)
+    _, status_out, _ = run_git(wt_path, ["status", "--porcelain=v1", "-z", "--untracked-files=all"], check=True)
     staged = 0
     unstaged = 0
     untracked = 0
     conflicted = 0
     modified_files: list[str] = []
 
-    for line in status_out.splitlines():
+    records = iter(status_out.split("\0"))
+    for line in records:
         if len(line) < 3:
             continue
         xy = line[:2]
-        fpath = line[3:].strip()
+        fpath = line[3:]
+        if "R" in xy or "C" in xy:
+            modified_files.append(next(records))
         modified_files.append(fpath)
         if xy in ("UU", "AA", "DD", "AU", "UA", "DU", "UD"):
             conflicted += 1
@@ -378,26 +405,31 @@ def create_isolated_worktree(
     if worktree_path.exists() and any(worktree_path.iterdir()):
         raise RuntimeError(f"TARGET_DIR_NOT_EMPTY: Worktree target directory '{worktree_path}' is not empty.")
 
-    # Check if branch already exists locally
-    code, _, _ = run_git(repo_dir, ["show-ref", "--verify", "--quiet", f"refs/heads/{branch_name}"])
-    if code == 0:
-        run_git(repo_dir, ["worktree", "add", str(worktree_path), branch_name], check=True)
-    else:
-        run_git(repo_dir, ["worktree", "add", "-b", branch_name, str(worktree_path), base_ref], check=True)
-
     reg = load_agent_registry(repo_dir)
-    ownership_record = {
-        "branch": branch_name,
-        "worktree_path": str(worktree_path.resolve()),
-        "agent_id": agent_id or "unassigned",
-        "task_id": task_id,
-        "allowed_paths": allowed_paths or ["*"],
-        "depends_on_branches": depends_on_branches or [],
-        "status": "ACTIVE",
-        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    }
-    reg.setdefault("worktrees", {})[branch_name] = ownership_record
-    save_agent_registry(repo_dir, reg)
+    if reg["worktrees"].get(branch_name, {}).get("status") == "ACTIVE":
+        raise RuntimeError("ACTIVE_AGENT_OWNERSHIP")
+    with writer_lock(get_registry_path(repo_dir)):
+        if snapshot(get_registry_path(repo_dir)) != reg["_original"]:
+            raise RuntimeError("CONCURRENCY_CONFLICT: refresh registry before changing worktrees")
+        # Check if branch already exists locally
+        code, _, _ = run_git(repo_dir, ["show-ref", "--verify", "--quiet", f"refs/heads/{branch_name}"])
+        if code == 0:
+            run_git(repo_dir, ["worktree", "add", str(worktree_path), branch_name], check=True)
+        else:
+            run_git(repo_dir, ["worktree", "add", "-b", branch_name, str(worktree_path), base_ref], check=True)
+
+        ownership_record = {
+            "branch": branch_name,
+            "worktree_path": str(worktree_path.resolve()),
+            "agent_id": agent_id or "unassigned",
+            "task_id": task_id,
+            "allowed_paths": allowed_paths or ["*"],
+            "depends_on_branches": depends_on_branches or [],
+            "status": "ACTIVE",
+            "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        reg.setdefault("worktrees", {})[branch_name] = ownership_record
+        _save_locked(repo_dir, reg)
 
     return {
         "status": "WORKTREE_CREATED",
@@ -417,17 +449,19 @@ def check_parallel_agent_scopes(repo_dir: Path, base_branch: str = "main") -> di
         b_name = w.get("branch_short", "")
         if not b_name or b_name in (base_branch, "(detached)"):
             continue
-        wt_path = Path(w["path"])
-        _, committed_diff, _ = run_git(repo_dir, ["diff", "--name-only", f"{base_branch}...{b_name}"])
-        touched = set(f.strip() for f in committed_diff.splitlines() if f.strip())
+        _, committed_diff, _ = run_git(repo_dir, ["diff", "--name-only", "-z", f"{base_branch}...{b_name}"], check=True)
+        touched = set(filter(None, committed_diff.split("\0")))
         for mod_f in w.get("status", {}).get("modified_files", []):
             touched.add(mod_f)
 
         owner_meta = w.get("agent_ownership") or {}
-        allowed = owner_meta.get("allowed_paths", ["*"])
+        if not owner_meta:
+            scope_violations.append({"branch": b_name, "agent_id": None, "file": None,
+                                     "allowed_paths": [], "code": "UNKNOWN_OWNER"})
+        allowed = owner_meta.get("allowed_paths", [])
         if "*" not in allowed:
             for tf in sorted(touched):
-                if not any(tf.startswith(prefix.rstrip("*")) for prefix in allowed):
+                if not any(path_owned(tf, scope) for scope in allowed):
                     scope_violations.append({
                         "branch": b_name,
                         "agent_id": owner_meta.get("agent_id"),
@@ -594,11 +628,24 @@ def predict_conflicts_and_risks(
 # ============================================================================
 # FR-04: INDEPENDENT FEATURE INTEGRATION (Merge C while A & B remain in progress)
 # ============================================================================
+def _verify_preview(exec_dir: Path, source_branch: str, target_branch: str,
+                    source_sha: str, target_sha: str) -> None:
+    for ref, expected in (("HEAD", target_sha), (source_branch, source_sha)):
+        if run_git(exec_dir, ["rev-parse", "--verify", "--end-of-options", ref], check=True)[1].strip() != expected:
+            raise RuntimeError("STALE_EVIDENCE: preview changed before merge")
+    if run_git(exec_dir, ["branch", "--show-current"], check=True)[1].strip() != target_branch:
+        raise RuntimeError("STALE_EVIDENCE: wrong target branch")
+    if inspect_worktree_status(exec_dir)["dirty"]:
+        raise RuntimeError("STALE_EVIDENCE: target worktree changed")
+
+
 def integrate_feature_branch(
     repo_dir: Path,
     feature_branch: str,
     target_branch: str = "main",
     approve: bool = False,
+    source_sha: str | None = None,
+    target_sha: str | None = None,
 ) -> dict[str, Any]:
     """
     Evaluate or execute independent integration of a ready feature branch into target_branch
@@ -641,20 +688,23 @@ def integrate_feature_branch(
             "ready_to_integrate": len(blockers) == 0,
             "blockers": blockers,
             "conflict_and_risk_report": prediction,
-            "message": "Pass --approve after Monarch authorization and test/security gate verification to execute merge.",
+            "message": "After authorization, supply --approve --source-sha and --target-sha from this preview.",
         }
 
     if blockers:
         raise RuntimeError(f"INTEGRATION_BLOCKED: {'; '.join(blockers)}")
 
+    if (source_sha, target_sha) != (prediction["source_sha"], prediction["target_sha"]):
+        raise RuntimeError("STALE_EVIDENCE: supply both approved preview SHAs")
     # Execute merge in target_wt if target_branch is checked out in a worktree, otherwise checkout in repo_dir
     exec_dir = Path(target_wt["path"]) if target_wt else repo_dir
     if not target_wt:
         run_git(exec_dir, ["checkout", target_branch], check=True)
 
+    _verify_preview(exec_dir, feature_branch, target_branch, source_sha, target_sha)
     run_git(
         exec_dir,
-        ["merge", "--no-ff", feature_branch, "-m", f"Merge branch '{feature_branch}' into {target_branch}"],
+        ["merge", "--no-ff", source_sha, "-m", f"Merge branch '{feature_branch}' into {target_branch}"],
         check=True,
     )
     _, new_head, _ = run_git(exec_dir, ["rev-parse", "--short", "HEAD"], check=True)
@@ -679,6 +729,8 @@ def sync_feature_from_main(
     strategy: str = "merge",
     allow_shared_rebase: bool = False,
     approve: bool = False,
+    source_sha: str | None = None,
+    target_sha: str | None = None,
 ) -> dict[str, Any]:
     """
     Bring latest changes from main_branch into an unfinished feature_branch (FR-05).
@@ -728,16 +780,19 @@ def sync_feature_from_main(
     if blockers:
         raise RuntimeError(f"SYNC_BLOCKED: {'; '.join(blockers)}")
 
+    if (source_sha, target_sha) != (prediction["source_sha"], prediction["target_sha"]):
+        raise RuntimeError("STALE_EVIDENCE: supply both approved preview SHAs")
     exec_dir = Path(feat_wt["path"]) if feat_wt else repo_dir
     if not feat_wt:
         run_git(exec_dir, ["checkout", feature_branch], check=True)
 
+    _verify_preview(exec_dir, main_branch, feature_branch, source_sha, target_sha)
     if strategy == "rebase":
-        run_git(exec_dir, ["rebase", main_branch], check=True)
+        run_git(exec_dir, ["rebase", source_sha], check=True)
     else:
         run_git(
             exec_dir,
-            ["merge", "--no-ff", main_branch, "-m", f"Sync '{main_branch}' into '{feature_branch}'"],
+            ["merge", "--no-ff", source_sha, "-m", f"Sync '{main_branch}' into '{feature_branch}'"],
             check=True,
         )
 
@@ -782,6 +837,15 @@ def safe_cleanup(
     agent_meta = reg.get("worktrees", {}).get(branch_name)
 
     blockers: list[str] = []
+
+    if (not agent_meta or agent_meta.get("branch") != branch_name
+            or agent_meta.get("status") not in (("ACTIVE", "WORKTREE_REMOVED") if not wt_info and delete_branch else ("ACTIVE",))
+            or not all(isinstance(agent_meta.get(k), str) and agent_meta[k].strip()
+                       for k in ("agent_id", "worktree_path"))
+            or agent_meta.get("agent_id") in (None, "", "unassigned")
+            or not agent_meta.get("worktree_path")
+            or (wt_info and Path(agent_meta["worktree_path"]).resolve() != Path(wt_info["path"]).resolve())):
+        blockers.append("UNKNOWN_OWNER: reconcile registry before cleanup")
 
     # 1 & 5. Check dirty, untracked, and ongoing git operations
     if wt_info:
@@ -831,19 +895,21 @@ def safe_cleanup(
     if blockers:
         raise RuntimeError(f"SAFE_CLEANUP_BLOCKED: {'; '.join(blockers)}")
 
-    actions_taken: list[str] = []
-    if remove_worktree and wt_info:
-        run_git(repo_dir, ["worktree", "remove", wt_info["path"]], check=True)
-        run_git(repo_dir, ["worktree", "prune"], check=True)
-        actions_taken.append(f"Removed worktree '{wt_info['path']}' and pruned stale metadata")
+    with writer_lock(get_registry_path(repo_dir)):
+        if snapshot(get_registry_path(repo_dir)) != reg["_original"]:
+            raise RuntimeError("CONCURRENCY_CONFLICT: refresh registry before changing worktrees")
+        actions_taken: list[str] = []
+        if remove_worktree and wt_info:
+            run_git(repo_dir, ["worktree", "remove", wt_info["path"]], check=True)
+            actions_taken.append(f"Removed worktree '{wt_info['path']}'")
 
-    if delete_branch:
-        run_git(repo_dir, ["branch", "-d", branch_name], check=True)
-        actions_taken.append(f"Deleted merged branch '{branch_name}'")
+        if delete_branch:
+            run_git(repo_dir, ["branch", "-d", branch_name], check=True)
+            actions_taken.append(f"Deleted merged branch '{branch_name}'")
 
-    if branch_name in reg.get("worktrees", {}):
-        reg["worktrees"][branch_name]["status"] = "CLEANED_UP"
-        save_agent_registry(repo_dir, reg)
+        if actions_taken and branch_name in reg.get("worktrees", {}):
+            reg["worktrees"][branch_name]["status"] = "CLEANED_UP" if delete_branch else "WORKTREE_REMOVED"
+            _save_locked(repo_dir, reg)
 
     return {
         "mode": "EXECUTED",
@@ -965,7 +1031,9 @@ def run_acceptance_suite() -> dict[str, Any]:
         # AT-04: Integrate C into main independently without merging A or B
         # ---------------------------------------------------------------------
         preview_c = integrate_feature_branch(main_repo, "feature-export", "main", approve=False)
-        merged_c = integrate_feature_branch(main_repo, "feature-export", "main", approve=True)
+        preview = preview_c["conflict_and_risk_report"]
+        merged_c = integrate_feature_branch(main_repo, "feature-export", "main", True,
+                                             preview["source_sha"], preview["target_sha"])
         run_git(main_repo, ["push", "origin", "main"], check=True)
 
         ahead_a_after, behind_a_after = get_ahead_behind(main_repo, "feature-rag", "main")
@@ -1050,8 +1118,12 @@ def run_acceptance_suite() -> dict[str, Any]:
         # ---------------------------------------------------------------------
         # AT-08: Synchronize updated main (with C) into unfinished branches A and B safely
         # ---------------------------------------------------------------------
-        sync_a = sync_feature_from_main(main_repo, "feature-rag", "main", strategy="merge", approve=True)
-        sync_b = sync_feature_from_main(main_repo, "feature-sitaba", "main", strategy="merge", approve=True)
+        preview = sync_feature_from_main(main_repo, "feature-rag")["prediction"]
+        sync_a = sync_feature_from_main(main_repo, "feature-rag", approve=True,
+                                        source_sha=preview["source_sha"], target_sha=preview["target_sha"])
+        preview = sync_feature_from_main(main_repo, "feature-sitaba")["prediction"]
+        sync_b = sync_feature_from_main(main_repo, "feature-sitaba", approve=True,
+                                        source_sha=preview["source_sha"], target_sha=preview["target_sha"])
         c_file_in_a = (wt_a / "export" / "docx.ts").exists()
         c_file_in_b = (wt_b / "export" / "docx.ts").exists()
         record(
@@ -1232,6 +1304,8 @@ def main() -> int:
     p_int = sub.add_parser("integrate-feature", help="[FR-04] Independently integrate a completed feature branch into target")
     p_int.add_argument("--branch", required=True, help="Completed feature branch")
     p_int.add_argument("--target", default="main", help="Target branch (default: main)")
+    p_int.add_argument("--source-sha")
+    p_int.add_argument("--target-sha")
     p_int.add_argument("--approve", action="store_true", help="Execute merge (if omitted, runs read-only preview)")
 
     p_sync = sub.add_parser("sync-from-main", help="[FR-05] Forward-integrate latest main into an unfinished feature branch")
@@ -1239,6 +1313,8 @@ def main() -> int:
     p_sync.add_argument("--main", default="main", help="Main/integration branch (default: main)")
     p_sync.add_argument("--strategy", choices=["merge", "rebase"], default="merge", help="Sync strategy (default: merge)")
     p_sync.add_argument("--allow-shared-rebase", action="store_true", help="Explicitly allow rebasing a shared/published branch")
+    p_sync.add_argument("--source-sha")
+    p_sync.add_argument("--target-sha")
     p_sync.add_argument("--approve", action="store_true", help="Execute sync (if omitted, runs read-only preview)")
 
     p_clean = sub.add_parser("safe-cleanup", help="[FR-08] Safely remove a completed worktree and/or merged branch")
@@ -1297,12 +1373,13 @@ def main() -> int:
             print(json.dumps(predict_conflicts_and_risks(repo_dir, args.source, args.target), indent=2, ensure_ascii=False))
             return 0
         if args.cmd == "integrate-feature":
-            res = integrate_feature_branch(repo_dir, args.branch, args.target, args.approve)
+            res = integrate_feature_branch(repo_dir, args.branch, args.target, args.approve, args.source_sha, args.target_sha)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.cmd == "sync-from-main":
             res = sync_feature_from_main(
-                repo_dir, args.branch, args.main, args.strategy, args.allow_shared_rebase, args.approve
+                repo_dir, args.branch, args.main, args.strategy, args.allow_shared_rebase, args.approve,
+                args.source_sha, args.target_sha
             )
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0

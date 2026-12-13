@@ -59,6 +59,8 @@ export interface CrTriageInput {
   readonly violatesBasicSecurityOrStatute: boolean;
   readonly explicitlyExcludedInContract: boolean;
   readonly addsUncontractedCapability: boolean;
+  readonly ambiguous: boolean;
+  readonly reviewedClauseRefs: readonly string[];
   readonly reviewedRanks: readonly ContractRank[];
 }
 
@@ -69,18 +71,20 @@ export function evaluateContractualCrTriage(
     input.reviewedRanks.includes('MASTER_CONTRACT') ||
     input.reviewedRanks.includes('KAK_TOR_SOW');
 
-  if (!checkedTopTier) {
+  const conflict = (input.explicitlyExcludedInContract || input.addsUncontractedCapability) &&
+    (input.violatesSignedBaseline || input.violatesBasicSecurityOrStatute);
+  if (conflict || input.ambiguous || !input.reviewedClauseRefs.some(ref => ref.trim()) || !checkedTopTier) {
     return {
       verdict: 'CLARIFICATION_NEEDED',
       requiresHumanApproval: true,
-      note: 'Cannot finalize CR verdict from SRS/MoM alone without inspecting Master Contract / KAK precedence.',
+      note: 'Resolve inconsistent or incomplete evidence against the signed contract before classification.',
     };
   }
   if (input.violatesSignedBaseline || input.violatesBasicSecurityOrStatute) {
     return {
       verdict: 'IN_SCOPE_DEFECT',
-      requiresHumanApproval: false,
-      note: 'Deviation from signed baseline or statutory/security baseline; remediate in-scope without CR fee.',
+      requiresHumanApproval: true,
+      note: 'Proposed baseline deviation requires documented owner approval.',
     };
   }
   if (input.explicitlyExcludedInContract || input.addsUncontractedCapability) {

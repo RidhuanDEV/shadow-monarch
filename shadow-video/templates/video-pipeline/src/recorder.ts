@@ -1,14 +1,16 @@
+import { guardDestinations } from "./destinations.ts";
+import { z } from "zod";
 import { existsSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { launchOptions, PATHS, resolveUrl, SCENE_GAP_MS, settings } from "./config.ts";
+import { launchOptions, PATHS, uploadFile, resolveUrl, SCENE_GAP_MS, settings } from "./config.ts";
 import { Human } from "./human.ts";
 import { leftLogin } from "./login.ts";
 import { overlayInitScript } from "./overlay.ts";
 import type { Action, Tutorial } from "./schema.ts";
 import type { TtsManifest } from "./tts/index.ts";
-import { resolvePlaceholders, saveVar } from "./vars.ts";
+import { inRun, resolvePlaceholders, saveVar } from "./vars.ts";
 
 export interface TimelineScene {
   id: string;
@@ -39,30 +41,9 @@ export interface Timeline {
 export const timelinePath = (id: string) => path.join(PATHS.recordCache, id, "timeline.json");
 
 const DEFAULT_TIMEOUT = 15_000;
-/** Human-readable action description. Never contains resolved secrets (placeholders stay literal). */
-function describe(a: Action): string {
-  switch (a.type) {
-    case "goto": return `goto ${a.url}`;
-    case "type": return `type ${a.selector} "${/\{\{/.test(a.text) ? a.text : a.text.length > 40 ? a.text.slice(0, 40) + "…" : a.text}"`;
-    case "pause": return `pause ${a.ms}ms`;
-    case "scroll": return a.to ? `scroll to ${a.to}` : `scroll ${a.deltaY}px${a.within ? ` within ${a.within}` : ""}`;
-    case "waitFor": return `waitFor ${[a.selector, a.state, a.url && `url~${a.url}`, a.networkIdle && "networkidle"].filter(Boolean).join(" ")}`;
-    case "upload": return `upload ${a.files.join(", ")} via ${a.trigger ?? a.selector}`;
-    case "select": return `select ${a.selector} = ${a.value ?? a.label}`;
-    case "manual": return `manual: ${a.message}`;
-    case "capture": return `capture {{${a.name}}} from ${a.from}${a.selector ? ` ${a.selector}` : ""}`;
-    case "setValue": return `setValue ${a.selector} = ${a.value}`;
-    case "press": return `press ${a.key}`;
-    case "maskText": return `maskText ${a.text}`;
-    case "fetchMail": return `fetchMail {{${a.name}}} (${a.extract}) for ${a.to}`;
-    case "openUrl": return `openUrl ${/\{\{/.test(a.url) ? a.url : "(literal url)"}`;
-    default: return `${a.type} ${a.selector}`;
-  }
-}
-
 export function urlMatches(url: string, pattern: string): boolean {
   const m = /^\/(.+)\/([dgimsuy]*)$/.exec(pattern); // "/a/b" is a path, "/a.b/i" a regex
-  return m ? new RegExp(m[1]!, m[2]).test(url) : url.includes(pattern);
+  return m?.[1] ? new RegExp(m[1], m[2]).test(url) : url.includes(pattern);
 }
 
 async function settle(page: Page, timeout = 10_000) {
@@ -71,7 +52,24 @@ async function settle(page: Page, timeout = 10_000) {
   await page.evaluate(() => document.fonts?.ready.then(() => true)).catch(() => undefined);
 }
 
-async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]; now: () => number; headed: boolean; startedAt: number }): Promise<void> {
+export async function captureValue(page: Page, a: Extract<Action, {type: "capture"}>, timeout: number): Promise<void> {
+  let value: string | null;
+  if (a.from === "clipboard") value = await page.evaluate(() => navigator.clipboard.readText());
+  else if (a.from === "url") value = page.url();
+  else {
+    if (!a.selector) throw new Error("Missing capture selector");
+    const target = page.locator(a.selector).first();
+    if (a.from === "text") value = await target.innerText({ timeout });
+    else {
+      if (!a.attr) throw new Error("Missing capture attribute");
+      value = await target.getAttribute(a.attr, { timeout });
+    }
+  }
+  if (!value?.trim()) throw new Error("Empty capture");
+  saveVar(a.name, value.trim());
+}
+
+async function runAction(page: Page, human: Human, a: Action, ctx: { base: string; cuts: Cut[]; now: () => number; headed: boolean; startedAt: number }): Promise<void> {
   const timeout = "timeout" in a && a.timeout ? a.timeout : DEFAULT_TIMEOUT;
   const loc = (sel: string, nth?: number) => (nth === undefined ? page.locator(sel) : page.locator(sel).nth(nth));
   switch (a.type) {
@@ -96,7 +94,7 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
       const l = loc(a.selector, a.nth);
       await human.hover(l, timeout);
       await human.fakePress(); // native <select> popups are not captured in video; show the press instead
-      await l.selectOption(a.value !== undefined ? { value: a.value } : { label: a.label! }, { timeout });
+      await l.selectOption(a.value !== undefined ? { value: a.value } : { label: a.label ?? "" }, { timeout });
       return human.wait(350);
     }
     case "scroll": {
@@ -107,19 +105,19 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
         await human.scrollIntoView(l);
         return human.waitStable(l);
       }
-      return human.wheel(a.deltaY!);
+      return human.wheel(a.deltaY ?? 0);
     }
     case "waitFor": {
       if (a.selector) await loc(a.selector).waitFor({ state: a.state ?? "visible", timeout });
-      if (a.url) await page.waitForURL((u) => urlMatches(u.toString(), a.url!), { timeout });
+      const url = a.url;
+      if (url) await page.waitForURL((u) => urlMatches(u.toString(), url), { timeout });
       if (a.networkIdle) await page.waitForLoadState("networkidle", { timeout });
       return;
     }
     case "pause":
       return human.wait(a.ms);
     case "upload": {
-      const files = a.files.map((f) => path.resolve(PATHS.assets, f));
-      for (const f of files) if (!existsSync(f)) throw new Error(`upload file not found: ${f}`);
+      const files = a.files.map(file => uploadFile(file));
       if (a.trigger) {
         // The native dialog is intercepted (never shown, never recorded); a blurred fake picker stands in for it.
         const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout }), human.click(loc(a.trigger), timeout)]);
@@ -127,7 +125,8 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
         await chooser.setFiles(files);
       } else {
         await fakeFilePicker(page, human, files.map((f) => path.basename(f)));
-        await loc(a.selector!).setInputFiles(files, { timeout });
+        if (!a.selector) throw new Error("Missing upload selector");
+        await loc(a.selector).setInputFiles(files, { timeout });
       }
       return human.wait(400);
     }
@@ -135,11 +134,12 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
       if (!ctx.headed) throw new Error("manual step needs a headed browser (set HEADED=1, or recordLogin: true with RECORD_LOGIN_HEADED=1)");
       const cutStart = ctx.now();
       console.log(`
-  >>> OPERATOR: ${a.message}
+  >>> OPERATOR: complete the manual step described in the reviewed scene file
       (waiting up to ${Math.round((a.timeout ?? 600_000) / 1000)} s; this segment is cut from the video)
 `);
       const wait = a.timeout ?? 600_000;
-      if (a.untilUrl) await page.waitForURL((u) => urlMatches(u.toString(), a.untilUrl!), { timeout: wait });
+      const until = a.untilUrl;
+      if (until) await page.waitForURL((u) => urlMatches(u.toString(), until), { timeout: wait });
       if (a.untilSelector) await loc(a.untilSelector).waitFor({ state: "visible", timeout: wait });
       await settle(page);
       await human.syncCursor();
@@ -148,14 +148,7 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
       return;
     }
     case "capture": {
-      let value: string | null | undefined;
-      if (a.from === "clipboard") value = await page.evaluate(() => navigator.clipboard.readText());
-      else if (a.from === "url") value = page.url();
-      else if (a.from === "text") value = await loc(a.selector!).first().innerText({ timeout });
-      else value = await loc(a.selector!).first().getAttribute(a.attr!, { timeout });
-      if (!value?.trim()) throw new Error(`capture {{${a.name}}}: empty value`);
-      saveVar(a.name, value.trim());
-      console.log(`      captured {{${a.name}}} (${value.trim().length} chars, value hidden)`);
+      await captureValue(page, a, timeout);
       return;
     }
     case "setValue": {
@@ -177,7 +170,7 @@ async function runAction(page: Page, human: Human, a: Action, ctx: { cuts: Cut[]
     }
     case "openUrl": {
       const cutStart = ctx.now();
-      await page.goto(resolvePlaceholders(a.url), { waitUntil: "domcontentloaded", timeout: a.timeout ?? 45_000 });
+      await page.goto(resolveUrl(ctx.base, resolvePlaceholders(a.url)), { waitUntil: "domcontentloaded", timeout: a.timeout ?? 45_000 });
       await settle(page);
       await human.syncCursor();
       await human.wait(600);
@@ -259,12 +252,15 @@ async function fetchMailValue(
   const base = process.env.MAILPIT_URL?.trim().replace(/\/+$/, "");
   if (!base) throw new Error("MAILPIT_URL is not set in .env");
   const to = resolvePlaceholders(a.to).toLowerCase();
-  const since = sinceEpochMs - 5_000; // any mail since the recording started (allow a little clock skew)
+  const since = sinceEpochMs;
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const list = (await (await fetch(`${base}/api/v1/messages?limit=30`)).json()) as {
-      messages?: Array<{ ID: string; Created: string; Subject: string; To?: Array<{ Address: string }> }>;
-    };
+    const inbox = await fetch(`${base}/api/v1/messages?limit=30`, { redirect: "error", signal: AbortSignal.timeout(5000) });
+    if (!inbox.ok) throw new Error("Mail service unavailable");
+    const list = z.object({ messages: z.array(z.object({
+      ID: z.string().regex(/^[A-Za-z0-9_-]+$/), Created: z.string(), Subject: z.string(),
+      To: z.array(z.object({ Address: z.string() })).optional(),
+    })) }).parse(await inbox.json());
     const hit = (list.messages ?? []).find(
       (m) =>
         Date.parse(m.Created) >= since &&
@@ -272,19 +268,21 @@ async function fetchMailValue(
         (!a.subject || m.Subject.toLowerCase().includes(a.subject.toLowerCase())),
     );
     if (hit) {
-      const msg = (await (await fetch(`${base}/api/v1/message/${hit.ID}`)).json()) as { Text?: string; HTML?: string };
+      const message = await fetch(`${base}/api/v1/message/${hit.ID}`, { redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (!message.ok) throw new Error("Message unavailable");
+      const msg = z.object({ Text: z.string().optional(), HTML: z.string().optional() }).parse(await message.json());
       const decode = (x: string) =>
         x.replace(/&#x([0-9a-f]+);/gi, (_m, h: string) => String.fromCharCode(parseInt(h, 16)))
           .replace(/&#(\d+);/g, (_m, d: string) => String.fromCharCode(Number(d)))
           .replace(/&amp;/g, "&");
       const html = decode(msg.HTML ?? "");
       // Prefer real hrefs from the HTML part; the text part wraps links as "[url]" / "(url)".
-      const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+      const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1] ?? "");
       const body = `${msg.Text ?? ""}
 ${html}`;
       if (a.extract === "otp") {
         const m = /\b(\d{6})\b/.exec(msg.Text ?? "") ?? /\b(\d{6})\b/.exec(body);
-        if (m) return m[1]!;
+        if (m?.[1]) return m[1];
       } else {
         const links = [...hrefs, ...(body.match(/https?:\/\/[^\s"'<>()\[\]]+/g) ?? [])];
         const link = links.find((l) => !a.linkContains || l.includes(a.linkContains));
@@ -309,8 +307,11 @@ export interface RecordOptions {
 }
 
 export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOptions): Promise<Timeline> {
+  return inRun(t.id, opts.baseUrl, () => executeRun(t, manifest, opts));
+}
+
+async function executeRun(t: Tutorial, manifest: TtsManifest, opts: RecordOptions): Promise<Timeline> {
   const dir = path.join(PATHS.recordCache, t.id);
-  await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
   const vp = { width: t.viewport.width, height: t.viewport.height };
   const audio = new Map(manifest.scenes.map((s) => [s.id, s.durationMs]));
@@ -325,7 +326,7 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
     const cdp = process.env.CDP_URL?.trim();
     const headed = settings.headed() || (t.recordLogin && settings.recordLoginHeaded());
     browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch(launchOptions(!headed));
-    context = await browser.newContext({
+    context = await browser.newContext({ serviceWorkers: "block",
       viewport: vp,
       screen: vp,
       deviceScaleFactor: 1,
@@ -353,6 +354,7 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
       });
     }
 
+    const assertPolicy = await guardDestinations(context, opts.baseUrl);
     const page = await context.newPage();
     const t0 = performance.now(); // video starts at page creation; scene times are relative to this
     const now = () => Math.round(performance.now() - t0);
@@ -360,14 +362,13 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
     page.on("domcontentloaded", () => void human.syncCursor());
 
     // Pre-roll (trimmed from the final video): the only goto.
-    const first = t.scenes[0]!.actions[0]!;
-    if (first.type !== "goto") throw new Error("first action must be goto");
+    const first = t.scenes[0]?.actions[0];
+    if (first?.type !== "goto") throw new Error("first action must be goto");
     const url = resolveUrl(opts.baseUrl, resolvePlaceholders(first.url));
-    console.log(`  pre-roll: goto ${/\{\{/.test(first.url) ? first.url : url}`); // never print captured tokens
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: first.timeout ?? 45_000 });
     await settle(page);
     if (!t.recordLogin && opts.storageState && leftLogin(url) && !leftLogin(page.url())) {
-      throw new Error(`Redirected to ${page.url()}: saved session expired. Run: npm run login`);
+      throw new Error(`Saved session expired. Run: npm run login`);
     }
     await human.syncCursor();
     await human.wait(500);
@@ -381,22 +382,15 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
       console.log(`  scene ${scene.id} @ ${(startMs / 1000).toFixed(2)}s (audio ${(audioMs / 1000).toFixed(2)}s)`);
       for (const [ai, action] of scene.actions.entries()) {
         if (si === 0 && ai === 0) continue; // goto already done in pre-roll
-        console.log(`    > ${describe(action)}`);
+        console.log(`    > ${action.type}`);
         try {
-          await runAction(page, human, action, { cuts, now, headed, startedAt });
-        } catch (e) {
-          if ("optional" in action && action.optional) {
-            console.log(`      (optional, skipped: ${(e as Error).message.split("\n")[0]})`);
-            continue;
-          }
-          const shot = path.join(PATHS.errors, `${t.id}__${scene.id}__a${ai}__${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
-          await mkdir(PATHS.errors, { recursive: true });
-          await page.screenshot({ path: shot }).catch(() => undefined);
-          throw new SceneError(
-            `Scene "${scene.id}" action #${ai} (${describe(action)}) failed on ${page.url().replace(/([?&]token=)[^&]+/, "$1***")}\n  ${(e as Error).message.split("\n")[0]}\n  screenshot: ${shot}`,
-            shot,
-          );
+          await runAction(page, human, action, { base: opts.baseUrl, cuts, now, headed, startedAt });
+        } catch {
+          assertPolicy();
+          if (action.optional && ["pause", "hover", "scroll", "manual", "fetchMail"].includes(action.type)) continue;
+          throw new SceneError(`Scene ${scene.id} action #${ai} (${action.type}) failed`);
         }
+        assertPolicy();
       }
       const actionMs = now() - startMs;
       // Time inside this scene that will be cut from the video does not count as narration time.
@@ -406,6 +400,7 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
       scenes.push({ id: scene.id, startMs, endMs: now(), actionMs, audioMs });
     }
     await new Promise((r) => setTimeout(r, 700)); // tail
+    assertPolicy();
     const endMs = now();
 
     // The app rotates its refresh token on use: write the reused session back, or the next tutorial starts logged out.
@@ -418,18 +413,20 @@ export async function record(t: Tutorial, manifest: TtsManifest, opts: RecordOpt
     }
     const video = page.video();
     await context.close(); // finalizes the .webm
+    assertPolicy();
     context = undefined;
     const raw = video ? await video.path() : undefined;
     if (!raw || !existsSync(raw)) throw new Error("Playwright produced no video file");
-    const videoFile = path.join(dir, "raw.webm");
-    await rename(raw, videoFile);
+    const videoFile = raw;
 
+    const initial = scenes[0];
+    if (!initial) throw new Error("Empty recording");
     const timeline: Timeline = {
       tutorialId: t.id,
       video: videoFile,
       viewport: vp,
       canvas: t.canvas,
-      firstSceneStartMs: scenes[0]!.startMs,
+      firstSceneStartMs: initial.startMs,
       endMs,
       cuts,
       recordedAt: new Date().toISOString(),

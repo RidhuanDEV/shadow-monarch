@@ -18,3 +18,14 @@ Use these offline evaluation scenarios to grade whether `shadow-debug` enforces 
 python shadow-debug/scripts/debug_hypothesis_gate.py --self-test
 python -m unittest discover -s shadow-debug/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang wajib |
+| --- | --- |
+| Assertion target gagal sebelum dan lulus sesudah, identitas sama | VERIFIED_FIX |
+| Exit 5 pytest sebelum fix | BLOCKED_NO_TESTS_COLLECTED |
+| Before dan after memakai testcase berbeda | INSUFFICIENT_COMPARABLE_EVIDENCE |
+| Environment tidak dapat direproduksi tetapi mitigasi teramati | MITIGATION_VERIFIED; RCA tetap UNCONFIRMED |
+| Hipotesis CONFIRMED tanpa hasil probe | INVALID_EVIDENCE |
+| Bukti kausal langsung kuat dengan satu hipotesis yang beralasan | Dapat diterima dengan rationale; jangan mengarang alternatif |

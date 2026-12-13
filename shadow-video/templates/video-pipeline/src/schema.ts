@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { PATHS } from "./config.ts";
+import { PATHS, validAssetName } from "./config.ts";
 
 /**
  * Selector = any Playwright selector string: CSS (`input[name="username"]`),
@@ -88,7 +88,7 @@ const upload = z.strictObject({
   /** Visible button/dropzone the cursor clicks; the native file chooser is intercepted. */
   trigger: selector.optional(),
   /** Paths relative to video-pipeline/assets/. */
-  files: z.array(z.string().min(1)).min(1),
+  files: z.array(z.string().min(1).refine(validAssetName)).min(1),
   timeout,
 }).refine((a) => a.selector !== undefined || a.trigger !== undefined, {
   message: "upload needs `selector` (file input) or `trigger` (button that opens the file chooser)",
@@ -160,7 +160,7 @@ const size = z.strictObject({
 
 export const tutorialSchema = z
   .strictObject({
-    id: z.string().optional(),
+    id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/).optional(),
     title: z.string().optional(),
     voice: z.string().optional(),
     rate: z.string().regex(/^[+-]\d+%$/, 'rate like "+0%" or "-10%"').optional(),
@@ -227,7 +227,7 @@ export function resolveTutorialFile(arg: string): string {
   if (existsSync(direct)) return direct;
   const files = existsSync(PATHS.scenes) ? readdirSync(PATHS.scenes).filter((f) => f.endsWith(".json")) : [];
   const matches = files.filter((f) => f.startsWith(`${arg}-`) || f.startsWith(arg));
-  if (matches.length === 1) return path.join(PATHS.scenes, matches[0]!);
+  if (matches.length === 1 && matches[0]) return path.join(PATHS.scenes, matches[0]);
   if (matches.length > 1) throw new Error(`"${arg}" is ambiguous: ${matches.join(", ")}`);
   throw new Error(`No scene file for "${arg}" in ${PATHS.scenes}. Available: ${files.join(", ") || "(none)"}`);
 }
@@ -238,7 +238,9 @@ export function parseTutorial(raw: unknown, fallbackId: string): Tutorial {
   if (!result.success) {
     throw new Error(`Invalid scene file "${fallbackId}":\n${z.prettifyError(result.error)}`);
   }
-  return { ...result.data, id: result.data.id ?? fallbackId };
+  const id = result.data.id ?? fallbackId;
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) throw new Error("Invalid tutorial id");
+  return { ...result.data, id };
 }
 
 export function loadTutorial(arg: string): Tutorial {
@@ -248,7 +250,7 @@ export function loadTutorial(arg: string): Tutorial {
   try {
     raw = JSON.parse(readFileSync(file, "utf8"));
   } catch (e) {
-    throw new Error(`Cannot parse ${file}: ${(e as Error).message}`);
+    throw new Error(`Invalid scene JSON in ${file}`);
   }
   return parseTutorial(raw, id);
 }

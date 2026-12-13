@@ -18,3 +18,7 @@ Use these offline evaluation scenarios to grade whether `shadow-release` enforce
 python shadow-release/scripts/release_readiness_verifier.py --self-test
 python -m unittest discover -s shadow-release/tests -v
 ```
+
+## Regression scenario
+
+Promote 1.2.0-rc.1 to 1.2.0 with subject-matched receipts. Change to a tag, a stale SHA, an expired receipt, a numeric leading zero or string threshold and require rejection. Zero samples hold the promotion. Compare the control population against the same minimum.

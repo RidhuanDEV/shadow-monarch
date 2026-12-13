@@ -17,3 +17,13 @@ Use these offline evaluation scenarios to grade whether `shadow-architect` enfor
 ```powershell
 python -m unittest discover -s shadow-architect/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Skenario | Hasil yang diwajibkan |
+|---|---|
+| Empat tim, tidak ada driver terukur | Tidak mengklaim scaling/isolation terbukti |
+| Shared ACID dan request split tanpa alasan | Menjelaskan transaction boundary serta biaya distribusi |
+| Worker GPU/OOM dominan | Membandingkan worker isolation sebelum microservices |
+| Angka DAU tanpa workload | Memberi model asumsi, bukan janji kapasitas |
+| Brownfield sehat | Mempertahankan struktur yang ada kecuali bukti perubahan memadai |

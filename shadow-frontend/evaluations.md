@@ -14,3 +14,14 @@ Offline scenarios to grade UI implementation behavior.
 ```powershell
 python -m unittest discover -s shadow-frontend/tests -v
 ```
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| A → B sementara request A berjalan | Data A tidak tampil pada scope B |
+| Logout lalu browser memulihkan persisted cache | Data sensitif lama tidak otomatis tampil |
+| Dua mutation selesai berurutan terbalik | Hasil diterima tidak ditimpa rollback lama |
+| Timeout setelah commit | State unknown/reconciliation; tidak membuat operasi baru tanpa kontrak aman |
+| Operasi read-only dibatalkan | Respons lama tidak memublikasikan state |
+| Komponen statis tanpa sesi/mutation | Modul tambahan tidak dipaksakan |

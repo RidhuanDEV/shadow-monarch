@@ -17,7 +17,9 @@ Pass the owning service's `projectRoot` and target protocol to read-only `discov
 
 ## 2. Core API Engineering Workflow & Non-Negotiables
 
-1. **Contract-First Hygiene & RFC 9457 Errors:** Enforce accurate RFC 9110 statuses + `application/problem+json` (`type`, `title`, `status`, `detail`, `instance`, `requestId`) with zero raw SQL/ORM/stack-trace leaks; serialize via explicit Response DTOs (anti-BOPLA).
+For every multi-write mutation load references 04 and 09 together. Preserve the original key across unknown commits and reconcile on the authoritative database.
+
+1. **Contract-First Hygiene & RFC 9457 Project Profile:** Enforce accurate RFC 9110 statuses + `application/problem+json` (`type`, `title`, `status`, `detail`, `instance`, `requestId`) with zero raw SQL/ORM/stack-trace leaks; serialize via explicit Response DTOs (anti-BOPLA).
 2. **Idempotency & Bounded Pagination:** Require tenant-scoped `Idempotency-Key` (`payload_sha256` -> `422`, in-flight -> `409`, replay -> stored response) on retryable `POST` order/payment routes; enforce keyset/cursor pagination with unique tie-breakers and hard `limit <= 100`.
 3. **Zero-Breakage Evolution & Verified Sync:** Check diffs with `compare_openapi_drift` / `api_contract_verifier.py --check-breaking-diff`, emit RFC 9745 `Deprecation: @<unix>` + RFC 8594 `Sunset` headers on deprecated routes, and verify official SDKs + structured JSON wide-event logging (`BACKEND.md §12`).
 4. **Bounded Real Verification & Cleanup (`Rule #29`):** Exercise only affected routes on a verified local service via `test_api_endpoint` / bounded `run_api_collection`. If this task spawned a temporary local server solely for verification, stop that exact tracked PID (`resource_cleanup.py --cleanup-owned`) on exit without touching sibling workspace servers.

@@ -29,6 +29,32 @@ class SupplychainCli(unittest.TestCase):
         self.policy = {"platform": "linux", "trusted_builds": [policy]}
         self.receipt = {**policy, "status": "VERIFIED", "subject_sha256": hashlib.sha256(b"fixture").hexdigest()}
 
+        source = dict(source_repository="fixture", source_revision="f"*40, platform="linux",
+                      external_parameters={}, lockfile_sha256="b"*64, sbom_sha256="c"*64)
+        self.policy.update(source)
+        self.receipt.update(source, normalized_sha256=gate.inventory_digest(self.manifest))
+
+    def approve(self):
+        item = self.manifest["waivers"][0]
+        item.update(owner="fixture", scope="runtime", authority="team", reason="reviewed",
+                    signed_approval_ref="ref", compensating_control="scope limited", subject_sha256=self.receipt["subject_sha256"], purl="pkg:npm/my-facade@2")
+        self.receipt["waiver_approvals"] = [dict(item, revoked=False, status="AUTHORIZED")]
+
+    def test_subject_binding(self):
+        self.assertEqual(self.check("PASS")["eligibility"], "SUPPLYCHAIN_ELIGIBLE")
+        for field, value in (("sbom_sha256", "a"*64), ("source_revision", "a"*40),
+                             ("external_parameters", {"unapproved": True})):
+            old = self.receipt[field]
+            self.receipt[field] = value
+            self.check("FAIL")
+            self.receipt[field] = old
+        self.manifest["waivers"] = [dict(cve_id="TEST-1", expires_on="2026-11-19")]
+        self.check("INCOMPLETE")
+        self.approve()
+        self.check("PASS")
+        self.receipt["waiver_approvals"][0]["revoked"] = True
+        self.check("FAIL")
+
     def check(self, expected, *, receipt=True, as_of=None, today=TODAY):
         for name, data in (("manifest", self.manifest), ("policy", self.policy), ("receipt", self.receipt)):
             (self.root / name).write_text(json.dumps(data), encoding="utf8")
@@ -67,12 +93,14 @@ class SupplychainCli(unittest.TestCase):
     def test_platform_exclusion_and_ecosystem_identity(self):
         pkg = {"ecosystem": "npm", "name": "native", "version": "1", "scope": "optional", "platforms": ["darwin"]}
         self.manifest["lockfile_packages"].append(pkg)
+        self.receipt["normalized_sha256"] = gate.inventory_digest(self.manifest)
         self.assertEqual(len(self.check("PASS")["platform_exclusions"]), 1)
         self.manifest["sbom_components"][0]["ecosystem"] = "pypi"
         self.check("FAIL")
 
     def test_waiver_uses_the_clock_not_the_manifest(self):
         self.manifest["waivers"] = [{"cve_id": "TEST-1", "expires_on": "2026-11-19"}]
+        self.approve()
         self.manifest["as_of_date"] = "2000-01-01"
         output = self.check("PASS")
         self.assertEqual((output["assessment_date"], output["assessment_mode"]), ("2026-11-19", "CURRENT"))
@@ -81,11 +109,13 @@ class SupplychainCli(unittest.TestCase):
 
     def test_a_past_date_cannot_revive_an_expired_waiver(self):
         self.manifest["waivers"] = [{"cve_id": "TEST-1", "expires_on": "2026-11-18"}]
+        self.approve()
         self.check("FAIL")
         output = self.check("ANALYSIS_ONLY", as_of="2026-11-18")
         self.assertEqual(output["assessment_mode"], "HISTORICAL_ANALYSIS")
         self.check("FAIL", as_of="2026-11-19")
         self.manifest["waivers"][0]["expires_on"] = "2026-11-25"
+        self.approve()
         self.assertEqual(self.check("PASS", as_of="2026-11-25")["assessment_mode"], "CURRENT")
         self.check("FAIL", as_of="2026-11-26")
         self.manifest["lockfile_synced"] = False
@@ -93,8 +123,10 @@ class SupplychainCli(unittest.TestCase):
 
     def test_default_clock_is_today_in_utc(self):
         self.manifest["waivers"] = [{"cve_id": "TEST-1", "expires_on": "2020-01-01"}]
+        self.approve()
         self.check("FAIL", today=None)
         self.manifest["waivers"][0]["expires_on"] = "9999-12-31"
+        self.approve()
         self.check("PASS", today=None)
 
     def test_waiver_dates_and_fields_fail_closed(self):
@@ -105,6 +137,7 @@ class SupplychainCli(unittest.TestCase):
                 self.manifest["waivers"] = [waiver]
                 self.check("FAIL")
         self.manifest["waivers"] = [{"cve_id": "T", "expires_at": "2027-01-01"}]
+        self.approve()
         self.check("PASS")
         self.manifest["waivers"] = {}
         self.check("FAIL")
@@ -168,6 +201,7 @@ class SupplychainCli(unittest.TestCase):
         native = {"ecosystem": "npm", "name": "native", "version": "1", "scope": "optional", "platforms": ["darwin"]}
         for changes, status in (({}, "PASS"), ({"platforms": ["linux"]}, "FAIL"), ({"platforms": []}, "FAIL"), ({"scope": "runtime"}, "FAIL")):
             self.manifest["lockfile_packages"] = [base, {**native, **changes}]
+            self.receipt["normalized_sha256"] = gate.inventory_digest(self.manifest)
             self.check(status)
         self.manifest["lockfile_packages"] = [base, native]
         del self.policy["platform"]
@@ -181,6 +215,7 @@ class SupplychainCli(unittest.TestCase):
             with self.subTest(name=name):
                 for key in ("lockfile_packages", "sbom_components"):
                     self.manifest[key] = [{"ecosystem": "npm", "name": name, "version": "1"}]
+                self.receipt["normalized_sha256"] = gate.inventory_digest(self.manifest)
                 self.check(status)
 
     def test_declared_provenance_and_manifest_shape(self):

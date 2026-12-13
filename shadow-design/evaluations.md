@@ -32,3 +32,14 @@ These synthetic cases use the [visual refinement review](references/visual-refin
 - **Reproducible Visual Refinement Unit Suite (`DES-09`–`DES-11`):** Verified locally via `python -m unittest discover -s shadow-design/tests -v` (`tests/test_visual_refinement.py` exercising `scripts/visual_refinement_audit.py` on competing cues, alarm retention vs color-only alarm, and keyboard focus regressions).
 - **Static & Script Verification:** Verified locally via `python shadow-quality/scripts/skill_vendor_sync.py verify shadow-design`, `python -m unittest discover -s shadow-design/tests -v`, and `python evals/validate_skill_evaluations.py`.
 - **Live LLM Evaluation Sweep:** `NOT_RUN` (offline structural suite; live multi-turn LLM grading requires explicit `L3` Monarch approval).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Role button tanpa tabindex | Temuan; tidak masuk daftar tabbable terverifikasi |
+| Button di bawah ancestor hidden/inert | Tidak dianggap tersedia pada state tersebut |
+| Alert berisi span dengan pesan | Tidak ditandai color-only hanya karena teks bersarang |
+| Tab tidak aktif memakai `tabindex=-1` dan arrow navigation | Tidak otomatis REJECT |
+| CSS eksternal menentukan visibility | Status runtime belum diverifikasi, bukan PASS menyeluruh |
+| Browser menunjukkan primary action bisa dioperasikan | Bukti runtime dicatat terpisah dari lint |

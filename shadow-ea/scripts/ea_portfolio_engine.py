@@ -58,9 +58,18 @@ def analyze_portfolio(spec: dict[str, Any]) -> dict[str, Any]:
         _score_1_5(app, "tech_health")
 
     by_capability: dict[str, list[dict[str, Any]]] = {}
+    capabilities = {}
     for app in apps:
-        cap = str(app.get("business_capability", "UNMAPPED"))
-        by_capability.setdefault(cap, []).append(app)
+        app_id = app["system_id"].strip()
+        if app_id in capabilities:
+            raise ValueError(f"Duplicate application ID {app_id}")
+        raw = app.get("business_capabilities", [app.get("business_capability")])
+        if not isinstance(raw, list) or any(c is not None and not isinstance(c, str) for c in raw):
+            raise ValueError("business_capabilities must be an array of capability names")
+        names = sorted({c.strip() for c in raw if c and c.strip() and c.strip().upper() != "UNMAPPED"})
+        capabilities[app_id] = names
+        for cap in names:
+            by_capability.setdefault(cap, []).append(app)
 
     duplicate_capabilities: list[dict[str, Any]] = []
     catalog_out: list[dict[str, Any]] = []
@@ -72,34 +81,30 @@ def analyze_portfolio(spec: dict[str, Any]) -> dict[str, Any]:
             duplicate_capabilities.append({
                 "business_capability": cap,
                 "system_count": len(group),
+                "status": "CANDIDATE_REVIEW",
+                "context": [{k: app.get(k) for k in ("system_id", "segment", "jurisdiction", "consumers")}
+                            for app in group],
                 "system_ids": [a["system_id"] for a in group],
             })
             ea_findings.append({
                 "finding_id": f"EA-DUP-{cap.upper().replace(' ', '_')}",
-                "claim": f"{len(group)} overlapping applications support '{cap}'.",
+                "claim": f"{len(group)} applications declare '{cap}'.",
                 "affected_systems": [a["system_id"] for a in group],
                 "downstream_handoff": ["shadow-modernize", "shadow-presales", "shadow-pmo"],
             })
 
-        # Keep highest (business_value + tech_health) system as anchor; lower duplicates marked redundant
-        sorted_group = sorted(
-            group,
-            key=lambda a: (float(a["business_value"]), float(a["tech_health"])),
-            reverse=True,
-        )
-        for idx, app in enumerate(sorted_group):
-            bv = float(app["business_value"])
-            th = float(app["tech_health"])
-            quad = classify_time(bv, th, is_duplicate_redundant=(is_dup and idx > 0))
-            catalog_out.append({
-                "system_id": app["system_id"],
-                "name": app["name"],
-                "business_capability": cap,
-                "business_value": bv,
-                "tech_health": th,
-                "time_quadrant": quad,
-                "data_owner": app.get("data_owner", "UNASSIGNED"),
-            })
+    for app in apps:
+        app_id = app["system_id"].strip()
+        names = capabilities[app_id]
+        catalog_out.append({
+            "system_id": app_id, "name": app["name"],
+            "business_capability": names[0] if len(names) == 1 else None,
+            "business_capabilities": names,
+            "business_value": app["business_value"], "tech_health": app["tech_health"],
+            "time_quadrant": classify_time(app["business_value"], app["tech_health"]),
+            "data_owner": app.get("data_owner", "UNASSIGNED"),
+            "retirement_authorized": False,
+        })
 
     spbe_validation: dict[str, Any] = {"required": org_type == "GOVERNMENT_SPBE", "valid": True, "missing_domains": []}
     if org_type == "GOVERNMENT_SPBE":
@@ -126,6 +131,8 @@ def analyze_portfolio(spec: dict[str, Any]) -> dict[str, Any]:
     return {
         "org_type": org_type,
         "total_systems": len(apps),
+        "mapping_gaps": sorted(key for key, names in capabilities.items() if not names),
+        "scope": "Structural coverage only. Review consumers, migration risk and authority before retirement.",
         "duplicate_capability_groups": duplicate_capabilities,
         "portfolio_time_catalog": catalog_out,
         "spbe_6_domain_validation": spbe_validation,

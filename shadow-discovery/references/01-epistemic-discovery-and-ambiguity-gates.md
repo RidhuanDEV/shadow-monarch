@@ -149,3 +149,13 @@ export function evaluateAmbiguityStopGate(
 - **Do NOT use** for tender commercial pricing, HPS/RAB BoQ modeling, or 3-scenario infrastructure sizing — route to `/shadow-presales`.
 - **Do NOT use** for contractual Paid Change Request disputes, PERT/Monte Carlo schedules, or Earned Value Management — route to `/shadow-pmo`.
 - **Do NOT use** for trivial 1-line bug fixes where the failing behavior and expected contract are already verified in existing tests — route directly to `/shadow-debug`.
+
+## Decision checks
+
+- MUST bind each deadline to its obligation, source span, trigger event and applicable calendar policy.
+- MUST NOT let a calendar phrase in one clause resolve unrelated deadlines.
+- MUST preserve separate obligations even when their numeric durations are equal.
+- MUST distinguish explicitly global calendar policies from locally qualified durations.
+- MUST keep unresolved obligations marked NEEDS_VALIDATION and ask only the smallest material question.
+- SHOULD record timezone, cutoff, holiday-calendar version and pause/resume rules when they affect acceptance.
+- MUST NOT label a regex no-match as proof that all business timing rules are unambiguous.

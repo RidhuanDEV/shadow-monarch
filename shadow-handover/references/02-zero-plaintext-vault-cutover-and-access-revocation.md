@@ -59,6 +59,9 @@ Activate this playbook when:
 ```typescript
 export interface VaultCutoverEntry {
   readonly service: string;
+  readonly assetId: string;
+  readonly versionRef: string;
+  readonly verifiedConsumers: ReadonlyMap<string, string>;
   readonly secretRef: string;
   readonly vaultPath: string;
   readonly clientOwnerRole: string;
@@ -70,10 +73,25 @@ export interface VaultCutoverEntry {
 const PLAINTEXT_SECRET_RE = /(?:postgres(?:ql)?:\/\/[^:\s]+:[^@\s]+@|sk_live_[A-Za-z0-9]+|-----BEGIN [A-Z ]+PRIVATE KEY-----|password\s*=\s*[^\s<]+)/i;
 
 export function auditVaultCutoverManifest(
+  expected: ReadonlyMap<string, readonly string[]>,
   entries: readonly VaultCutoverEntry[],
 ): { readonly cutoverComplete: boolean; readonly issues: readonly string[] } {
   const issues: string[] = [];
+  const missing = new Set(expected.keys());
+  if (missing.size === 0) issues.push('MISSING_APPROVED_INVENTORY');
   for (const entry of entries) {
+    const consumers = expected.get(entry.assetId);
+    if (!entry.assetId.trim() || !missing.delete(entry.assetId) || !consumers?.length) {
+      issues.push('UNEXPECTED_DUPLICATE_OR_UNSCOPED_ASSET');
+      continue;
+    }
+    if (!entry.versionRef.trim() || !entry.secretRef.trim() || !entry.vaultPath.trim() ||
+        !entry.clientOwnerRole.trim()) issues.push('MISSING_OWNERSHIP_OR_SECRET_REFERENCES');
+    for (const consumer of consumers) {
+      if (!consumer.trim() || entry.verifiedConsumers.get(consumer) !== entry.versionRef) {
+        issues.push(entry.assetId + ': CONSUMER_VERSION_UNVERIFIED');
+      }
+    }
     if (PLAINTEXT_SECRET_RE.test(entry.secretRef) || PLAINTEXT_SECRET_RE.test(entry.vaultPath)) {
       issues.push(`${entry.service}: PLAINTEXT_SECRET_DETECTED_IN_MANIFEST`);
     }
@@ -87,6 +105,7 @@ export function auditVaultCutoverManifest(
       issues.push(`${entry.service}: MISSING_ROTATION_TIMESTAMP`);
     }
   }
+  for (const id of missing) issues.push(id + ': MISSING_ASSET');
   return {
     cutoverComplete: entries.length > 0 && issues.length === 0,
     issues,
@@ -130,3 +149,13 @@ export function auditVaultCutoverManifest(
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** this playbook to design initial application authentication/JWT flows — route to `/shadow-auth`.
 - **Do NOT execute** live production credential rotation or IAM revocation without explicit `L4` approval from the Monarch and client IT owner.
+
+## Decision checks
+
+- MUST establish expected handover inventory independently of the receipts being validated.
+- MUST compare received assets and credentials against that inventory before declaring completeness.
+- MUST choose verification checks by asset type and record justified NOT_APPLICABLE outcomes.
+- MUST verify production consumers use the new secret version before revoking the old access path.
+- MUST derive warranty classification from the signed scope and applicable clauses, not incident location alone.
+- MUST keep technical receipt readiness distinct from formal acceptance and contractual signoff.
+- MUST preserve secret references and redacted evidence only.

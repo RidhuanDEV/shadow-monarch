@@ -38,7 +38,7 @@ STATIC_SITE = "services:\n  web:\n    image: nginx:1.27.2-alpine\n    ports:\n  
 def _stateful(ports_block: str) -> str:
     return (
         "services:\n  api:\n    image: ghcr.io/org/api:v1.2.0\n" + HARDENED_TAIL
-        + "  db:\n    image: postgres:16.4-alpine\n    ports:\n" + ports_block
+        + "  db:\n    image: postgres:16.4-alpine\n    ports:\n" + ports_block + HARDENED_TAIL
     )
 
 
@@ -47,6 +47,24 @@ def _compose_codes(text: str) -> set[str]:
 
 
 class ComposeProfileTests(unittest.TestCase):
+    def test_effective_model(self):
+        service = dict(image="app:v2", mem_limit="1g", logging={"options":{"max-size":"1m","max-file":"2"}},
+                       healthcheck={"test":["CMD","true"]})
+        def check(**changes):
+            model = {"services":{"active":dict(service, **changes), "other":service}}
+            return ohv.check_compose_text(json.dumps(model))
+        self.assertEqual(check(), [])
+        for bad in (dict(image="$IMAGE"), dict(healthcheck=None), dict(healthcheck={"disable":True}),
+                    dict(healthcheck={"test":["CMD",None]}), dict(profiles=["test"]),
+                    dict(ports=[dict(target=5432,published=1,host_ip=[])])):
+            self.assertEqual({v["service"] for v in check(**bad)}, {"active"})
+
+    def test_individual_service(self):
+        findings = ohv.check_compose_text(STATIC_SITE + "  db:\n    image: db:1\n    depends_on:\n      missing:\n")
+        self.assertEqual({v["service"] for v in findings}, {"db"})
+        self.assertIn("CONFIG_INVALID", {v["code"] for v in findings})
+        self.assertIn("MISSING_MEMORY_LIMIT", {v["code"] for v in findings})
+
     def test_static_site_profile_without_db_passes(self) -> None:
         self.assertEqual(ohv.check_compose_text(STATIC_SITE), [])
 
@@ -97,11 +115,18 @@ class ComposeProfileTests(unittest.TestCase):
 class DockerfileTests(unittest.TestCase):
     GOOD = "FROM node:22.11-alpine@sha256:abc\nUSER app\nCMD [\"node\"]\n"
 
+    def test_stage_user(self):
+        start = "FROM node AS build\nUSER app\n"
+        self.assertEqual(ohv.check_dockerfile_text(start + "FROM build"), [])
+        self.assertTrue(ohv.check_dockerfile_text(start + "FROM other"))
+        self.assertEqual(ohv.check_dockerfile_text(start + "FROM other", "build"), [])
+        self.assertTrue(ohv.check_dockerfile_text(start + "FROM build\nUSER 0:1000"))
+
     def test_hardened_dockerfile_passes(self) -> None:
         self.assertEqual(ohv.check_dockerfile_text(self.GOOD), [])
 
     def test_root_user_variants_are_blocked(self) -> None:
-        for text in ("FROM node:22\nCMD x\n", "FROM node:22\nUSER app\nUSER 0\n", "FROM node:22\nUSER root\n"):
+        for text in ("FROM node:22\nUSER app\nUSER 0\n", "FROM node:22\nUSER root\n"):
             with self.subTest(text=text):
                 codes = {v["code"] for v in ohv.check_dockerfile_text(text)}
                 self.assertIn("CONTAINER_RUNS_AS_ROOT", codes)

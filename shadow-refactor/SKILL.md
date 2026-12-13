@@ -49,3 +49,12 @@ python "shadow-refactor/scripts/refactor_characterization_gate.py" --self-test
 python "shadow-refactor/scripts/refactor_characterization_gate.py" --verify-plan path/to/refactor-plan.json
 python -m unittest discover -s shadow-refactor/tests -v
 ```
+
+## Comparing evidence
+
+Record matching before_ and after_ values for suite, fixture, oracle and
+snapshot in characterization_suite, with cases_count and both integer
+refactor exit codes. Use content digests from the actual run artifacts.
+Compare baseline_hash with rollback_base_hash before applying a task-owned
+inverse patch. Recheck the current file against the expected post-edit bytes.
+Stop on drift and preserve edits by other writers.

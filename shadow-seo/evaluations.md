@@ -68,3 +68,15 @@ A scenario passes ONLY when **all required reasoning checkpoints** are satisfied
   - [ ] Audits actual AI crawler access (`OAI-SearchBot`, `PerplexityBot`, `robots.txt` policies) and verifies core facts render cleanly in crawlable server HTML with authoritative citations.
   - [ ] Defines empirical evaluation metrics (AI referral traffic, brand/doc citation sampling across fixed query prompts) instead of blind markup claims.
   - [ ] Keeps `/llms.txt` clean, factual, and strictly free of adversarial prompt-injection text.
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Production search sengaja noindex | Lulus pemeriksaan intent; bukan CRITICAL |
+| Landing indexable tidak sengaja noindex | Error tetap muncul |
+| Title pendek tetapi akurat | Warning editorial bila diperlukan, bukan invalid universal |
+| Halaman tanpa schema yang relevan | `not_applicable`, tidak membuat markup palsu |
+| `en-gb`/`en-GB` | Makna sama setelah normalisasi |
+| `es-419` untuk Google hreflang | Dilaporkan tidak didukung, walaupun BCP 47 dapat mengenalnya |
+| Cluster tanpa x-default tetapi reciprocal | Tidak gagal hanya karena x-default tidak ada |

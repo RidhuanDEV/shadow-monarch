@@ -5,7 +5,7 @@ Use this playbook when building, signing, and preparing Android releases (Kotlin
 
 Activate this playbook when:
 - Configuring `build.gradle` / `build.gradle.kts` release `signingConfigs`, R8 shrinking, and Play App Signing.
-- Auditing native `.so` libraries for **16 KB page-size compatibility** (NDK r27+ / AGP 8.5.1+).
+- Auditing native `.so` libraries for **16 KB page-size compatibility** (NDK r28+ / AGP 8.5.1+).
 - Migrating legacy `play-services-safetynet` checks to server-verified **Google Play Integrity API**.
 
 ## 2. Prerequisites
@@ -22,7 +22,7 @@ Activate this playbook when:
    - Upload R8 `mapping.txt` and native debug symbols to Play Console / crash reporting for every release build.
 3. **16 KB Memory Page-Size Alignment (Android 15+ Mandate)**:
    - Android 15+ devices support 16 KB memory pages, and Google Play requires apps targeting Android 15+ with native `.so` libraries (e.g., Flutter engine, React Native Hermes/JSI, SQLCipher, ML/OCR native libs) to align `LOAD` segments to `16 KB` (`2**14`, `0x4000`).
-   - Upgrade to **AGP 8.5.1+** (uncompressed shared library zip alignment) and **NDK r27+** (or linker flag `-Wl,-z,max-page-size=16384`), and verify the resulting `.aab`/`.apk` native `.so` ELF headers rather than assuming third-party AARs are aligned!
+   - Upgrade to **AGP 8.5.1+** (uncompressed shared library zip alignment) and **NDK r28+** (default 16 KB ELF alignment), and verify the resulting `.aab`/`.apk` native `.so` ELF headers rather than assuming third-party AARs are aligned!
 4. **Google Play Integrity API (Replaces Deprecated SafetyNet)**:
    - Remove all references to deprecated `com.google.android.gms:play-services-safetynet` (`SafetyNet.getClient`).
    - Use `com.google.android.play:integrity` (prefer **Standard API** warm-up for lower latency on frequent calls, or **Classic API** for one-off flows) and decrypt + verify the signed integrity verdict **strictly on the backend server** (`requestDetails.requestHash`, `appIntegrity.appRecognitionVerdict`, `deviceIntegrity.deviceRecognitionVerdict`, `accountDetails`).
@@ -117,7 +117,7 @@ export function evaluatePlayIntegrityVerdict(
 
 ## 5. Platform / Vendor Variations
 - **Flutter Android**: Verify Flutter SDK version ships a 16 KB-aligned `libflutter.so`, inspect native plugins (`sqflite`, `camera`, `ocr`), and build with `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols`.
-- **React Native / Expo**: Upgrade to React Native 0.77+ / Expo SDK 52+ with AGP 8.5.1+ & NDK r27+ for 16 KB native `.so` alignment; manage upload keystores strictly inside EAS Secrets / CI vaults rather than committing `.jks` files.
+- **React Native / Expo**: Upgrade to React Native 0.77+ / Expo SDK 52+ with AGP 8.5.1+ & NDK r28+ for 16 KB native `.so` alignment; manage upload keystores strictly inside EAS Secrets / CI vaults rather than committing `.jks` files.
 - **Enterprise Sideload / MDM Internal Channels**: Explicitly document channel differences (`UNRECOGNIZED_VERSION` occurs on sideloaded enterprise APKs!) so Play Integrity checks fail appropriately or bind to certificate-digest allowlists for private MDM builds rather than locking out internal staff.
 
 ## 6. Decision Matrix & Trade-Offs
@@ -129,7 +129,7 @@ export function evaluatePlayIntegrityVerdict(
 
 ## 7. Real Production Scenario
 **Context:** A logistics Flutter app targeting `targetSdk = 36` built cleanly locally and passed unit tests, but crashed instantly on Pixel 9 Android 15 16 KB devices (`dlopen failed: empty/missing DT_HASH / not 16KB aligned`) due to a bundled barcode-scanner `.so` compiled with NDK r23.
-**Fix:** Running `llvm-objdump -p` against extracted `.so` files from the release `.aab` identified the unaligned third-party AAR (`align 2**12` instead of `2**14`), upgrading the scanner SDK + NDK r27+, and adding an automated 16 KB ELF alignment check in CI eliminated the crash before Production rollout.
+**Fix:** Running `llvm-objdump -p` against extracted `.so` files from the release `.aab` identified the unaligned third-party AAR (`align 2**12` instead of `2**14`), upgrading the scanner SDK + NDK r28+, and adding an automated 16 KB ELF alignment check in CI eliminated the crash before Production rollout.
 
 ## 8. Failure Modes & Edge Cases
 - **WRONG (Hardcoding keystore passwords in `build.gradle` and calling deprecated SafetyNet):** Leaking signing credentials into Git history (`MASVS_CRYPTO_HARDCODED_SIGNING_SECRET`) and failing on Android devices where SafetyNet API is shut down.
@@ -154,3 +154,23 @@ export function evaluatePlayIntegrityVerdict(
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** Play Integrity API as a substitute for server-side authentication, RBAC, or rate limiting (`/shadow-auth`, `/shadow-api`).
 - **Do NOT use** this playbook for Universal Links / App Links verification or Maestro/Detox upgrade E2E — load [`04-deep-links-upgrade-migrations-and-maestro-e2e.md`](04-deep-links-upgrade-migrations-and-maestro-e2e.md).
+
+## Artifact evidence
+
+For NDK r27 or earlier, explicitly configure both linker options
+`-Wl,-z,max-page-size=16384` and `-Wl,-z,common-page-size=16384`. A newer NDK
+cannot realign prebuilt libraries. Inspect every delivered ABI and dependency
+for compatible ELF LOAD alignment. Independently verify bundletool configuration
+and uncompressed APK packaging with `zipalign -c -P 16 -v 4 app.apk`. Exercise
+native code on a confirmed 16 KB device, including dynamic page-size handling.
+Record channel, variant, ABI, digest and each result. A source-only scan leaves
+binary and device checks NOT_RUN. See [Android page sizes](https://developer.android.com/guide/practices/page-sizes).
+
+## Decision checks
+
+- MUST distinguish default toolchain support from configurations that need opt-in.
+- MUST verify shipping native libraries and packaging, not infer support from NDK alone.
+- MUST bind release evidence to variant, channel, ABI, and artifact digest.
+- MUST NOT require a signed AASA file for the documented modern Universal Links flow.
+- MUST distinguish app signing from HTTPS domain-association configuration.
+- SHOULD re-check platform requirements against dated official sources.

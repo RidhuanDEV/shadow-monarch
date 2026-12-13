@@ -28,8 +28,10 @@ export interface BinaryJudgmentPair {
 export interface JudgeCalibrationReport {
   readonly n: number;
   readonly rawAgreement: number;
-  readonly cohensKappa: number;
-  readonly falsePassRate: number; // Judge passed when human failed (most dangerous error!)
+  readonly status: 'PASS' | 'FAIL' | 'INSUFFICIENT_EVIDENCE';
+  readonly cohensKappa: number | null;
+  readonly falsePassUpper95: number | null;
+  readonly falsePassRate: number | null; // Judge passed when human failed (most dangerous error!)
   readonly calibrated: boolean;
 }
 
@@ -38,6 +40,7 @@ export function evaluateJudgeCalibration(
   minKappa = 0.75,
   maxFalsePassRate = 0.05
 ): JudgeCalibrationReport {
+  if (!(minKappa >= 0 && minKappa <= 1 && maxFalsePassRate >= 0 && maxFalsePassRate <= 1)) throw new Error('invalid thresholds');
   if (pairs.length === 0) {
     throw new Error('Calibration requires at least 1 human-labeled anchor pair');
   }
@@ -45,7 +48,11 @@ export function evaluateJudgeCalibration(
   let tn = 0;
   let fp = 0; // Judge=PASS, Human=FAIL
   let fn = 0; // Judge=FAIL, Human=PASS
+  const ids = new Set<string>();
   for (const p of pairs) {
+    if (!p.sampleId.trim() || ids.has(p.sampleId)) throw new Error('invalid or duplicate anchor');
+    ids.add(p.sampleId);
+    if (typeof p.humanPass !== 'boolean' || typeof p.judgePass !== 'boolean') throw new Error('invalid pair');
     if (p.humanPass && p.judgePass) tp += 1;
     else if (!p.humanPass && !p.judgePass) tn += 1;
     else if (!p.humanPass && p.judgePass) fp += 1;
@@ -56,16 +63,24 @@ export function evaluateJudgeCalibration(
   const pHumanPass = (tp + fn) / n;
   const pJudgePass = (tp + fp) / n;
   const pe = pHumanPass * pJudgePass + (1 - pHumanPass) * (1 - pJudgePass);
-  const kappa = pe < 1 ? (p0 - pe) / (1 - pe) : 1;
+  const kappa = pe < 1 ? (p0 - pe) / (1 - pe) : null;
   const humanFailCount = tn + fp;
-  const falsePassRate = humanFailCount > 0 ? fp / humanFailCount : 0;
+  const falsePassRate = humanFailCount > 0 ? fp / humanFailCount : null;
+  // Upper endpoint of a 95% Wilson interval for independent negative anchors.
+  const a = humanFailCount ? 1.96 ** 2 / humanFailCount : 0;
+  const upper = falsePassRate === null ? null :
+    (falsePassRate + a / 2 + Math.sqrt(a * (falsePassRate * (1 - falsePassRate) + a / 4))) / (1 + a);
+  const sufficient = tp + fn >= 15 && humanFailCount >= 15 && kappa !== null;
+  const calibrated = sufficient && kappa !== null && kappa >= minKappa && upper !== null && upper <= maxFalsePassRate;
 
   return {
     n,
     rawAgreement: p0,
     cohensKappa: kappa,
     falsePassRate,
-    calibrated: kappa >= minKappa && falsePassRate <= maxFalsePassRate,
+    falsePassUpper95: upper,
+    calibrated,
+    status: sufficient ? (calibrated ? 'PASS' : 'FAIL') : 'INSUFFICIENT_EVIDENCE',
   };
 }
 ```

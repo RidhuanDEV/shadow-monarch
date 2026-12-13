@@ -29,7 +29,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 ## 1. Core WCAG 2.2 AA, Cognitive & i18n Invariants
 
 1. **Semantic HTML & Landmarks:** Use native `<button>`, `<a href>`, `<input>`, `<select>`, `<dialog>` over `<div onClick>`. Declare `<html lang>`, one `<h1>` with sequential headings, `<header>`/`<nav>`/`<main id="main-content">`/`<footer>`, and a **"Skip to main content"** link.
-2. **Keyboard & Focus Management:** Maintain visual tab order (zero positive `tabindex > 0`), visible `>= 2px` `:focus-visible` ring (`>= 3:1` contrast), `scroll-margin-block` so sticky headers never obscure focus, and strict modal trapping + `Escape` close + exact trigger focus restoration.
+2. **Keyboard & Focus Management:** Maintain visual tab order (zero positive `tabindex > 0`), visible `>= 2px` `:focus-visible` ring (`>= 3:1` contrast), `scroll-margin-block` so sticky headers never obscure focus, and strict modal trapping + `Escape` close + focus restoration to the available trigger or logical fallback.
 3. **Forms & Pre-Mounted ARIA Live Regions:** Inspect rendered accessible name, role, and state (accept `<label for>`, wrapping `<label>`, or valid ARIA naming; reject placeholder-only). Link constraints/errors via `aria-describedby` + `aria-invalid="true"`, focus first invalid field or `role="alert"` summary, pre-mount `aria-live="polite"` containers, and record which assistive tech was actually exercised.
 4. **Contrast, Color Independence, Target Size & Motion:** Enforce `>= 4.5:1` normal text, `>= 3.0:1` large text and UI borders/icons, pair status colors with explicit text + icons, enforce `>= 24×24px` desktop / `44×44px` mobile touch targets, honor `prefers-reduced-motion: reduce`, and guarantee zero horizontal scroll at `200%` zoom / `320px` width.
 5. **Cognitive & i18n/RTL Resilience:** Zero memory-burden auto-dismissing error codes, allow password paste (`SC 3.3.8`), warn with 1-click extension before session expiry, support `+35–40%` text expansion, use CSS Logical Properties (`margin-inline`, `text-align: start`), `<bdi>` on codes/phones, ICU plurals, and `Intl.*` tied strictly to authoritative ISO-4217 currency & IANA timezones.
@@ -41,9 +41,11 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-accessibility/scripts/..."`, and keep data paths relative to the project.
 
 ```powershell
+# Static text labels only. Verify computed names and keyboard behavior in the browser.
+# Contrast exits against the unrounded ratio for normal (default), large, ui or aaa-normal.
 python shadow-accessibility/scripts/a11y_html_verifier.py --self-test
 python shadow-accessibility/scripts/a11y_html_verifier.py --check-html path/to/page.html
-python shadow-accessibility/scripts/a11y_html_verifier.py --check-contrast "#4B5563" "#FFFFFF"
+python shadow-accessibility/scripts/a11y_html_verifier.py --check-contrast "#4B5563" "#FFFFFF" --category normal
 python -m unittest discover -s shadow-accessibility/tests -v
 ```
 

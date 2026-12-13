@@ -14,7 +14,7 @@ Execute **verified official CLI project generators** (`npm create vite`, `create
   2. Exact non-interactive CLI flags (`--ts`, `--tailwind`, `--yes`, `--no-install` where available so you control install side effects!).
   3. Exact package manager (`pnpm`/`npm`/`uv`/`composer`) and expected output files.
   4. 8-field **Official-First Decision Record** validated by `shadow-monarch/scripts/official_first_verifier.py` for core runtime dependencies.
-- **Sibling Staging Directory Isolation:** Whenever a CLI generator might overwrite existing workspace files, drop an unwanted `.git` folder, or auto-install conflicting lockfiles, run the generator inside a temporary **sibling staging directory** (`../.scaffold-stage-<name>`), inspect the generated tree and `diff`, remove any nested `.git`, adopt ONLY the intended files cleanly into the target, and clean up the staging directory in `finally`!
+- **Remote staging isolation.** Follow the quarantine policy for generators. Exclude nested Git metadata and inspect the file manifest before additive adoption.
 - **Strict TypeScript / Compiler Hygiene Immediately After Generation:** Official generators sometimes emit relaxed defaults (`strict: false`, unchecked indexed access, or `console.log` sample routes). Immediately tighten compiler strictness (`"strict": true`, `"noUncheckedIndexedAccess": true`, `"forceConsistentCasingInFileNames": true`) and strip placeholder demo bloat before writing the vertical slice!
 
 ## 4. Architecture & Implementation
@@ -23,32 +23,22 @@ Execute **verified official CLI project generators** (`npm create vite`, `create
 
 | Ecosystem | Official Generator Command (Non-Interactive Flags) | Post-Generate Hardening Step |
 | :--- | :--- | :--- |
-| **Vite + React/Vue/Svelte TS** | `npm create vite@latest <dir> -- --template react-ts` | Enable `noUncheckedIndexedAccess`, restore Tailwind v4 `cursor: pointer`, clean template demo files |
-| **Next.js App Router** | `npx create-next-app@latest <dir> --ts --eslint --app --src-dir --no-import-alias` | Verify `strict: true`, remove boilerplate hero assets, wire clean `/api/health` if needed |
+| **Vite + React/Vue/Svelte TS** | `npm create vite@<verified-version> <dir> -- --template react-ts` | Enable `noUncheckedIndexedAccess`, restore Tailwind v4 `cursor: pointer`, clean template demo files |
+| **Next.js App Router** | `npx create-next-app@<verified-version> <dir> --ts --eslint --app --src-dir --no-import-alias` | Verify `strict: true`, remove boilerplate hero assets, wire clean `/api/health` if needed |
 | **NestJS / Fastify** | `npx @nestjs/cli new <dir> --strict --package-manager pnpm --skip-git` | Replace default `console.log` with `pino` JSON logger + `X-Request-Id` (`03`) |
 | **Python (`uv` — Modern Standard)** | `uv init <dir>` (app) or `uv init --lib <dir>` (library) | Configure `ruff`, `mypy --strict`, `pytest`, `structlog` (`03`), frozen `uv.lock` |
 | **Go** | `go mod init <module-path>` | Standard `cmd/<app>/main.go` + `internal/`, `log/slog` JSON handler, `go test -race ./...` |
 | **PHP / Laravel** | `composer create-project laravel/laravel <dir>` | Configure Monolog `JsonFormatter`, `RefreshDatabase` Pest/PHPUnit tests, strict types |
 | **Rust** | `cargo init <dir>` or `cargo init --lib <dir>` | Enable `#![deny(unsafe_code)]` (where applicable), `clippy`, `tracing` JSON subscriber |
 
-### Sibling Staging Adoption Pattern (PowerShell Safe)
-```powershell
-$ErrorActionPreference = "Stop"
-$StageDir = Join-Path (Split-Path $TargetDir -Parent) ".scaffold-stage-$PID"
-try {
-    npm create vite@latest $StageDir -- --template react-ts
-    if ($LASTEXITCODE -ne 0) { throw "Official generator failed" }
+### Staged adoption
 
-    # Remove any nested .git generated inside staging, inspect tree, then copy cleanly
-    $NestedGit = Join-Path $StageDir ".git"
-    if (Test-Path $NestedGit) { Remove-Item -Recurse -Force $NestedGit }
-
-    # Inspect diff / file list before adopting into $TargetDir
-    Get-ChildItem -Path $StageDir -Recurse -Name
-} finally {
-    if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
-}
-```
+Inspect the canonical destination and each ancestor for links and junctions.
+Recheck immediately before adoption. Pin the approved generator version and
+integrity in the decision record. Use an isolated remote staging run. On
+failure retain the run ID for inspection. Review the manifest, exclude nested
+Git metadata, then adopt only approved files without overwriting local edits.
+Follow the quarantine policy for retirement. Never recursively purge staging.
 
 ## 5. Platform/Vendor Variations
 - **Windows `npx` / PowerShell Quirks:** On Windows PowerShell, invoke `npx.cmd` or `npm.cmd` if child-process wrappers don't resolve `.cmd` shims, and always check `$LASTEXITCODE` after native CLI commands.
@@ -69,7 +59,7 @@ A developer ran `npx create-next-app` directly inside an existing `pnpm` monorep
 - **WRONG:** Running an unverified third-party community starter template (`npx random-guy-ultimate-saas-kit`) without inspecting maintainers, repo provenance, or dependencies.
   **RIGHT:** Use ONLY verified official framework CLI generators (checked via `/context7` / `npm view` / `official_first_verifier.py`).
 - **WRONG:** Leaving a nested `.git/` directory inside a newly scaffolded subfolder of a monorepo (turns the app into a broken untracked git submodule!).
-  **RIGHT:** Always pass `--skip-git` (or delete nested `.git` inside staging before adoption).
+  **RIGHT:** Always pass `--skip-git` (or exclude nested metadata from adoption).
 
 ## 9. Testing & Verification
 - Verify `python shadow-monarch/scripts/official_first_verifier.py --self-test` passes and document the 8-field Decision Record for newly adopted core packages.
@@ -84,3 +74,12 @@ A developer ran `npx create-next-app` directly inside an existing `pnpm` monorep
 
 ## 12. Limitations & When NOT to Use
 - Never silently invoke package-manager global installs (`npm install -g ...`) or modify host system PATHs without explicit approval (`L2`/`L4`); prefer pinned ephemeral invocation (`npx --yes <pkg>@<ver>`) or project-local devDependencies.
+
+## Decision checks
+
+- MUST validate the full destination path, including existing ancestors, against the authorized root.
+- MUST re-check destination identity immediately before generator execution and file adoption.
+- MUST invoke the exact generator version that was reviewed; discovery of latest is not a version pin.
+- MUST use a unique staging directory with explicit task ownership and an adoption manifest.
+- MUST follow the canonical cleanup policy; examples must not contain conflicting destructive commands.
+- MUST report partial scaffolding and preserve existing user files on retry.

@@ -17,3 +17,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py`.
 - **Live Editorial Review:** `NOT_RUN` (offline structural suite).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus | Hasil yang diharapkan |
+|---|---|
+| Timeout setelah server commit | Tidak menyatakan operasi gagal; recovery mengikuti status/idempotensi |
+| Offline sebelum pengiriman diketahui | Boleh menyatakan belum terkirim |
+| `{count}` berubah menjadi `{jumlah}` tanpa perubahan kontrak | Gagal validasi placeholder |
+| Pesan plural dengan nol/satu/banyak | Semua varian valid dan maknanya sesuai |
+| Produk tidak menyimpan draft | Copy tidak menjanjikan isian masih ada |
+| Quote/legal string diminta dirapikan | Preservasi aturan yang sudah ada tetap berlaku |

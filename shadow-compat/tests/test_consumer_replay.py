@@ -33,7 +33,7 @@ V1_RESPONSE: dict[str, dict[str, object]] = {
     "rows": {"type": "array", "nullable": False},
     "next": {"type": "string", "nullable": True},
 }
-V1_REQUEST: dict[str, dict[str, object]] = {"cursor": {"required": False}}
+V1_REQUEST: dict[str, dict[str, object]] = {"cursor": {"type": "string", "required": False}}
 
 GOOD_DEPRECATION: dict[str, object] = {
     "Deprecation": "@1767225600",
@@ -90,9 +90,9 @@ class ConsumerReplayDiffTests(unittest.TestCase):
 
     def test_new_required_request_field_fails_but_optional_passes(self) -> None:
         spec = _diff()
-        spec["contract_diff"]["new_request_fields"] = dict(V1_REQUEST, page_size={"required": True})
+        spec["contract_diff"]["new_request_fields"] = dict(V1_REQUEST, page_size={"type": "integer", "required": True})
         self.assertEqual(_codes(spec), {"BREAKING_NEW_REQUIRED_REQUEST_FIELD"})
-        spec["contract_diff"]["new_request_fields"] = dict(V1_REQUEST, page_size={"required": False})
+        spec["contract_diff"]["new_request_fields"] = dict(V1_REQUEST, page_size={"type": "integer", "required": False})
         self.assertEqual(cdv.check_compat_spec(spec), [])
 
     def test_string_flags_are_invalid_input(self) -> None:

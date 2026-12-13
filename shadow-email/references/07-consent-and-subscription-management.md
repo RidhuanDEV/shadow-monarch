@@ -13,7 +13,7 @@ Design legally compliant, deliverability-safe email consent, preference centers,
 - **Two-Mode Unsubscribe Safety:** Mail scanners pre-fetch `GET` URLs automatically. Therefore:
   - `POST` to the signed `List-Unsubscribe` endpoint (with `List-Unsubscribe=One-Click` body) MUST unsubscribe immediately without login.
   - `GET` to the browser unsubscribe link MUST render a confirmation button (which triggers `POST`), NEVER mutate subscription state on `GET`.
-- **Erasure-Compatible Suppression Tombstones:** When a user exercises UU PDP (UU No. 27/2022) or GDPR Right to Erasure, deleting the user record without retaining a keyed hash (`HMAC-SHA256(normalized_email, pepper)`) risks re-emailing an unsubscribed/bounced address on future imports. Store only the keyed digest + reason + timestamp in `email_suppressions`.
+- **Erasure-Compatible Suppression Tombstones:** When a user exercises UU PDP (UU No. 27/2022) or GDPR Right to Erasure, deleting the user record without retaining a keyed hash (`HMAC-SHA256(normalized_email, pepper)`) risks re-emailing an unsubscribed/bounced address on future imports. Store the keyed digest, tenant, purpose, list or global scope, reason, policy revision and timestamp in `email_suppressions`.
 
 ## 4. Architecture & Implementation
 ```typescript
@@ -85,7 +85,7 @@ A SaaS platform puts an unsubscribe link in the footer that executes `UPDATE use
 - **WRONG:** Adding `List-Unsubscribe-Post` to password-reset or OTP emails because a linter demanded it on "all emails".
 - **RIGHT:** Enforce category-aware headers: omit one-click unsubscribe on `security_transactional` and `operational_transactional`, require it on `marketing_subscribed` and `product_notification`.
 - **WRONG:** Checking only `users.marketing_opt_in = true` while ignoring the global `email_suppressions` table (or re-enabling a hard-bounced user when they re-subscribe).
-- **RIGHT:** Always intersect `consent_granted AND NOT suppressed(hmac(email))` at enqueue AND worker dispatch time.
+- **RIGHT:** At enqueue, dispatch, failover and DLQ replay re-evaluate delivery safety and current purpose policy. A marketing list opt-out blocks that list. It need not block a requested transactional reset. Never bypass invalid-address suppression by changing purpose. Evaluate complaint and global blocks with the provider policy.
 
 ## 9. Testing & Verification
 - Run `python shadow-email/scripts/email_deliverability_verifier.py --check-rfc8058 <message.json>` for both a marketing fixture (must pass with RFC 8058 headers) and an OTP fixture (must fail if one-click unsubscribe is accidentally attached).

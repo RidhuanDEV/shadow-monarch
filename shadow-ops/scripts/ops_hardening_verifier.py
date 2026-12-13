@@ -20,42 +20,11 @@ from pathlib import Path
 from typing import Any
 
 INTERNAL_DATA_PORTS = ("5432", "3306", "6379", "27017")
-PUBLIC_DB_PORT_RE = re.compile(
-    r"""^\s*-\s*["']?(?:0\.0\.0\.0:)?(?:\d+:)?(?:5432|3306|6379|27017)(?:/(?:tcp|udp))?["']?\s*$""",
-    re.MULTILINE,
-)
-LOCALHOST_DB_PORT_RE = re.compile(r"127\.0\.0\.1:")
-PORTS_KEY_RE = re.compile(r"^ports\s*:\s*$")
 LONG_PORT_FIELD_RE = re.compile(r"""^(?:-\s+)?(target|published|host_ip)\s*:\s*["']?([^"'\s#]*)""")
 LOOPBACK_HOST_IPS = {"127.0.0.1", "::1", "localhost"}
 
 
-def _long_form_port_entries(yaml_text: str) -> list[dict[str, str]]:
-    """Collect `target`/`published`/`host_ip` fields of long-form Compose `ports:` list items."""
-    entries: list[dict[str, str]] = []
-    ports_indent: int | None = None
-    current: dict[str, str] | None = None
-    for raw in yaml_text.splitlines():
-        stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip())
-        if ports_indent is not None and not (indent > ports_indent or (indent == ports_indent and stripped.startswith("-"))):
-            ports_indent, current = None, None
-        if ports_indent is None:
-            if PORTS_KEY_RE.match(stripped):
-                ports_indent = indent
-            continue
-        if stripped.startswith("-"):
-            current = {}
-            entries.append(current)
-        field = LONG_PORT_FIELD_RE.match(stripped)
-        if field and current is not None:
-            current[field.group(1)] = field.group(2)
-    return entries
-LATEST_IMAGE_RE = re.compile(r"^\s*(?:image:|FROM)\s+\S+:latest(?:\s|$)", re.IGNORECASE | re.MULTILINE)
-PRIVILEGED_RE = re.compile(r"^\s*privileged\s*:\s*true\b", re.IGNORECASE | re.MULTILINE)
-DOCKERFILE_USER_RE = re.compile(r"^\s*USER\s+(\S+)", re.IGNORECASE | re.MULTILINE)
+LATEST_IMAGE_RE = re.compile(r"^\s*FROM\s+(?:--\S+\s+)*\S+:latest(?:\s|$)", re.I | re.M)
 CURL_PIPE_SH_RE = re.compile(r"\b(?:curl|wget)\b[^\n|]*\|\s*(?:ba)?sh\b", re.IGNORECASE)
 HARDCODED_ENV_SECRET_RE = re.compile(
     r"^\s*ENV\s+[A-Z0-9_]*(?:PASSWORD|SECRET|API_KEY|PRIVATE_KEY|TOKEN)[A-Z0-9_]*\s*=\s*['\"]?[^\s$'\"][^\n]*$",
@@ -69,56 +38,116 @@ def check_compose_text(yaml_text: str) -> list[dict[str, str]]:
     if not isinstance(yaml_text, str) or not yaml_text.strip():
         return [{"code": "EMPTY_COMPOSE", "detail": "Compose content must be non-empty."}]
 
-    for line in yaml_text.splitlines():
-        if PUBLIC_DB_PORT_RE.match(line) and not LOCALHOST_DB_PORT_RE.search(line):
-            violations.append({
-                "code": "PUBLIC_INTERNAL_DB_PORT",
-                "detail": f"Internal DB/cache port bound publicly (`{line.strip()}`); Docker bypasses ufw — bind to `127.0.0.1:<port>:<port>` or keep on an `internal: true` network.",
-            })
-
-    for entry in _long_form_port_entries(yaml_text):
-        if entry.get("target") in INTERNAL_DATA_PORTS and entry.get("published") and entry.get("host_ip") not in LOOPBACK_HOST_IPS:
-            violations.append({
-                "code": "PUBLIC_INTERNAL_DB_PORT",
-                "detail": f"Internal DB/cache port {entry['target']} published publicly via long-form `ports:` (host_ip `{entry.get('host_ip', '0.0.0.0')}`); set `host_ip: 127.0.0.1` or drop `published`.",
-            })
-
-    if LATEST_IMAGE_RE.search(yaml_text):
-        violations.append({
-            "code": "FLOATING_LATEST_IMAGE",
-            "detail": "Production compose references mutable `:latest` image tag; pin SemVer+SHA or `@sha256:` digest.",
-        })
-
-    if PRIVILEGED_RE.search(yaml_text):
-        violations.append({
-            "code": "PRIVILEGED_CONTAINER",
-            "detail": "`privileged: true` grants full host root capabilities; remove and drop unused Linux capabilities.",
-        })
-
-    has_mem_limit = bool(re.search(r"\b(?:mem_limit|memory)\s*:", yaml_text))
-    if not has_mem_limit:
-        violations.append({
-            "code": "MISSING_MEMORY_LIMIT",
-            "detail": "Compose manifest lacks container memory limits (`mem_limit` or `deploy.resources.limits.memory`).",
-        })
-
-    has_log_rotation = "max-size" in yaml_text and "max-file" in yaml_text
-    if not has_log_rotation:
-        violations.append({
-            "code": "MISSING_LOG_ROTATION",
-            "detail": "Compose manifest lacks Docker log rotation (`max-size` and `max-file`) risking host disk exhaustion.",
-        })
-
-    if "healthcheck:" not in yaml_text:
-        violations.append({
-            "code": "MISSING_HEALTHCHECK",
-            "detail": "Compose manifest lacks `healthcheck:` definition for zero-downtime readiness verification.",
-        })
-
+    try:
+        model = json.loads(yaml_text) if yaml_text.lstrip().startswith("{") else _simple_model(yaml_text)
+        services = model.get("services") if isinstance(model, dict) else None
+        if not isinstance(services, dict) or not services or "include" in model:
+            raise ValueError
+    except ValueError:
+        return [{"code": "INCOMPLETE_CONFIG", "detail": "Supply rendered Compose JSON."}]
+    for name, service in services.items():
+        if not isinstance(service, dict) or not name:
+            violations.append({"code": "CONFIG_INVALID", "service": name, "detail": "Invalid service."})
+            continue
+        def issue(code, field):
+            violations.append({"code": code, "service": name, "field": field, "profile": "effective",
+                               "detail": f"Check {name}.{field} in rendered configuration."})
+        if not (service.get("image") or service.get("build")):
+            issue("CONFIG_INVALID", "image")
+        if ("profiles" in service or "extends" in service
+                or re.search(r"\$(?:\{|[A-Za-z_])", json.dumps(service).replace("$$", ""))):
+            issue("INCOMPLETE_CONFIG", "environment")
+        deps = service.get("depends_on", {})
+        if not isinstance(deps, (list, dict)) or any(not isinstance(d, str) or d not in services for d in deps):
+            issue("CONFIG_INVALID", "depends_on")
+        def field(*keys):
+            current = service
+            for key in keys:
+                current = current.get(key) if isinstance(current, dict) else None
+            return current
+        def positive(value):
+            return bool(re.fullmatch(r"[1-9]\d*(?:[kKmMgG][bB]?)?", str(value)))
+        if not positive(field("mem_limit") or field("deploy", "resources", "limits", "memory")):
+            issue("MISSING_MEMORY_LIMIT", "mem_limit")
+        if not (positive(field("logging", "options", "max-size"))
+                and re.fullmatch(r"[1-9]\d*", str(field("logging", "options", "max-file")))):
+            issue("MISSING_LOG_ROTATION", "logging.options")
+        test = field("healthcheck", "test")
+        if (field("healthcheck", "disable") or not test or not isinstance(test, (str, list))
+                or (isinstance(test, str) and not test.strip())
+                or (isinstance(test, list) and (len(test) < 2 or test[0] not in ("CMD", "CMD-SHELL")
+                                              or any(not isinstance(v, str) or not v.strip() for v in test)))):
+            issue("MISSING_HEALTHCHECK", "healthcheck.test")
+        if str(field("image")).lower().endswith(":latest"):
+            issue("FLOATING_LATEST_IMAGE", "image")
+        if service.get("privileged", False) is not False:
+            issue("PRIVILEGED_CONTAINER", "privileged")
+        ports = service.get("ports", [])
+        if not isinstance(ports, list):
+            issue("INCOMPLETE_CONFIG", "ports")
+            continue
+        for port in ports:
+            if isinstance(port, dict):
+                if not port.get("published"):
+                    continue
+                host, target = port.get("host_ip"), str(port.get("target"))
+            else:
+                parts = str(port).split("/")[0].rsplit(":", 2)
+                host, target = parts[0].strip("[]") if len(parts) == 3 else None, parts[-1]
+            if not target.isdecimal():
+                issue("INCOMPLETE_CONFIG", "ports")
+            elif not isinstance(host, (str, type(None))):
+                issue("INCOMPLETE_CONFIG", "ports")
+            elif target in INTERNAL_DATA_PORTS and host not in LOOPBACK_HOST_IPS:
+                issue("PUBLIC_INTERNAL_DB_PORT", "ports")
     return violations
 
 
-def check_dockerfile_text(dockerfile_text: str) -> list[dict[str, str]]:
+def _simple_model(text):
+    """Support only the bundled block-style fixtures. Render complex YAML upstream."""
+    model = {}
+    stack = [(-1, model)]
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        if "\t" in raw or line.startswith(("&", "*", "!", "<<")):
+            raise ValueError
+        while indent <= stack[-1][0] and not (line.startswith("- ") and indent == stack[-1][0]):
+            stack.pop()
+        parent = stack[-1][1]
+        if line.startswith("- "):
+            if not isinstance(parent, list):
+                raise ValueError
+            value = line[2:].strip()
+            if LONG_PORT_FIELD_RE.match(value):
+                entry = {}
+                parent.append(entry)
+                stack.append((indent + 1, entry))
+                parent, line = entry, value
+            else:
+                parent.append(value.strip("'\""))
+                continue
+        key, sep, value = line.partition(":")
+        if not sep or not isinstance(parent, dict) or key in parent or not re.fullmatch(r"[a-zA-Z0-9_.-]+", key):
+            raise ValueError
+        value = value.strip()
+        if not value:
+            parent[key] = [] if key in ("ports", "volumes", "security_opt", "cap_drop", "networks") and indent > 2 else {}
+            stack.append((indent, parent[key]))
+        elif value in ("true", "false"):
+            parent[key] = value == "true"
+        elif value.startswith("[") and key == "test":
+            parent[key] = json.loads(value.replace("'", '"'))
+        elif value.startswith(("[", "{", "&", "*", "!", "|", ">")):
+            raise ValueError
+        else:
+            parent[key] = value.strip("'\"")
+    return model
+
+
+def check_dockerfile_text(dockerfile_text: str, target: str | None = None) -> list[dict[str, str]]:
     """Audit a Dockerfile for non-root USER, pinned base image, safe install, and zero hardcoded secrets."""
     violations: list[dict[str, str]] = []
     if not isinstance(dockerfile_text, str) or not dockerfile_text.strip():
@@ -130,12 +159,32 @@ def check_dockerfile_text(dockerfile_text: str) -> list[dict[str, str]]:
             "detail": "Dockerfile uses floating `:latest` base image; pin explicit version + `@sha256:` digest.",
         })
 
-    users = DOCKERFILE_USER_RE.findall(dockerfile_text)
-    if not users or users[-1].strip().lower() in {"root", "0", "0:0"}:
-        violations.append({
-            "code": "CONTAINER_RUNS_AS_ROOT",
-            "detail": "Dockerfile final stage lacks a non-root `USER` instruction (OWASP Docker Cheat Sheet).",
-        })
+    stages = {}
+    stage = user = None
+    for line in dockerfile_text.splitlines():
+        words = line.split()
+        if not words or words[0].startswith("#"):
+            continue
+        if words[0].upper() == "FROM":
+            if stage:
+                stages[stage] = user
+            args = [w for w in words[1:] if not w.startswith("--")]
+            if not args:
+                return [{"code": "INCOMPLETE_CONFIG", "detail": "Missing base."}]
+            stage = args[-1].lower() if len(args) == 3 and args[1].upper() == "AS" else str(len(stages))
+            user = stages.get(args[0].lower())
+        elif words[0].upper() == "USER":
+            user = words[1].partition(":")[0].lower() if len(words) == 2 else None
+        elif "<<" in line:
+            violations.append({"code": "INCOMPLETE_CONFIG", "detail": "Inspect heredoc manually."})
+    if stage:
+        stages[stage] = user
+    selected = target.lower() if target else stage
+    user = stages.get(selected)
+    if not user or not re.fullmatch(r"[a-z0-9_.-]+", user):
+        violations.append({"code": "INCOMPLETE_CONFIG", "detail": f"Inspect image user for stage {selected}."})
+    elif user == "root" or user.strip("0") == "":
+        violations.append({"code": "CONTAINER_RUNS_AS_ROOT", "detail": f"Root USER in stage {selected}."})
 
     if CURL_PIPE_SH_RE.search(dockerfile_text):
         violations.append({
@@ -170,6 +219,13 @@ services:
         max-file: "5"
   db:
     image: postgres:16.4-alpine@sha256:999888777
+    mem_limit: 512m
+    logging:
+      options:
+        max-size: 10m
+        max-file: 3
+    healthcheck:
+      test: ["CMD", "pg_isready"]
     ports:
       - "127.0.0.1:5432:5432"
 """
@@ -211,6 +267,7 @@ CMD ["node", "dist/server.js"]
 
     bad_dockerfile = """
 FROM node:latest
+USER root
 ENV DB_PASSWORD=supersecret_prod_pass
 RUN curl -fsSL https://example.com/install.sh | bash
 CMD ["node", "server.js"]
@@ -267,6 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--self-test", action="store_true", help="Run built-in precision/recall falsification probes.")
     parser.add_argument("--check-compose", type=Path, help="Path to docker-compose.yml file.")
     parser.add_argument("--check-dockerfile", type=Path, help="Path to Dockerfile.")
+    parser.add_argument("--target", help="Dockerfile build stage")
     args = parser.parse_args(argv)
 
     if args.self_test:
@@ -281,7 +339,7 @@ def main(argv: list[str] | None = None) -> int:
         violations.extend(check_compose_text(args.check_compose.read_text(encoding="utf-8")))
     if args.check_dockerfile:
         checked = True
-        violations.extend(check_dockerfile_text(args.check_dockerfile.read_text(encoding="utf-8")))
+        violations.extend(check_dockerfile_text(args.check_dockerfile.read_text(encoding="utf-8"), args.target))
 
     if not checked:
         parser.print_help()

@@ -186,7 +186,7 @@ If none of these applies to an element, the element should not exist.
 ## Delivery Gate (Mandatory)
 
 Run this gate BEFORE delivering. Output its status with your deliverable as a **PASS/FAIL report**: one line per item, and every `PASS` backed by concrete evidence (e.g. "R-26 PASS: every button has a real `href` or `onClick`; no dead controls", "R-35 PASS: ran the build and clicked every control: Signup -> /signup, empty form -> validation, mobile menu -> opens, no console errors").
-If any item is **FAIL** (or any answer is **yes**), do not deliver: fix it first, then re-run. A report containing a FAIL must never be shipped.
+Report findings even when checks fail. A read-only audit ends with the findings and untested surfaces. For implementation, fix in-scope failures and rerun affected checks before claiming the relevant behavior passes. Mark omitted checks NOT_RUN with a reason.
 
 This gate cannot be delegated or replaced. If another workflow is leading the session, its own wrap-up or summary does not stand in for this report. A deliverable handed over without it is unfinished, not approved.
 

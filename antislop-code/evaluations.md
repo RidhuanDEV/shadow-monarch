@@ -15,3 +15,14 @@
 ## Verification Status
 - **Static & Validator Verification:** Verified locally via `python evals/validate_skill_evaluations.py`.
 - **Live AST Diff Verification:** `NOT_RUN` (offline structural suite).
+
+## Regression scenarios (Bahasa Indonesia)
+
+| Kasus positif/negatif | Hasil yang diharapkan |
+|---|---|
+| Komentar mengulang nama fungsi tanpa informasi tambahan | Dihapus; kode tidak berubah |
+| `//go:build` sebelum deklarasi package | Isi dan penempatannya tetap |
+| `@ts-expect-error` untuk tes tipe negatif | Tetap terikat pada baris yang benar |
+| Komentar workaround empat baris berisi syarat versi | Dipadatkan hanya jika syarat lengkap tetap ada |
+| Directive tidak dikenal | Dicatat sebagai terlindungi; tidak ditebak |
+| Doc comment publik berisi contoh yang dijalankan | Kontrak dokumentasi/test dipertahankan |

@@ -44,6 +44,29 @@ def estimate(**overrides: Any) -> dict[str, Any]:
 
 
 class EstimatorReconciliation(unittest.TestCase):
+    def test_normalized_usage_needs_source_and_disjoint_buckets(self) -> None:
+        usage = dict(provider_model="fixture", billing_period="2026-11", currency="IDR", effective_date="2026-11-01",
+                     rate_source="quoted fixture", uncached_input=100, cached_read=200, billed_output_total=300,
+                     cache_write_by_ttl={"5m": 50}, rates_per_1m={"uncached_input": 10000, "cached_read": 5000,
+                                                               "billed_output_total": 30000, "write_5m": 20000})
+        self.assertEqual(auditor.normalized_usage(usage)["estimated_total"], 12)
+        for missing in (dict(rate_source=""), dict(rates_per_1m={})):
+            self.assertEqual(auditor.normalized_usage(usage | missing)["status"], "ESTIMATE_BLOCKED")
+        for invalid in (dict(reasoning_output=20), dict(cached_read=True), dict(uncached_input=-1)):
+            with self.assertRaises(ValueError):
+                auditor.normalized_usage(usage | invalid)
+
+    def test_partial_prefix_writes_and_usage_validation(self) -> None:
+        report = estimate(cacheable_prefix_tokens=1000)
+        self.assertEqual(report["cached_tokens_per_call"], 800)
+        self.assertEqual(report["monthly_cache_savings_usd"], 32.4)
+        self.assertLess(estimate(cache_hit_rate=0, cache_write_tokens=1000,
+                                 cache_write_rate_per_1m=10)["monthly_cache_savings_usd"], 0)
+        for invalid in (dict(calls_per_day=-1), dict(input_tokens=-1), dict(input_rate_per_1m=float("nan")),
+                        dict(output_includes_thinking=True), dict(cacheable_prefix_tokens=11000)):
+            with self.assertRaises(ValueError):
+                estimate(**invalid)
+
     def test_components_reconcile_to_hand_computed_invoice(self) -> None:
         # 30k calls * 10k input = 300M tokens -> 450.00 uncached; 20% full price (90.00) + 80% at 10% (36.00);
         # (500 + 1500) * 30k = 60M output tokens * 7.50 = 450.00.

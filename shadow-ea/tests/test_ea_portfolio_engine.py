@@ -67,6 +67,21 @@ class ClassifyTimeTests(unittest.TestCase):
 
 
 class AnalyzePortfolioTests(unittest.TestCase):
+    def test_mapping_gaps_and_multi_capability(self) -> None:
+        apps = deepcopy(GOV_SPEC["applications"][:2])
+        for app in apps:
+            app.pop("business_capability")
+        result = ea.analyze_portfolio({"applications": apps})
+        self.assertFalse(result["duplicate_capability_groups"])
+        self.assertEqual(len(result["mapping_gaps"]), 2)
+        with self.assertRaises(ValueError):
+            ea.analyze_portfolio({"applications": [apps[0], apps[0]]})
+        apps[0]["business_capabilities"] = ["Payroll", "Reporting"]
+        apps[1].update(business_capability="Reporting", tech_health=4)
+        mapped = ea.analyze_portfolio({"applications": apps})
+        self.assertEqual(mapped["duplicate_capability_groups"][0]["status"], "CANDIDATE_REVIEW")
+        self.assertEqual(mapped["portfolio_time_catalog"][1]["time_quadrant"], "TOLERATE")
+
     def test_complete_spbe_portfolio_passes_and_classifies(self) -> None:
         res = ea.analyze_portfolio(deepcopy(GOV_SPEC))
         self.assertTrue(res["valid"])

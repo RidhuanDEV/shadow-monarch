@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { guardDestinations } from "./destinations.ts";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium, type Page } from "playwright";
-import { baseUrl, launchOptions, PATHS, resolveUrl } from "./config.ts";
+import { baseUrl, launchOptions, PATHS, uploadFile, resolveUrl } from "./config.ts";
 import { project } from "./project.ts";
 
 /**
@@ -31,10 +32,11 @@ export async function snapshot(role: string, route: string, steps: string[]): Pr
   const authFile = path.join(PATHS.snapshotAuth, `${role}.json`);
   const browser = await chromium.launch(launchOptions(true));
   try {
-    const context = await browser.newContext({
+    const context = await browser.newContext({ serviceWorkers: "block",
       viewport: { width: 1920, height: 1080 },
       storageState: existsSync(authFile) ? authFile : undefined,
     });
+    const assertPolicy = await guardDestinations(context, base);
     const page = await context.newPage();
     await page.goto(resolveUrl(base, cfg.login.landing));
     await settle(page);
@@ -53,7 +55,7 @@ export async function snapshot(role: string, route: string, steps: string[]): Pr
     await page.evaluate((target) => {
       window.history.pushState({}, "", target);
       window.dispatchEvent(new PopStateEvent("popstate"));
-    }, route);
+    }, resolveUrl(base, route));
     await settle(page);
     for (const step of steps) {
       if (step.startsWith("fill:")) {
@@ -63,7 +65,7 @@ export async function snapshot(role: string, route: string, steps: string[]): Pr
         await page.keyboard.press(step.slice("press:".length));
       } else if (step.startsWith("upload:")) {
         const [selector = "", file = ""] = step.slice("upload:".length).split("::");
-        await page.locator(selector).setInputFiles(path.join(PATHS.assets, file));
+        await page.locator(selector).setInputFiles(uploadFile(file));
       } else {
         await page.locator(step).click({ timeout: 15_000 });
       }
@@ -71,9 +73,10 @@ export async function snapshot(role: string, route: string, steps: string[]): Pr
     }
     // Toasts do not always appear in the ARIA tree, so keep a screenshot too.
     const shot = path.join(PATHS.cache, "snapshot.png");
-    await page.screenshot({ path: shot });
-    console.log(`URL: ${page.url()}\nScreenshot: ${shot}`);
-    console.log(await page.locator("body").ariaSnapshot());
+    assertPolicy();
+    await page.screenshot({ path: shot, mask: [page.locator("input, textarea, [contenteditable], [data-sensitive]")] });
+    writeFileSync(path.join(PATHS.cache, "snapshot.txt"), await page.locator("body").ariaSnapshot(), { mode: 0o600 });
+    console.log("Private screenshot and ARIA snapshot saved in cache/");
   } finally {
     await browser.close();
   }
