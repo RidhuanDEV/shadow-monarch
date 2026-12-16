@@ -84,3 +84,30 @@ export function shapeBody(rawText, { maxBodyBytes, redact }) {
     bodyRedacted: Boolean(isJson && redact),
   }
 }
+
+export const DEFAULT_MAX_ITEMS = 100
+
+export function parseMaxItems(raw) {
+  if (raw === undefined) return DEFAULT_MAX_ITEMS
+  if (!Number.isInteger(raw) || raw < 0) throw new Error('maxItems must be a non-negative integer (0 means no limit).')
+  return raw
+}
+
+// Cuts every array in a tool result to maxItems and reports the full length of each cut
+// list under listTotals, keyed by its path (e.g. "operations.missing", "systems[2].paths").
+export function capLists(result, maxItems) {
+  if (maxItems === 0 || !result || typeof result !== 'object') return result
+  const listTotals = {}
+  const walk = (value, where) => {
+    if (Array.isArray(value)) {
+      if (value.length > maxItems) listTotals[where] = value.length
+      return value.slice(0, maxItems).map((item, i) => walk(item, `${where}[${i}]`))
+    }
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, walk(child, where ? `${where}.${key}` : key)]))
+    }
+    return value
+  }
+  const capped = walk(result, '')
+  return { ...capped, truncated: Object.keys(listTotals).length > 0, ...(Object.keys(listTotals).length ? { listTotals } : {}) }
+}

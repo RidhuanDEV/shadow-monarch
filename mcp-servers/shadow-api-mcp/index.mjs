@@ -17,7 +17,7 @@ import readline from 'node:readline'
 import YAML from 'yaml'
 import { isDeepStrictEqual } from 'node:util'
 import { isReadme, assertProjectPath, describeDocumentation, isSamplePath, relativePath } from './discovery.mjs'
-import { parseMaxBodyBytes, redactHeaders, redactJson, redactUrl, shapeBody } from './response-shaping.mjs'
+import { capLists, parseMaxBodyBytes, parseMaxItems, redactHeaders, redactJson, redactUrl, shapeBody } from './response-shaping.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_INFO = {
@@ -118,6 +118,11 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        maxItems: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Longest list returned (default 100; 0 = no limit). Cut lists are reported in listTotals with their full length.',
+        },
         projectRoot: {
           type: 'string',
           description: 'Absolute path to the owning service or project directory.',
@@ -144,6 +149,11 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        maxItems: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Longest list returned (default 100; 0 = no limit). Cut lists are reported in listTotals with their full length.',
+        },
         projectRoot: { type: 'string' },
         expectedPath: { type: 'string', description: 'Absolute path to an authoritative contract or freshly generated baseline.' },
         actualPath: { type: 'string', description: 'Absolute path to the existing generated artifact.' },
@@ -382,6 +392,11 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        maxItems: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Longest list returned (default 100; 0 = no limit). Cut lists are reported in listTotals with their full length.',
+        },
         specPath: {
           type: 'string',
           description: 'Absolute path to OpenAPI/Swagger spec (.yaml/.yml/.json)',
@@ -2045,7 +2060,7 @@ function sendToolText(id, data, isError = false) {
     content: [
       {
         type: 'text',
-        text: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
+        text: typeof data === 'string' ? data : JSON.stringify(data),
       },
     ],
     isError,
@@ -2124,10 +2139,11 @@ rl.on('line', async (line) => {
     const toolArgs = (params && params.arguments) || {}
     try {
       if (toolName === 'discover_api_artifacts') {
-        const out = handleDiscoverApiArtifacts(toolArgs)
-        sendToolText(id, out)
+        const maxItems = parseMaxItems(toolArgs.maxItems)
+        sendToolText(id, capLists(handleDiscoverApiArtifacts(toolArgs), maxItems))
       } else if (toolName === 'compare_openapi_drift') {
-        sendToolText(id, handleCompareOpenApiDrift(toolArgs))
+        const maxItems = parseMaxItems(toolArgs.maxItems)
+        sendToolText(id, capLists(handleCompareOpenApiDrift(toolArgs), maxItems))
       } else if (toolName === 'test_api_endpoint') {
         const out = await handleTestApiEndpoint(toolArgs)
         sendToolText(id, out)
@@ -2141,8 +2157,8 @@ rl.on('line', async (line) => {
         const out = handleSyncPostmanCollection(toolArgs)
         sendToolText(id, out)
       } else if (toolName === 'validate_openapi_spec') {
-        const out = handleValidateOpenApiSpec(toolArgs)
-        sendToolText(id, out)
+        const maxItems = parseMaxItems(toolArgs.maxItems)
+        sendToolText(id, capLists(handleValidateOpenApiSpec(toolArgs), maxItems))
       } else if (toolName === 'run_api_collection') {
         const out = await handleRunApiCollection(toolArgs)
         sendToolText(id, out)

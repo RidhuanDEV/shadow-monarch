@@ -6,7 +6,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { REDACTED, isSensitiveName, parseMaxBodyBytes, redactUrl, shapeBody } from './response-shaping.mjs'
+import { REDACTED, capLists, isSensitiveName, parseMaxBodyBytes, parseMaxItems, redactUrl, shapeBody } from './response-shaping.mjs'
+import { spawnSync } from 'node:child_process'
 
 const server = fileURLToPath(new URL('./index.mjs', import.meta.url))
 
@@ -122,4 +123,43 @@ test('outputPath writes the masked body to a new file inside projectRoot', async
     const again = await callTool({ url, method: 'GET', projectRoot: root, outputPath })
     assert.equal(again.isError, true, outputPath)
   }
+})
+
+test('capLists cuts nested lists and reports their full length', () => {
+  const result = { status: 'DRIFT_FOUND', operations: { missing: [1, 2, 3], changed: [1] }, systems: [{ paths: ['a', 'b', 'c'] }] }
+  assert.deepEqual(capLists(result, 2), {
+    status: 'DRIFT_FOUND',
+    operations: { missing: [1, 2], changed: [1] },
+    systems: [{ paths: ['a', 'b'] }],
+    truncated: true,
+    listTotals: { 'operations.missing': 3, 'systems[0].paths': 3 },
+  })
+  assert.deepEqual(capLists({ issues: [1] }, 2), { issues: [1], truncated: false })
+  assert.equal(capLists(result, 0), result)
+  assert.equal(parseMaxItems(undefined), 100)
+  assert.throws(() => parseMaxItems(-1))
+})
+
+test('validate_openapi_spec reports total issues when the list is cut', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-api-items-'))
+  const file = path.join(root, 'openapi.json')
+  t.after(() => { fs.rmSync(file, { force: true }); fs.rmdirSync(root) })
+  const paths = Object.fromEntries(Array.from({ length: 150 }, (_, i) => [`/r${i}`, { get: { responses: { 200: { description: 'OK' } } } }]))
+  fs.writeFileSync(file, JSON.stringify({ openapi: '3.1.0', info: { title: 'T', version: '1' }, paths }))
+  const run = (extra) => {
+    const result = spawnSync(process.execPath, [server], {
+      input: `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'validate_openapi_spec', arguments: { projectRoot: root, specPath: file, ...extra } } })}\n`,
+      encoding: 'utf8', timeout: 10_000,
+    })
+    const response = JSON.parse(result.stdout).result
+    assert.equal(response.isError, false, response.content[0].text)
+    return JSON.parse(response.content[0].text)
+  }
+  const cut = run({})
+  assert.equal(cut.valid, false)
+  assert.equal(cut.issues.length, 100)
+  assert.equal(cut.truncated, true)
+  assert.equal(cut.listTotals.issues, 150)
+  assert.equal(cut.totalOperations, 150)
+  assert.equal(run({ maxItems: 0 }).issues.length, 150)
 })

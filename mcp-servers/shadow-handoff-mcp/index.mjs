@@ -1138,7 +1138,7 @@ function sendToolText(id, data, isError = false) {
     content: [
       {
         type: 'text',
-        text: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
+        text: typeof data === 'string' ? data : JSON.stringify(data),
       },
     ],
     isError,

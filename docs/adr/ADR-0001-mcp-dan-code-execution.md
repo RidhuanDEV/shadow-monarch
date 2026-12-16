@@ -1,6 +1,6 @@
 # ADR-0001 — Batas MCP dan Code Execution di Shadow Monarch
 
-> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 untuk `test_api_endpoint` (2026-12-16). Ukuran output tool DB belum diukur.
+> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 (2026-12-16). P0–P4 dan P7 selesai; P5 dan P6 belum.
 
 | Metadata | Nilai |
 |---|---|
@@ -58,7 +58,20 @@ Diukur dengan `node evals/mcp_output_size.mjs`: server HTTP lokal di `127.0.0.1`
 
 Temuan: sebelum P1, satu respons 2 MiB sudah melebihi context 256k token. Indentasi `JSON.stringify(data, null, 2)` menambah sekitar 55–60% pada body JSON besar; itu dasar untuk P7.
 
-**Belum diukur:** output tool DB (`inspect_database_schema`, `run_readonly_query`; butuh PostgreSQL ephemeral), `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`, dan frekuensi pemakaian tiap tool.
+### 3.2 Hasil P0: tool DB (2026-12-16)
+
+Diukur dengan skrip yang sama memakai file SQLite sintetis (tiap tabel 11 kolom), bukan PostgreSQL. Bentuk output tidak bergantung pada engine setelah introspeksi, jadi SQLite cukup untuk mengukur ukuran output. Tidak ada container yang dibuat. Kolom "sebelum" sudah memakai JSON tanpa indentasi (P7); angka dengan indentasi ada di kolom terakhir.
+
+| Tool | Kasus | Sebelum P2/P3: byte | Sesudah: byte | Sesudah: token (perkiraan) | Sebelum P7 (diindentasi): byte |
+|---|---|---:|---:|---:|---:|
+| `inspect_database_schema` | 20 tabel | 18.994 | 19.010 | 4.753 | 36.834 |
+| `inspect_database_schema` | 100 tabel | 94.755 | 3.544 | 886 | 183.875 |
+| `inspect_database_schema` | 300 tabel | 284.355 | 10.344 | 2.586 | 551.675 |
+| `run_readonly_query` | 1 baris, sel 100 KiB + JSON 50 KiB | 153.799 | 2.244 | 561 | 153.921 |
+
+Di bawah 50 tabel, skema tetap dikembalikan lengkap. Di atasnya, default berubah menjadi ringkasan (nama tabel dan jumlah kolom).
+
+**Belum diukur:** ukuran output nyata `discover_api_artifacts` dan `compare_openapi_drift` pada repo besar (P4 sudah membatasi daftar ke 100 item), tool DB pada engine selain SQLite, dan frekuensi pemakaian tiap tool.
 
 ## 4. Alternatif yang dipertimbangkan
 
@@ -82,14 +95,14 @@ Setiap langkah adalah perubahan kecil dengan tesnya sendiri. Urutan mengikuti ri
 
 | # | Pekerjaan | File utama | Selesai bila |
 |---|---|---|---|
-| P0 🟡 | Ukur ukuran output nyata (§7); bagian API selesai (§3.1), bagian DB belum | skrip ukur baru di `evals/` | Tabel byte dan token per tool tercatat di ADR ini |
+| P0 ✅ | Ukur ukuran output nyata (§7); hasil di §3.1 dan §3.2 | skrip ukur baru di `evals/` | Tabel byte dan token per tool tercatat di ADR ini |
 | P1 ✅ | `test_api_endpoint`: samarkan header `set-cookie`, `authorization`, `cookie`, `x-api-key`, serta field body bernama `token`, `password`, atau `secret`; tambah `maxBodyBytes` (default misalnya 16 KiB) dan flag `bodyTruncated`; opsi `outputPath` untuk body utuh | `shadow-api-mcp/index.mjs` + tes | Tes: header sensitif tersamar; body besar terpotong dengan flag; perilaku lama tetap ada lewat opsi eksplisit |
-| P2 | `inspect_database_schema`: mode `summary` (nama tabel dan jumlah kolom) sebagai default untuk DB di atas N tabel; `tables: [...]` untuk detail; `outputPath` untuk DBML lengkap | `shadow-db-mcp/index.mjs` + `etl.test.mjs` | Tes dengan fixture 200 tabel: output ringkas di bawah batas |
-| P3 | `run_readonly_query`: batasi panjang sel (`maxCellChars`) dan pilihan `columns` | `shadow-db-mcp/index.mjs` | Tes sel panjang terpotong dengan penanda |
-| P4 | `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`: batas jumlah item + hitungan total | `shadow-api-mcp/index.mjs`, `discovery.mjs` | Tes: hasil memuat `total` dan `truncated` |
+| P2 ✅ | `inspect_database_schema`: mode `summary` (nama tabel dan jumlah kolom) sebagai default untuk DB di atas N tabel; `tables: [...]` untuk detail; `outputPath` untuk DBML lengkap | `shadow-db-mcp/index.mjs` + `etl.test.mjs` | Tes dengan fixture 200 tabel: output ringkas di bawah batas |
+| P3 ✅ | `run_readonly_query`: batasi panjang sel (`maxCellChars`) dan pilihan `columns` | `shadow-db-mcp/index.mjs` | Tes sel panjang terpotong dengan penanda |
+| P4 ✅ | `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`: batas jumlah item + hitungan total | `shadow-api-mcp/index.mjs`, `discovery.mjs` | Tes: hasil memuat `total` dan `truncated` |
 | P5 | Keluarkan logika ke modul dan CLI (`node shadow-api-mcp/cli.mjs test --url ...`), mulai dari `test_api_endpoint` dan `run_readonly_query`; `index.mjs` hanya membungkus | `shadow-api-mcp/`, `shadow-db-mcp/` | Tes karakterisasi lulus sebelum dan sesudah; CLI mengeluarkan JSON ringkas |
 | P6 | Aturan pemilihan MCP vs skrip di `shadow-monarch` (`SKILL.md` atau reference baru), plus skenario evaluasi | `shadow-monarch/`, `evaluations.md` | Validator evaluasi lulus |
-| P7 | Pertimbangkan JSON tanpa indentasi di `sendToolText` bila P0 menunjukkan overhead berarti | ketiga `index.mjs` | Keputusan berbasis angka P0 |
+| P7 ✅ | Pertimbangkan JSON tanpa indentasi di `sendToolText` bila P0 menunjukkan overhead berarti | ketiga `index.mjs` | Keputusan berbasis angka P0 |
 
 ## 7. Cara mengukur (P0)
 
@@ -116,6 +129,6 @@ Tingkat izin: `L1_SAFE_VERIFICATION`, lokal saja. Tidak memakai layanan produksi
 
 ## Belum dikonfirmasi
 
-- Ukuran output nyata tool DB dan tool spec (sisa P0).
+- Ukuran output tool spec pada repo besar dan tool DB pada PostgreSQL, MySQL, SQL Server, dan MongoDB.
 - Klien mana yang paling sering memakai ketiga server MCP ini.
 - Apakah ada pemanggil yang bergantung pada body respons utuh dari `test_api_endpoint`. Sejak P1 mereka perlu `maxBodyBytes: 0` dan `redact: false`; contoh respons yang direkam ke OpenAPI kini juga tersamar.

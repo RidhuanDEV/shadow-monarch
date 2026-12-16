@@ -1,13 +1,18 @@
-// P0 of docs/adr/ADR-0001: measure what test_api_endpoint puts into the transcript.
-// Local only (L1): a throwaway HTTP server on 127.0.0.1 with fake secrets; nothing is
-// written to disk and the server and child process are closed in finally.
-// Usage: node evals/mcp_output_size.mjs [path/to/shadow-api-mcp/index.mjs]
+// P0 of docs/adr/ADR-0001: measure what MCP tools put into the transcript.
+// Local only (L1): a throwaway HTTP server on 127.0.0.1 with fake secrets and SQLite
+// files in a new temp folder. The server, child processes and files are closed or
+// removed one by one in finally (no recursive delete).
+// Usage: node evals/mcp_output_size.mjs
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
 import http from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
-const serverPath = process.argv[2]
-  || fileURLToPath(new URL('../mcp-servers/shadow-api-mcp/index.mjs', import.meta.url))
+const apiServer = fileURLToPath(new URL('../mcp-servers/shadow-api-mcp/index.mjs', import.meta.url))
+const dbServer = fileURLToPath(new URL('../mcp-servers/shadow-db-mcp/index.mjs', import.meta.url))
 const FAKE_COOKIE = 'sid=FAKE-COOKIE-7f3a; HttpOnly'
 const FAKE_TOKEN = 'FAKE-ACCESS-TOKEN-91bc'
 const SIZES = { '1KiB': 1024, '100KiB': 100 * 1024, '2MiB': 2 * 1024 * 1024 }
@@ -33,7 +38,7 @@ function startFixture() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)))
 }
 
-function callTool(name, args) {
+function callTool(serverPath, name, args) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [serverPath], { stdio: ['pipe', 'pipe', 'pipe'] })
     let out = ''
@@ -47,30 +52,59 @@ function callTool(name, args) {
   })
 }
 
+function measure(tool, label, text) {
+  const bytes = Buffer.byteLength(text)
+  let pretty = bytes
+  try { pretty = Buffer.byteLength(JSON.stringify(JSON.parse(text), null, 2)) } catch { /* plain-text result */ }
+  return {
+    tool, label, bytes, pretty,
+    leaked: ['FAKE-COOKIE', FAKE_TOKEN].some((secret) => text.includes(secret)),
+  }
+}
+
+function sqliteFixture(dir, tableCount) {
+  const file = path.join(dir, `t${tableCount}.sqlite`)
+  const db = new DatabaseSync(file)
+  try {
+    const cols = Array.from({ length: 10 }, (_, i) => `c${i} TEXT`).join(', ')
+    for (let t = 0; t < tableCount; t += 1) db.exec(`CREATE TABLE table_${t} (id INTEGER PRIMARY KEY, ${cols})`)
+    db.exec('INSERT INTO table_0 (c0, c1) VALUES (' + `'${'y'.repeat(100 * 1024)}', '{"k":"${'z'.repeat(50 * 1024)}"}')`)
+  } finally {
+    db.close()
+  }
+  return file
+}
+
+const rows = []
 const server = await startFixture()
 try {
   const { port } = server.address()
-  const rows = []
   for (const label of Object.keys(SIZES)) {
-    const text = await callTool('test_api_endpoint', { url: `http://127.0.0.1:${port}/${label}`, method: 'GET' })
-    const bytes = Buffer.byteLength(text)
-    let compact = bytes
-    try { compact = Buffer.byteLength(JSON.stringify(JSON.parse(text))) } catch { /* plain-text result */ }
-    rows.push({
-      tool: 'test_api_endpoint',
-      response: label,
-      bytes,
-      tokensApprox: Math.round(bytes / 4),
-      compactBytes: compact,
-      cookieLeaked: text.includes('FAKE-COOKIE'),
-      tokenLeaked: text.includes(FAKE_TOKEN),
-    })
-  }
-  console.log('| Tool | Respons | Byte | Token (perkiraan, byte/4) | Byte tanpa indentasi | set-cookie bocor | token bocor |')
-  console.log('|---|---|---:|---:|---:|---|---|')
-  for (const r of rows) {
-    console.log(`| ${r.tool} | ${r.response} | ${r.bytes} | ${r.tokensApprox} | ${r.compactBytes} | ${r.cookieLeaked ? 'ya' : 'tidak'} | ${r.tokenLeaked ? 'ya' : 'tidak'} |`)
+    const text = await callTool(apiServer, 'test_api_endpoint', { url: `http://127.0.0.1:${port}/${label}`, method: 'GET' })
+    rows.push(measure('test_api_endpoint', label, text))
   }
 } finally {
   server.close()
+}
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-mcp-size-'))
+const files = []
+try {
+  for (const count of [20, 100, 300]) {
+    const file = sqliteFixture(dir, count)
+    files.push(file)
+    const connectionString = `sqlite://${file}`
+    rows.push(measure('inspect_database_schema', `${count} tabel`, await callTool(dbServer, 'inspect_database_schema', { connectionString })))
+  }
+  const sql = 'SELECT * FROM table_0'
+  rows.push(measure('run_readonly_query', '1 baris, sel 100 KiB + JSON 50 KiB', await callTool(dbServer, 'run_readonly_query', { connectionString: `sqlite://${files[0]}`, sql })))
+} finally {
+  for (const file of files) fs.rmSync(file, { force: true })
+  fs.rmdirSync(dir)
+}
+
+console.log('| Tool | Kasus | Byte output | Token (perkiraan, byte/4) | Byte bila diindentasi | Rahasia bocor |')
+console.log('|---|---|---:|---:|---:|---|')
+for (const r of rows) {
+  console.log(`| ${r.tool} | ${r.label} | ${r.bytes} | ${Math.round(r.bytes / 4)} | ${r.pretty} | ${r.leaked ? 'ya' : 'tidak'} |`)
 }

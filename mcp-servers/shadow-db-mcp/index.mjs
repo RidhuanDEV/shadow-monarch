@@ -25,6 +25,7 @@ import mysql from 'mysql2/promise'
 import sql from 'mssql'
 import { MongoClient } from 'mongodb'
 import dotenv from 'dotenv'
+import { shapeQueryResult, shapeSchema } from './output-shaping.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_INFO = {
@@ -41,7 +42,7 @@ const TOOLS = [
   {
     name: 'inspect_database_schema',
     description:
-      'Inspect live database tables/collections, columns/fields, data types, primary keys, and foreign keys across PostgreSQL, MySQL/MariaDB, SQL Server (MSSQL), MongoDB, or SQLite. Automatically reads DATABASE_URL or DB_* from <projectPath>/.env if connectionString is omitted.',
+      'Inspect live database tables/collections, columns/fields, data types, primary keys, and foreign keys across PostgreSQL, MySQL/MariaDB, SQL Server (MSSQL), MongoDB, or SQLite. Automatically reads DATABASE_URL or DB_* from <projectPath>/.env if connectionString is omitted. Above 50 tables the default answer lists table names and column counts only; pass tables for full detail.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -57,6 +58,16 @@ const TOOLS = [
         tableFilter: {
           type: 'string',
           description: 'Optional substring to filter table/collection names',
+        },
+        tables: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Exact table/collection names to return with columns and their foreign keys',
+        },
+        detail: {
+          type: 'string',
+          enum: ['auto', 'summary', 'full'],
+          description: 'auto (default): summary above 50 tables, full otherwise. full returns every column of every table.',
         },
       },
     },
@@ -83,6 +94,16 @@ const TOOLS = [
         maxRows: {
           type: 'number',
           description: 'Maximum rows to return (default: 50, max: 500)',
+        },
+        maxCellChars: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Longest text or JSON cell returned, in characters (default 1000; 0 = no limit). Longer cells end with a "…[+N chars]" marker; binary cells are always shown as their size.',
+        },
+        columns: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional column names to keep in each returned row',
         },
       },
       required: ['sql'],
@@ -1186,7 +1207,7 @@ function sendToolText(id, data, isError = false) {
     content: [
       {
         type: 'text',
-        text: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
+        text: typeof data === 'string' ? data : JSON.stringify(data),
       },
     ],
     isError,
@@ -1267,10 +1288,10 @@ rl.on('line', async (line) => {
       if (toolName === 'inspect_database_schema') {
         const dsn = resolveConnectionString(toolArgs)
         const out = await introspectSchema(dsn, toolArgs.tableFilter)
-        sendToolText(id, out)
+        sendToolText(id, shapeSchema(out, toolArgs))
       } else if (toolName === 'run_readonly_query') {
         const out = await handleRunReadonlyQuery(toolArgs)
-        sendToolText(id, out)
+        sendToolText(id, shapeQueryResult(out, toolArgs))
       } else if (toolName === 'generate_dbml_and_erd') {
         const out = await handleGenerateDbmlAndErd(toolArgs)
         sendToolText(id, out)
