@@ -17,6 +17,7 @@ import readline from 'node:readline'
 import YAML from 'yaml'
 import { isDeepStrictEqual } from 'node:util'
 import { isReadme, assertProjectPath, describeDocumentation, isSamplePath, relativePath } from './discovery.mjs'
+import { parseMaxBodyBytes, redactHeaders, redactJson, redactUrl, shapeBody } from './response-shaping.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_INFO = {
@@ -30,7 +31,7 @@ const TOOLS = [
   {
     name: 'test_api_endpoint',
     description:
-      'Execute a real HTTP request (GET, POST, PUT, PATCH, DELETE) against a live local or remote API endpoint, measure latency, inspect status/headers/body, and optionally record the endpoint and real response directly into OpenAPI (compact or modular).',
+      'Execute a real HTTP request (GET, POST, PUT, PATCH, DELETE) against a live local or remote API endpoint, measure latency, inspect status/headers/body, and optionally record the endpoint and real response directly into OpenAPI (compact or modular). Sensitive headers, query values and JSON fields (token, password, secret, cookie, API key) are masked and the body is cut to maxBodyBytes; bodyTruncated and bodyBytes report the cut. Use outputPath to save the whole body to a file instead of the transcript.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -67,6 +68,19 @@ const TOOLS = [
         timeoutMs: {
           type: 'number',
           description: 'Request timeout in milliseconds (default: 15000)',
+        },
+        maxBodyBytes: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Largest response body returned in the result, in UTF-8 bytes (default 16384). 0 returns the whole body.',
+        },
+        redact: {
+          type: 'boolean',
+          description: 'Mask sensitive headers, query values and JSON fields (default true). Set false only when the raw value itself is under test.',
+        },
+        outputPath: {
+          type: 'string',
+          description: 'Optional new file, relative to projectRoot, that receives the whole body (masked unless redact=false). The file must not exist yet.',
         },
         recordToOpenApiPath: {
           type: 'string',
@@ -1375,6 +1389,18 @@ function handleBulkUpsertOpenApiEndpoints(args) {
   }
 }
 
+function resolveBodyOutputPath(projectRoot, outputPath) {
+  if (!projectRoot || !path.isAbsolute(projectRoot)) throw new Error('outputPath requires an absolute projectRoot.')
+  if (typeof outputPath !== 'string' || !outputPath || path.isAbsolute(outputPath) || outputPath.includes('\0')) {
+    throw new Error('outputPath must be a path relative to projectRoot.')
+  }
+  const root = fs.realpathSync(projectRoot)
+  const target = assertProjectPath(root, path.resolve(root, outputPath))
+  if (!fs.existsSync(path.dirname(target))) throw new Error('The folder for outputPath does not exist.')
+  if (fs.existsSync(target)) throw new Error('outputPath already exists; choose a new file.')
+  return target
+}
+
 async function handleTestApiEndpoint(args) {
   if (args.recordToOpenApiPath) {
     const resolution = resolveTargetSpecPath(args.recordToOpenApiPath, {
@@ -1384,6 +1410,9 @@ async function handleTestApiEndpoint(args) {
       throw new Error('Record responses through the established modular workflow.')
     }
   }
+  const maxBodyBytes = parseMaxBodyBytes(args.maxBodyBytes)
+  const redact = args.redact !== false
+  const outputFile = args.outputPath === undefined ? null : resolveBodyOutputPath(args.projectRoot, args.outputPath)
   const urlObj = new URL(args.url)
   if (args.queryParams) {
     for (const [k, v] of Object.entries(args.queryParams)) {
@@ -1425,15 +1454,21 @@ async function handleTestApiEndpoint(args) {
     const rawText = await response.text()
     let parsedBody = rawText
     try {
-      parsedBody = JSON.parse(rawText)
+      parsedBody = redact ? redactJson(JSON.parse(rawText)) : JSON.parse(rawText)
     } catch {
       // Keep raw text if not JSON
+    }
+    const shaped = shapeBody(rawText, { maxBodyBytes, redact })
+    if (outputFile) {
+      const full = typeof parsedBody === 'string' ? parsedBody : JSON.stringify(parsedBody, null, 2)
+      fs.writeFileSync(outputFile, full, { encoding: 'utf8', flag: 'wx' })
     }
 
     const responseHeaders = {}
     response.headers.forEach((value, key) => {
       responseHeaders[key] = value
     })
+    const reportedUrl = redact ? redactUrl(urlObj.toString()) : urlObj.toString()
 
     const assertionPassed =
       args.expectedStatus !== undefined ? response.status === args.expectedStatus : response.ok
@@ -1469,16 +1504,20 @@ async function handleTestApiEndpoint(args) {
     return {
       request: {
         method: args.method,
-        url: urlObj.toString(),
+        url: reportedUrl,
       },
       response: {
         status: response.status,
         statusText: response.statusText,
         ok: response.ok,
         durationMs,
-        headers: responseHeaders,
-        body: parsedBody,
+        headers: redact ? redactHeaders(responseHeaders) : responseHeaders,
+        body: shaped.body,
+        bodyBytes: shaped.bodyBytes,
+        bodyTruncated: shaped.bodyTruncated,
+        ...(outputFile ? { bodySavedTo: outputFile } : {}),
       },
+      redaction: redact ? 'ON' : 'OFF',
       assertionPassed,
       ...(openApiRecorded ? { openApiRecorded } : {}),
     }
@@ -1488,7 +1527,7 @@ async function handleTestApiEndpoint(args) {
     return {
       request: {
         method: args.method,
-        url: urlObj.toString(),
+        url: redact ? redactUrl(urlObj.toString()) : urlObj.toString(),
       },
       error: err instanceof Error ? err.message : String(err),
       durationMs,

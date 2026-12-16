@@ -1,6 +1,6 @@
 # ADR-0001 — Batas MCP dan Code Execution di Shadow Monarch
 
-> **DRAFT.** Pengukuran di §3 adalah pembacaan kode statis (2026-12-16). Ukuran output nyata belum diukur; langkahnya ada di §7.
+> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 untuk `test_api_endpoint` (2026-12-16). Ukuran output tool DB belum diukur.
 
 | Metadata | Nilai |
 |---|---|
@@ -46,7 +46,19 @@ Pendorong, berurutan: keamanan data di context → biaya token dari output besar
 | `load_handoff`, `list_handoffs` (handoff) | Isi handoff atau daftar sesi | Isi dibatasi oleh penulisnya | RENDAH |
 | Semua tool | `JSON.stringify(data, null, 2)` di `sendToolText` | — | Indentasi menambah ukuran; besarnya belum diukur |
 
-**Belum diukur:** ukuran output nyata dalam byte dan token, overhead indentasi JSON, dan frekuensi pemakaian tiap tool.
+### 3.1 Hasil P0: `test_api_endpoint` (2026-12-16)
+
+Diukur dengan `node evals/mcp_output_size.mjs`: server HTTP lokal di `127.0.0.1` dengan cookie dan token palsu, tool dipanggil lewat stdio JSON-RPC. Token adalah perkiraan (byte ÷ 4), bukan hasil tokenizer.
+
+| Respons | Sebelum P1: byte | Sebelum P1: token (perkiraan) | Sebelum P1: byte tanpa indentasi | Sesudah P1: byte | Sesudah P1: token (perkiraan) | Rahasia bocor sebelum / sesudah |
+|---|---:|---:|---:|---:|---:|---|
+| 1 KiB | 2.276 | 569 | 1.468 | 2.316 | 579 | ya / tidak |
+| 100 KiB | 164.632 | 41.158 | 102.840 | 19.070 | 4.768 | ya / tidak |
+| 2 MiB | 3.310.040 | 827.510 | 2.097.670 | 19.069 | 4.767 | ya / tidak |
+
+Temuan: sebelum P1, satu respons 2 MiB sudah melebihi context 256k token. Indentasi `JSON.stringify(data, null, 2)` menambah sekitar 55–60% pada body JSON besar; itu dasar untuk P7.
+
+**Belum diukur:** output tool DB (`inspect_database_schema`, `run_readonly_query`; butuh PostgreSQL ephemeral), `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`, dan frekuensi pemakaian tiap tool.
 
 ## 4. Alternatif yang dipertimbangkan
 
@@ -70,8 +82,8 @@ Setiap langkah adalah perubahan kecil dengan tesnya sendiri. Urutan mengikuti ri
 
 | # | Pekerjaan | File utama | Selesai bila |
 |---|---|---|---|
-| P0 | Ukur ukuran output nyata (§7) | skrip ukur baru di `evals/` | Tabel byte dan token per tool tercatat di ADR ini |
-| P1 | `test_api_endpoint`: samarkan header `set-cookie`, `authorization`, `cookie`, `x-api-key`, serta field body bernama `token`, `password`, atau `secret`; tambah `maxBodyBytes` (default misalnya 16 KiB) dan flag `bodyTruncated`; opsi `outputPath` untuk body utuh | `shadow-api-mcp/index.mjs` + tes | Tes: header sensitif tersamar; body besar terpotong dengan flag; perilaku lama tetap ada lewat opsi eksplisit |
+| P0 🟡 | Ukur ukuran output nyata (§7); bagian API selesai (§3.1), bagian DB belum | skrip ukur baru di `evals/` | Tabel byte dan token per tool tercatat di ADR ini |
+| P1 ✅ | `test_api_endpoint`: samarkan header `set-cookie`, `authorization`, `cookie`, `x-api-key`, serta field body bernama `token`, `password`, atau `secret`; tambah `maxBodyBytes` (default misalnya 16 KiB) dan flag `bodyTruncated`; opsi `outputPath` untuk body utuh | `shadow-api-mcp/index.mjs` + tes | Tes: header sensitif tersamar; body besar terpotong dengan flag; perilaku lama tetap ada lewat opsi eksplisit |
 | P2 | `inspect_database_schema`: mode `summary` (nama tabel dan jumlah kolom) sebagai default untuk DB di atas N tabel; `tables: [...]` untuk detail; `outputPath` untuk DBML lengkap | `shadow-db-mcp/index.mjs` + `etl.test.mjs` | Tes dengan fixture 200 tabel: output ringkas di bawah batas |
 | P3 | `run_readonly_query`: batasi panjang sel (`maxCellChars`) dan pilihan `columns` | `shadow-db-mcp/index.mjs` | Tes sel panjang terpotong dengan penanda |
 | P4 | `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`: batas jumlah item + hitungan total | `shadow-api-mcp/index.mjs`, `discovery.mjs` | Tes: hasil memuat `total` dan `truncated` |
@@ -104,6 +116,6 @@ Tingkat izin: `L1_SAFE_VERIFICATION`, lokal saja. Tidak memakai layanan produksi
 
 ## Belum dikonfirmasi
 
-- Ukuran output nyata (P0).
+- Ukuran output nyata tool DB dan tool spec (sisa P0).
 - Klien mana yang paling sering memakai ketiga server MCP ini.
-- Apakah ada pemanggil yang bergantung pada body respons utuh dari `test_api_endpoint`.
+- Apakah ada pemanggil yang bergantung pada body respons utuh dari `test_api_endpoint`. Sejak P1 mereka perlu `maxBodyBytes: 0` dan `redact: false`; contoh respons yang direkam ke OpenAPI kini juga tersamar.
