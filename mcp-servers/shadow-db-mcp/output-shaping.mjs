@@ -14,11 +14,14 @@ function stringList(value, name) {
   return value
 }
 
-export function shapeSchema(schema, args = {}) {
+// Parse before connecting, so a bad argument fails without touching the database.
+export function parseSchemaArgs(args = {}) {
   const detail = args.detail ?? 'auto'
   if (!['auto', 'summary', 'full'].includes(detail)) throw new Error('detail must be auto, summary or full.')
-  const wanted = stringList(args.tables, 'tables')
+  return { detail, wanted: stringList(args.tables, 'tables') }
+}
 
+export function shapeSchema(schema, { detail, wanted } = parseSchemaArgs()) {
   if (wanted) {
     const keys = new Set(wanted.map((name) => name.toLowerCase()))
     const tables = schema.tables.filter((table) => keys.has(table.name.toLowerCase()))
@@ -69,9 +72,11 @@ function shapeCell(value, maxCellChars, counter) {
   return `${text.slice(0, maxCellChars)}…[+${text.length - maxCellChars} chars]`
 }
 
-export function shapeQueryResult(result, args = {}) {
-  const maxCellChars = parseMaxCellChars(args.maxCellChars)
-  const columns = stringList(args.columns, 'columns')
+export function parseQueryArgs(args = {}) {
+  return { maxCellChars: parseMaxCellChars(args.maxCellChars), columns: stringList(args.columns, 'columns') }
+}
+
+export function shapeQueryResult(result, { maxCellChars, columns } = parseQueryArgs()) {
   const counter = { cells: 0 }
   const seen = new Set()
   const returnedRows = result.returnedRows.map((row) => {

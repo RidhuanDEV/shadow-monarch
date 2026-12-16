@@ -6,21 +6,25 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { REDACTED, capLists, isSensitiveName, parseMaxBodyBytes, parseMaxItems, redactUrl, shapeBody } from './response-shaping.mjs'
+import { REDACTED, capLists, isSensitiveName, parseMaxBodyBytes, parseMaxItems, redactJsonKeepShape, redactUrl, shapeBody } from './response-shaping.mjs'
 import { spawnSync } from 'node:child_process'
 
 const server = fileURLToPath(new URL('./index.mjs', import.meta.url))
 
 test('sensitive names: recall probes are masked', () => {
   for (const name of ['Authorization', 'set-cookie', 'Cookie', 'x-api-key', 'X-Auth-Token', 'access_token',
-    'refreshToken', 'id_token', 'password', 'newPassword', 'client_secret', 'apiKey', 'otp', 'NIK', 'session_id']) {
+    'refreshToken', 'id_token', 'password', 'newPassword', 'client_secret', 'apiKey', 'otp', 'NIK', 'session_id',
+    'secret_key', 'secretKey', 'aws_secret_access_key', 'accessKey', 'signingKey', 'credentials', 'jwt',
+    'refresh_tokens', 'api_keys', 'cookies', 'X-Amz-Signature', 'sig', 'auth', 'passphrase']) {
     assert.equal(isSensitiveName(name), true, name)
   }
 })
 
 test('sensitive names: precision probes stay visible', () => {
   for (const name of ['token_type', 'tokenCount', 'expires_in', 'next_page_token', 'pageToken', 'content-type',
-    'username', 'email', 'secretary', 'passwordPolicy', 'cookieConsent', 'opinion', 'pinned']) {
+    'username', 'email', 'secretary', 'passwordPolicy', 'cookieConsent', 'opinion', 'pinned',
+    'max_tokens', 'total_tokens', 'prompt_tokens', 'primaryKey', 'publicKey', 'accessKeyId', 'keys', 'author',
+    'signatureAlgorithm', 'tokenizer', 'status', 'address', 'settings']) {
     assert.equal(isSensitiveName(name), false, name)
   }
 })
@@ -162,4 +166,80 @@ test('validate_openapi_spec reports total issues when the list is cut', (t) => {
   assert.equal(cut.listTotals.issues, 150)
   assert.equal(cut.totalOperations, 150)
   assert.equal(run({ maxItems: 0 }).issues.length, 150)
+})
+
+test('form-encoded and NDJSON bodies are masked; other text reports bodyRedacted false', () => {
+  const form = shapeBody('access_token=gho_abc&scope=repo&token_type=bearer', { maxBodyBytes: 0, redact: true })
+  assert.equal(form.body, `access_token=${REDACTED}&scope=repo&token_type=bearer`)
+  assert.equal(form.bodyRedacted, true)
+  const ndjson = shapeBody('{"id":1,"token":"t1"}\n{"id":2,"token":"t2"}\n', { maxBodyBytes: 0, redact: true })
+  assert.ok(!ndjson.body.includes('t1') && !ndjson.body.includes('t2'))
+  assert.equal(ndjson.bodyRedacted, true)
+  const html = shapeBody('<p>token: abc</p>', { maxBodyBytes: 0, redact: true })
+  assert.equal(html.bodyRedacted, false)
+  assert.equal(shapeBody('{"a":1}', { maxBodyBytes: 0, redact: false }).bodyRedacted, false)
+})
+
+test('redactUrl keeps the original encoding and repeated keys', () => {
+  const plain = 'http://h/x?q=a%20b&tag=1&tag=2'
+  assert.equal(redactUrl(plain), plain)
+  assert.equal(redactUrl('http://h/x?q=a%20b&token=a&tag=1&token=b'), `http://h/x?q=a%20b&token=${REDACTED}&tag=1&token=${REDACTED}`)
+})
+
+test('OpenAPI examples keep their JSON types when masked', () => {
+  assert.deepEqual(redactJsonKeepShape({ pin: 1234, apiKey: { id: 7, prefix: 'ab' }, tokens: ['a'], ok: true, name: 'n' }),
+    { pin: 0, apiKey: { id: 0, prefix: REDACTED }, tokens: [REDACTED], ok: true, name: 'n' })
+})
+
+test('outputPath refuses dot-folders, short names and non-data files; saves non-JSON bytes as received', async (t) => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0x00])
+  const httpServer = http.createServer((_req, res) => { res.writeHead(200, { 'content-type': 'image/png' }); res.end(png) })
+  await new Promise((resolve) => httpServer.listen(0, '127.0.0.1', resolve))
+  t.after(() => httpServer.close())
+  const url = `http://127.0.0.1:${httpServer.address().port}/img`
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-api-output-'))
+  const file = path.join(root, 'img.png')
+  t.after(() => { fs.rmSync(file, { force: true }); fs.rmdirSync(root) })
+
+  for (const outputPath of ['.git/hooks/pre-commit', '.vscode/tasks.json', '.github/workflows/x.json', 'GIT~1/x.json', 'body', 'run.sh', 'a.json:stream']) {
+    const out = await callTool({ url, method: 'GET', projectRoot: root, outputPath })
+    assert.equal(out.isError, true, outputPath)
+  }
+  const out = JSON.parse((await callTool({ url, method: 'GET', projectRoot: root, outputPath: 'img.png' })).content[0].text)
+  assert.equal(out.response.bodyRedacted, false)
+  assert.ok(fs.readFileSync(file).equals(png))
+})
+
+test('outputPath in a missing folder is refused before the request', async (t) => {
+  const { url } = await withFixture(t)
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-api-missing-'))
+  t.after(() => fs.rmdirSync(root))
+  const result = await callTool({ url, method: 'GET', projectRoot: root, outputPath: 'nope/body.json' })
+  assert.equal(result.isError, true)
+  assert.match(result.content[0].text, /folder for outputPath does not exist/)
+})
+
+test('recording to OpenAPI masks examples but keeps schema types', async (t) => {
+  const httpServer = http.createServer((_req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ pin: 1234, apiKey: { id: 7, prefix: 'sk_live_SECRET' }, name: 'n' }))
+  })
+  await new Promise((resolve) => httpServer.listen(0, '127.0.0.1', resolve))
+  t.after(() => httpServer.close())
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-api-record-'))
+  const spec = path.join(root, 'openapi.json')
+  t.after(() => { fs.rmSync(spec, { force: true }); fs.rmdirSync(root) })
+  fs.writeFileSync(spec, JSON.stringify({ openapi: '3.1.0', info: { title: 'T', version: '1' }, paths: {} }))
+
+  const url = `http://127.0.0.1:${httpServer.address().port}/login?api_key=QSECRET&page=2`
+  const result = await callTool({ url, method: 'POST', body: { user: 'u', password: 'PSECRET' }, projectRoot: root, recordToOpenApiPath: spec, routePattern: '/login' })
+  const out = JSON.parse(result.content[0].text)
+  assert.equal(out.recordError, undefined, out.recordError)
+  const written = fs.readFileSync(spec, 'utf8')
+  for (const secret of ['QSECRET', 'PSECRET', 'sk_live_SECRET']) assert.ok(!written.includes(secret), secret)
+  const op = JSON.parse(written).paths['/login'].post
+  const schema = op.responses['200'].content['application/json'].schema
+  assert.equal(schema.properties.pin.type, 'integer')
+  assert.equal(schema.properties.apiKey.type, 'object')
+  assert.deepEqual(Object.keys(schema.properties.apiKey.properties), ['id', 'prefix'])
 })

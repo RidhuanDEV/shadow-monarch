@@ -62,8 +62,10 @@ function measure(tool, label, text) {
   }
 }
 
-function sqliteFixture(dir, tableCount) {
+// The path is recorded before the file exists, so cleanup still finds it if filling fails.
+function sqliteFixture(dir, tableCount, created) {
   const file = path.join(dir, `t${tableCount}.sqlite`)
+  created.push(file)
   const db = new DatabaseSync(file)
   try {
     const cols = Array.from({ length: 10 }, (_, i) => `c${i} TEXT`).join(', ')
@@ -91,8 +93,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-mcp-size-'))
 const files = []
 try {
   for (const count of [20, 100, 300]) {
-    const file = sqliteFixture(dir, count)
-    files.push(file)
+    const file = sqliteFixture(dir, count, files)
     const connectionString = `sqlite://${file}`
     rows.push(measure('inspect_database_schema', `${count} tabel`, await callTool(dbServer, 'inspect_database_schema', { connectionString })))
   }
@@ -100,7 +101,11 @@ try {
   rows.push(measure('run_readonly_query', '1 baris, sel 100 KiB + JSON 50 KiB', await callTool(dbServer, 'run_readonly_query', { connectionString: `sqlite://${files[0]}`, sql })))
 } finally {
   for (const file of files) fs.rmSync(file, { force: true })
-  fs.rmdirSync(dir)
+  try {
+    fs.rmdirSync(dir)
+  } catch (error) {
+    console.error(`Temp folder left behind: ${dir} (${error.code})`)
+  }
 }
 
 console.log('| Tool | Kasus | Byte output | Token (perkiraan, byte/4) | Byte bila diindentasi | Rahasia bocor |')

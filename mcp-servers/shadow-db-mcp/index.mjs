@@ -25,7 +25,7 @@ import mysql from 'mysql2/promise'
 import sql from 'mssql'
 import { MongoClient } from 'mongodb'
 import dotenv from 'dotenv'
-import { shapeQueryResult, shapeSchema } from './output-shaping.mjs'
+import { parseQueryArgs, parseSchemaArgs, shapeQueryResult, shapeSchema } from './output-shaping.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_INFO = {
@@ -1286,12 +1286,14 @@ rl.on('line', async (line) => {
     const toolArgs = (params && params.arguments) || {}
     try {
       if (toolName === 'inspect_database_schema') {
+        const shaping = parseSchemaArgs(toolArgs)
         const dsn = resolveConnectionString(toolArgs)
         const out = await introspectSchema(dsn, toolArgs.tableFilter)
-        sendToolText(id, shapeSchema(out, toolArgs))
+        sendToolText(id, shapeSchema(out, shaping))
       } else if (toolName === 'run_readonly_query') {
+        const shaping = parseQueryArgs(toolArgs)
         const out = await handleRunReadonlyQuery(toolArgs)
-        sendToolText(id, shapeQueryResult(out, toolArgs))
+        sendToolText(id, shapeQueryResult(out, shaping))
       } else if (toolName === 'generate_dbml_and_erd') {
         const out = await handleGenerateDbmlAndErd(toolArgs)
         sendToolText(id, out)

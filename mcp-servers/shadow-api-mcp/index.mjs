@@ -17,7 +17,7 @@ import readline from 'node:readline'
 import YAML from 'yaml'
 import { isDeepStrictEqual } from 'node:util'
 import { isReadme, assertProjectPath, describeDocumentation, isSamplePath, relativePath } from './discovery.mjs'
-import { capLists, parseMaxBodyBytes, parseMaxItems, redactHeaders, redactJson, redactUrl, shapeBody } from './response-shaping.mjs'
+import { REDACTED, capLists, isSensitiveName, maskBody, parseMaxBodyBytes, parseMaxItems, redactHeaders, redactJsonKeepShape, redactUrl, shapeBody } from './response-shaping.mjs'
 
 const PROTOCOL_VERSION = '2024-11-05'
 const SERVER_INFO = {
@@ -31,7 +31,7 @@ const TOOLS = [
   {
     name: 'test_api_endpoint',
     description:
-      'Execute a real HTTP request (GET, POST, PUT, PATCH, DELETE) against a live local or remote API endpoint, measure latency, inspect status/headers/body, and optionally record the endpoint and real response directly into OpenAPI (compact or modular). Sensitive headers, query values and JSON fields (token, password, secret, cookie, API key) are masked and the body is cut to maxBodyBytes; bodyTruncated and bodyBytes report the cut. Use outputPath to save the whole body to a file instead of the transcript.',
+      'Execute a real HTTP request (GET, POST, PUT, PATCH, DELETE) against a live local or remote API endpoint, measure latency, inspect status/headers/body, and optionally record the endpoint and real response directly into OpenAPI (compact or modular). Sensitive headers, query values and fields (token, password, secret, cookie, API key) are masked in JSON, NDJSON and form-encoded bodies; bodyRedacted: false means the body was other text and was NOT masked. The body is cut to maxBodyBytes; bodyTruncated and bodyBytes report the cut. Use outputPath to save the whole body to a file instead of the transcript.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -80,7 +80,7 @@ const TOOLS = [
         },
         outputPath: {
           type: 'string',
-          description: 'Optional new file, relative to projectRoot, that receives the whole body (masked unless redact=false). The file must not exist yet.',
+          description: 'Optional new data file (.json, .ndjson, .txt, .html, .xml, .csv, .bin, .pdf, .png, .jpg, .gif, .webp), relative to projectRoot and outside dot-folders, that receives the whole body. JSON, NDJSON and form bodies are saved masked (JSON re-serialized) unless redact=false; other bodies are saved byte for byte. The file must not exist yet.',
         },
         recordToOpenApiPath: {
           type: 'string',
@@ -1404,10 +1404,19 @@ function handleBulkUpsertOpenApiEndpoints(args) {
   }
 }
 
+const BODY_OUTPUT_EXTENSION = /\.(?:json|ndjson|txt|html?|xml|csv|bin|pdf|png|jpe?g|gif|webp)$/i
+
 function resolveBodyOutputPath(projectRoot, outputPath) {
   if (!projectRoot || !path.isAbsolute(projectRoot)) throw new Error('outputPath requires an absolute projectRoot.')
   if (typeof outputPath !== 'string' || !outputPath || path.isAbsolute(outputPath) || outputPath.includes('\0')) {
     throw new Error('outputPath must be a path relative to projectRoot.')
+  }
+  const segments = outputPath.split(/[\\/]/)
+  if (segments.some((segment) => !segment || segment.startsWith('.') || /[~:]/.test(segment))) {
+    throw new Error('outputPath must not use dot-folders (.git, .github, .vscode), "..", "~" or ":".')
+  }
+  if (!BODY_OUTPUT_EXTENSION.test(outputPath)) {
+    throw new Error('outputPath must be a data file: .json, .ndjson, .txt, .html, .xml, .csv, .bin, .pdf, .png, .jpg, .gif or .webp.')
   }
   const root = fs.realpathSync(projectRoot)
   const target = assertProjectPath(root, path.resolve(root, outputPath))
@@ -1466,17 +1475,28 @@ async function handleTestApiEndpoint(args) {
     })
     clearTimeout(timer)
     const durationMs = Math.round(performance.now() - startedAt)
-    const rawText = await response.text()
+    const bodyBuffer = Buffer.from(await response.arrayBuffer())
+    const rawText = bodyBuffer.toString('utf8')
     let parsedBody = rawText
     try {
-      parsedBody = redact ? redactJson(JSON.parse(rawText)) : JSON.parse(rawText)
+      parsedBody = JSON.parse(rawText)
     } catch {
       // Keep raw text if not JSON
     }
     const shaped = shapeBody(rawText, { maxBodyBytes, redact })
+    const problems = {}
     if (outputFile) {
-      const full = typeof parsedBody === 'string' ? parsedBody : JSON.stringify(parsedBody, null, 2)
-      fs.writeFileSync(outputFile, full, { encoding: 'utf8', flag: 'wx' })
+      try {
+        const masked = maskBody(rawText, redact)
+        if (masked.redacted) {
+          const text = masked.kind === 'json' ? JSON.stringify(masked.value, null, 2) : masked.value
+          fs.writeFileSync(outputFile, text, { encoding: 'utf8', flag: 'wx' })
+        } else {
+          fs.writeFileSync(outputFile, bodyBuffer, { flag: 'wx' })
+        }
+      } catch (err) {
+        problems.outputError = err instanceof Error ? err.message : String(err)
+      }
     }
 
     const responseHeaders = {}
@@ -1489,31 +1509,36 @@ async function handleTestApiEndpoint(args) {
       args.expectedStatus !== undefined ? response.status === args.expectedStatus : response.ok
 
     let openApiRecorded = null
+    const exampleOf = (value) => (redact ? redactJsonKeepShape(value) : value)
     if (args.recordToOpenApiPath) {
-      const routePath = args.routePattern || urlObj.pathname
-      const queryParamsList = []
-      urlObj.searchParams.forEach((val, key) => {
-        queryParamsList.push({ name: key, type: 'string', example: val })
-      })
-      openApiRecorded = handleUpsertOpenApiEndpoint({
-        specPath: args.recordToOpenApiPath,
-        projectRoot: args.projectRoot,
-        moduleName: args.moduleName,
-        serverUrl: `${urlObj.protocol}//${urlObj.host}`,
-        routePath,
-        method: args.method,
-        summary: args.summary || `${args.method} ${routePath}`,
-        tags: args.tag ? [args.tag] : undefined,
-        requiresAuth: Boolean(args.bearerToken || headers['Authorization']),
-        queryParams: queryParamsList,
-        requestExample: typeof args.body === 'object' ? args.body : undefined,
-        responses: {
-          [String(response.status)]: {
-            description: response.statusText || `HTTP ${response.status}`,
-            example: typeof parsedBody === 'object' ? parsedBody : undefined,
+      try {
+        const routePath = args.routePattern || urlObj.pathname
+        const queryParamsList = []
+        urlObj.searchParams.forEach((val, key) => {
+          queryParamsList.push({ name: key, type: 'string', example: redact && isSensitiveName(key) ? REDACTED : val })
+        })
+        openApiRecorded = handleUpsertOpenApiEndpoint({
+          specPath: args.recordToOpenApiPath,
+          projectRoot: args.projectRoot,
+          moduleName: args.moduleName,
+          serverUrl: `${urlObj.protocol}//${urlObj.host}`,
+          routePath,
+          method: args.method,
+          summary: args.summary || `${args.method} ${routePath}`,
+          tags: args.tag ? [args.tag] : undefined,
+          requiresAuth: Boolean(args.bearerToken || headers['Authorization']),
+          queryParams: queryParamsList,
+          requestExample: typeof args.body === 'object' ? exampleOf(args.body) : undefined,
+          responses: {
+            [String(response.status)]: {
+              description: response.statusText || `HTTP ${response.status}`,
+              example: typeof parsedBody === 'object' ? exampleOf(parsedBody) : undefined,
+            },
           },
-        },
-      })
+        })
+      } catch (err) {
+        problems.recordError = err instanceof Error ? err.message : String(err)
+      }
     }
 
     return {
@@ -1530,11 +1555,13 @@ async function handleTestApiEndpoint(args) {
         body: shaped.body,
         bodyBytes: shaped.bodyBytes,
         bodyTruncated: shaped.bodyTruncated,
-        ...(outputFile ? { bodySavedTo: outputFile } : {}),
+        bodyRedacted: shaped.bodyRedacted,
+        ...(outputFile && !problems.outputError ? { bodySavedTo: outputFile } : {}),
       },
       redaction: redact ? 'ON' : 'OFF',
       assertionPassed,
       ...(openApiRecorded ? { openApiRecorded } : {}),
+      ...problems,
     }
   } catch (err) {
     clearTimeout(timer)

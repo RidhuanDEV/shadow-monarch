@@ -6,7 +6,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { shapeQueryResult, shapeSchema } from './output-shaping.mjs'
+import { parseQueryArgs, parseSchemaArgs, shapeQueryResult, shapeSchema } from './output-shaping.mjs'
 
 const server = fileURLToPath(new URL('./index.mjs', import.meta.url))
 
@@ -58,9 +58,9 @@ test('inspect_database_schema summarizes 200 tables and returns detail on reques
 test('small schemas stay full by default', () => {
   const schema = { engine: 'sqlite', totalTables: 1, tables: [{ name: 'a', columns: [{ name: 'id' }] }], foreignKeys: [] }
   assert.deepEqual(shapeSchema(schema), { ...schema, detail: 'full' })
-  assert.equal(shapeSchema(schema, { detail: 'summary' }).detail, 'summary')
-  assert.throws(() => shapeSchema(schema, { detail: 'all' }))
-  assert.throws(() => shapeSchema(schema, { tables: 'a' }))
+  assert.equal(shapeSchema(schema, parseSchemaArgs({ detail: 'summary' })).detail, 'summary')
+  assert.throws(() => parseSchemaArgs({ detail: 'all' }))
+  assert.throws(() => parseSchemaArgs({ tables: 'a' }))
 })
 
 test('run_readonly_query cuts long cells and keeps chosen columns', (t) => {
@@ -84,8 +84,19 @@ test('run_readonly_query cuts long cells and keeps chosen columns', (t) => {
 
 test('JSON values in cells are measured in their serialized form', () => {
   const result = { returnedRows: [{ data: { list: Array.from({ length: 50 }, (_, i) => i) }, n: 7, d: null }] }
-  const out = shapeQueryResult(result, { maxCellChars: 10 })
+  const out = shapeQueryResult(result, parseQueryArgs({ maxCellChars: 10 }))
   assert.match(out.returnedRows[0].data, /^\{"list":\[0…\[\+140 chars\]$/)
   assert.equal(out.returnedRows[0].n, 7)
   assert.equal(out.returnedRows[0].d, null)
+})
+
+test('bad shaping arguments fail before any connection is opened', () => {
+  // The DSN points at a closed local port: a connection attempt would fail with ECONNREFUSED instead.
+  const connectionString = 'postgres://u:p@127.0.0.1:1/db'
+  const query = call('run_readonly_query', { connectionString, sql: 'SELECT 1', maxCellChars: -1 })
+  assert.equal(query.response.isError, true)
+  assert.match(query.text, /maxCellChars/)
+  const schema = call('inspect_database_schema', { connectionString, detail: 'everything' })
+  assert.equal(schema.response.isError, true)
+  assert.match(schema.text, /detail must be/)
 })
