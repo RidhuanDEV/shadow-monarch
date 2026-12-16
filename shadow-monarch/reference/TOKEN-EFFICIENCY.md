@@ -65,3 +65,22 @@ Output tokens are $3\times\text{--}5\times$ more expensive and slower to generat
   - Simple question → 1 short paragraph or 3–5 bullet points.
   - Bug fix / Refactor → Root cause + surgical file links + verification result.
   - Architecture / PRD / KAK → Structured tables and Mermaid diagrams (tables and diagrams convey 5x more structure per token than prose walls).
+
+## 7. MCP Tool or Script (Tool Output Efficiency)
+
+Everything a tool returns is copied into the transcript and stays there until compaction. Pick the path by what must
+cross into context, not by habit (decision record: `docs/adr/ADR-0001-mcp-dan-code-execution.md`).
+
+| Situation | Use | Why |
+|---|---|---|
+| Needs a connection, credential or per-tool permission (database DSN from `.env`, live API with a token) | MCP tool | The server keeps the secret and the read-only guard; the agent never handles the raw credential |
+| Answer is small or already bounded (one status, a summary, a capped list) | MCP tool with its defaults | Defaults cap output: `maxBodyBytes`, `maxCellChars`, `maxItems`, schema summary above 50 tables |
+| Large result that only needs filtering, counting or joining | Script or CLI in the shell, printing only the aggregate | The bulk stays on disk; only the answer enters context |
+| Whole artifact is needed (full response body, full schema) | Tool option that writes a file (`outputPath`, `generate_dbml_and_erd`), then read the slice you need | A file can be grepped in parts; a transcript cannot |
+| Raw secret or full output is the thing under test | Explicit opt-out (`redact: false`, `maxBodyBytes: 0`, `detail: 'full'`) named in the task | Opting out is a deliberate, visible choice, never a default |
+
+Rules:
+- Do not raise a cap "just in case". Narrow the request first (`tables`, `columns`, `tableFilter`, a `WHERE` or `LIMIT`).
+- When a result reports `truncated`, `bodyTruncated`, `cellsTruncated` or `listTotals`, say so in the conclusion; a cut list is
+  not evidence that the rest is absent.
+- Never paste a saved full body or schema back into chat; cite the file and the lines that matter.
