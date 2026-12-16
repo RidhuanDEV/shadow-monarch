@@ -1,6 +1,6 @@
 # ADR-0001 — Batas MCP dan Code Execution di Shadow Monarch
 
-> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 (2026-12-16). P0–P4, P6, dan P7 selesai; P5 belum.
+> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 (2026-12-16). P0–P4, P6, dan P7 selesai; P5 ditunda (§8).
 
 | Metadata | Nilai |
 |---|---|
@@ -100,7 +100,7 @@ Setiap langkah adalah perubahan kecil dengan tesnya sendiri. Urutan mengikuti ri
 | P2 ✅ | `inspect_database_schema`: mode `summary` (nama tabel dan jumlah kolom) sebagai default untuk DB di atas N tabel; `tables: [...]` untuk detail; `outputPath` untuk DBML lengkap | `shadow-db-mcp/index.mjs` + `etl.test.mjs` | Tes dengan fixture 200 tabel: output ringkas di bawah batas |
 | P3 ✅ | `run_readonly_query`: batasi panjang sel (`maxCellChars`) dan pilihan `columns` | `shadow-db-mcp/index.mjs` | Tes sel panjang terpotong dengan penanda |
 | P4 ✅ | `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`: batas jumlah item + hitungan total | `shadow-api-mcp/index.mjs`, `discovery.mjs` | Tes: hasil memuat `total` dan `truncated` |
-| P5 | Keluarkan logika ke modul dan CLI (`node shadow-api-mcp/cli.mjs test --url ...`), mulai dari `test_api_endpoint` dan `run_readonly_query`; `index.mjs` hanya membungkus | `shadow-api-mcp/`, `shadow-db-mcp/` | Tes karakterisasi lulus sebelum dan sesudah; CLI mengeluarkan JSON ringkas |
+| P5 ⏸️ ditunda (§8) | Keluarkan logika ke modul dan CLI (`node shadow-api-mcp/cli.mjs test --url ...`), mulai dari `test_api_endpoint` dan `run_readonly_query`; `index.mjs` hanya membungkus | `shadow-api-mcp/`, `shadow-db-mcp/` | Tes karakterisasi lulus sebelum dan sesudah; CLI mengeluarkan JSON ringkas |
 | P6 ✅ | Aturan pemilihan MCP vs skrip di `shadow-monarch` (`SKILL.md` atau reference baru), plus skenario evaluasi | `shadow-monarch/`, `evaluations.md` | Validator evaluasi lulus |
 | P7 ✅ | Pertimbangkan JSON tanpa indentasi di `sendToolText` bila P0 menunjukkan overhead berarti | ketiga `index.mjs` | Keputusan berbasis angka P0 |
 
@@ -117,6 +117,14 @@ Tingkat izin: `L1_SAFE_VERIFICATION`, lokal saja. Tidak memakai layanan produksi
 5. **Cleanup** dibuktikan: `shadow_gate.py --check-docker-leaks` bersih.
 
 ## 8. Kondisi peninjauan ulang
+
+**P5 ditunda (2026-12-16).** Hasil P0 menunjukkan masalah utama sudah selesai di lapisan output: output kecil dan tersamar (P1–P4, P7), artefak utuh lewat `outputPath` atau `generate_dbml_and_erd`, agregasi lewat query sempit (`COUNT(*)`, `WHERE`), dan aturan pemilihan di `TOKEN-EFFICIENCY.md` §7. Refactor sekitar 3.400 baris belum sebanding dengan manfaatnya. Nilai utama P5 adalah memberi skrip pengaman yang sama (SQL hanya-baca, penyamaran, DSN dari `.env`), bukan penghematan token. P5 dibuka lagi bila salah satu pemicu ini terjadi:
+
+1. Ada kasus berulang di mana agent memakai `curl`, `psql` atau driver mentah karena tool MCP tidak bisa menjawab, sehingga pengaman MCP terlewati.
+2. Klien utama menyediakan code execution bawaan yang memanggil MCP langsung (lihat butir pertama di bawah).
+
+Versi termurah bila dibuka: CLI untuk `run_readonly_query` saja.
+
 
 - Bila klien utama (Claude Code, Codex, Gemini) menyediakan code execution bawaan yang memanggil MCP langsung, tinjau ulang P5.
 - Bila P0 menunjukkan semua output kecil, P2–P4 dan P7 bisa ditunda; P1 tetap jalan karena alasan keamanan.
