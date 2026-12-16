@@ -1,6 +1,6 @@
 # ADR-0001 — Batas MCP dan Code Execution di Shadow Monarch
 
-> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 (2026-12-16). P0–P4 dan P7 selesai; P5 dan P6 belum.
+> **DRAFT.** §3 memuat pembacaan kode statis dan hasil P0 (2026-12-16). P0–P4, P6, dan P7 selesai; P5 belum.
 
 | Metadata | Nilai |
 |---|---|
@@ -101,7 +101,7 @@ Setiap langkah adalah perubahan kecil dengan tesnya sendiri. Urutan mengikuti ri
 | P3 ✅ | `run_readonly_query`: batasi panjang sel (`maxCellChars`) dan pilihan `columns` | `shadow-db-mcp/index.mjs` | Tes sel panjang terpotong dengan penanda |
 | P4 ✅ | `discover_api_artifacts`, `compare_openapi_drift`, `validate_openapi_spec`: batas jumlah item + hitungan total | `shadow-api-mcp/index.mjs`, `discovery.mjs` | Tes: hasil memuat `total` dan `truncated` |
 | P5 | Keluarkan logika ke modul dan CLI (`node shadow-api-mcp/cli.mjs test --url ...`), mulai dari `test_api_endpoint` dan `run_readonly_query`; `index.mjs` hanya membungkus | `shadow-api-mcp/`, `shadow-db-mcp/` | Tes karakterisasi lulus sebelum dan sesudah; CLI mengeluarkan JSON ringkas |
-| P6 | Aturan pemilihan MCP vs skrip di `shadow-monarch` (`SKILL.md` atau reference baru), plus skenario evaluasi | `shadow-monarch/`, `evaluations.md` | Validator evaluasi lulus |
+| P6 ✅ | Aturan pemilihan MCP vs skrip di `shadow-monarch` (`SKILL.md` atau reference baru), plus skenario evaluasi | `shadow-monarch/`, `evaluations.md` | Validator evaluasi lulus |
 | P7 ✅ | Pertimbangkan JSON tanpa indentasi di `sendToolText` bila P0 menunjukkan overhead berarti | ketiga `index.mjs` | Keputusan berbasis angka P0 |
 
 ## 7. Cara mengukur (P0)

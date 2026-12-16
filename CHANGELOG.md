@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `shadow-monarch` `TOKEN-EFFICIENCY.md` §7 says when to use an MCP tool, a script, or a tool's file output, and to report cut results; new evaluation scenario MON-EVAL-07.
 - `shadow-db-mcp` `inspect_database_schema` returns a summary (table names and column counts) above 50 tables unless `detail: 'full'` or `tables: [...]` is passed; `tables` returns those tables with their foreign keys and lists `missingTables`. `run_readonly_query` cuts text and JSON cells to `maxCellChars` (1000) with a `…[+N chars]` marker, shows binary cells as their size, and keeps only `columns` when given. 300 tables went from about 284 KB to 10 KB of output.
 - `shadow-api-mcp` `discover_api_artifacts`, `compare_openapi_drift` and `validate_openapi_spec` cut every list to `maxItems` (100) and report `truncated` and `listTotals`; status fields such as `valid` are computed on the full lists.
 - All three MCP servers return compact JSON tool results instead of two-space indented JSON, about 40 to 50% fewer bytes on large results.
