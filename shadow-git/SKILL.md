@@ -1,6 +1,6 @@
 ---
 name: shadow-git
-description: "Use when comparing or syncing Git branches, inspecting merge-tree conflicts, managing worktrees, or resolving merges."
+description: "Use when comparing or syncing Git branches, migrating to a new Git remote, inspecting merge-tree conflicts, managing worktrees, or resolving merges."
 ---
 
 # Shadow Git v2.0 (`/shadow-git`) — Branching, Worktrees & Parallel Multi-Agent Orchestrator
@@ -23,7 +23,8 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | [02-worktrees-and-parallel-agent-ownership.md](references/02-worktrees-and-parallel-agent-ownership.md) | Sibling worktrees (`worktree-create`), `.git/shadow-worktrees/agents_registry.json`, disjoint `allowed_paths`, `check-parallel-scope`, independent integration | Coordinating parallel developers or multi-agent worktrees without collisions |
 | [03-merge-tree-conflict-prediction-and-semantic-risks.md](references/03-merge-tree-conflict-prediction-and-semantic-risks.md) | `git merge-tree --write-tree`, Hard Git Conflicts vs 4 Semantic Risks (`PARALLEL_SCHEMA_MIGRATIONS`, `API_CONTRACT`, `CONFIG`, `LOCKFILE`), SHA freshness | Predicting merge conflicts and silent cross-branch regressions before merging |
 | [04-collaborative-conflict-resolution-cleanup-and-recovery.md](references/04-collaborative-conflict-resolution-cleanup-and-recovery.md) | Two-sided `git log -p` resolution (zero blind `--ours`/`--theirs`), lockfile regeneration, 6-point `safe-cleanup`, `merge/rebase --abort` recovery | Resolving `UU` conflicts safely, cleaning finished worktrees, or recovering interrupted Git states |
-| [evaluations.md](evaluations.md) | Graded specialist evaluation scenarios (`GIT-EVAL-01..07`) | Auditing dirty-tree safety, shared-branch rebase blocking, semantic risk checks, and cleanup gates |
+| [05-remote-migration-and-patch-equivalence.md](references/05-remote-migration-and-patch-equivalence.md) | Adding a new remote, per-host SSH key checks, shallow/unrelated-history checks, `git cherry` patch-equivalence vs squash tree proof, stash `--index`/untracked collisions, upstream repointing by role, tags/LFS, safe old-remote removal | Host migration, "aman push ke remote baru?", repointing upstreams, or proving a local commit is already upstream |
+| [evaluations.md](evaluations.md) | Graded specialist evaluation scenarios (`GIT-EVAL-01..10`) | Auditing dirty-tree safety, shared-branch rebase blocking, semantic risk checks, cleanup gates, and remote migration |
 
 ---
 
@@ -38,6 +39,7 @@ Load every module the task touches; there is no numeric limit. Skip modules unre
 | *"Prediksi conflict sebelum merge"* | `--repo <path> predict-conflicts --source <feature-branch> --target main` |
 | *"Branch C sudah selesai, cek apakah aman merge ke main"* | `--repo <path> integrate-feature --branch <branch-C> --target main` *(add `--approve` ONLY after Monarch `L4` confirmation)* |
 | *"Sync branch A dan B dengan main terbaru"* | `--repo <path> sync-from-main --branch <branch-A> --main main --strategy merge` *(add `--approve` to execute)* |
+| *"Pindah ke remote GitLab baru, cek aman push"* | `git remote add` + `git fetch --prune` + per-branch `rev-list --left-right` and `git cherry -v` (see reference 05); push/merge/`branch -u` only after approval |
 | *"Bersihkan worktree yang sudah selesai"* | `--repo <path> safe-cleanup --branch <branch-C> --target main --release-agent-lock` *(add `--approve` to execute)* |
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-git/scripts/..."`, and keep data paths relative to the project.

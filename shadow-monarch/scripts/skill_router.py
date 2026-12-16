@@ -746,7 +746,10 @@ ROUTING_RULES: list[dict[str, Any]] = [
         "references": ["DEVOPS.md"],
         "include": re.compile(
             r"\b(?:git\s+merge-tree|merge\s+conflict|git\s+worktree|sync\s+branch|pull\s+branch|branching\s+strategy|(?:compare|bandingkan)\s+(?:(?:our|the|dua)\s+)?(?:release\s+branches|cabang)|common\s+base\s+.*\bconflict|"
-            r"squash\b[^\n.!?]{0,40}\b(?:branch|cabang|commit)\b|(?:patch|commit)\b[^\n.!?]{0,33}\balready\s+(?:in|on)\s+upstream)\b",
+            r"squash\b[^\n.!?]{0,40}\b(?:branch|cabang|commit)\b|(?:patch|commit)\b[^\n.!?]{0,33}\balready\s+(?:in|on)\s+upstream|"
+            r"(?:git\s+)?remote\s+(?:git\s+)?(?:baru|lama|new|old)|(?:git\s+)?remote\s+(?:add|set-url|remove)|"
+            r"(?:migrasi|migrate|migrating|migration|pindah|move|moving)\s+(?:ke\s+|to\s+)?(?:the\s+)?(?:git\s+)?(?:remote|gitlab|github|bitbucket|git\s+host)|"
+            r"(?:pindah(?:in|kan)?|ganti|repoint|switch|change|set)\s+(?:semua\s+|all\s+)?(?:the\s+)?upstream|set-upstream|git\s+cherry|patch-id)\b",
             re.IGNORECASE,
         ),
     },
