@@ -988,7 +988,8 @@ RISK_ESCALATIONS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
 CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:access[- ]control|idor|rbac|abac|rebac|privilege escalation|tenant isolation"
-        r"|kontrol akses|hak akses|otorisasi|confused deputy|multi-hop|caller permissions?|X-Tenant-Id|X-User-Id)\b", re.IGNORECASE), "shadow-auth"),
+        r"|kontrol akses|hak akses|otorisasi|confused deputy|multi-hop|caller permissions?|X-Tenant-Id|X-User-Id"
+        r"|partner\s+API\s+keys?|API\s+keys?\s+in\s+plaintext|timingSafeEqual)\b", re.IGNORECASE), "shadow-auth"),
     (re.compile(r"\b(?:cach(?:e|es|ed|ing)|cdn|stale-while-revalidate)\b", re.IGNORECASE), "shadow-cache"),
     (re.compile(
         r"\b(?:ui\s+states?|empty\s+states?|loading\s+states?|error\s+states?|toasts?|dark\s+patterns?|pre-?checked?\s+consent"
@@ -997,7 +998,8 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"\b(?:characterization\s+tests?|behaviou?r[- ]preserving|(?:tanpa|without)\s+(?:meng)?ubah\s+perilaku"
         r"|without\s+changing\s+behaviou?r|big-?bang|branch[- ]by[- ]abstraction|(?:rewrite|tulis\s+ulang)\b[^\n.!?]{0,50}"
         r"\b(?:dari\s+nol|from\s+scratch)|tidak\s+bisa\s+di-?unit-?test|hard\s+to\s+(?:unit[- ])?test|rapikan\s+modul"
-        r"|sekalian\s+reformat)\b", re.IGNORECASE), "shadow-refactor"),
+        r"|sekalian\s+reformat|ubah\s+(?:saja\s+)?`?await\b[^\n]{0,80}\bPromise\.all"
+        r"|sequential\s+`?await`?\b[^\n]{0,40}\bPromise\.all)\b", re.IGNORECASE), "shadow-refactor"),
     (re.compile(r"\b(?:PAN\s*RB|kementerian|init-?ai)\b", re.IGNORECASE), "shadow-idds"),
     (re.compile(r"\bantislop\b", re.IGNORECASE), "antislop"),
     (re.compile(
@@ -1013,7 +1015,7 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:breaking\s+changes?|backward[s]?[- ]compat\w*|kompatibel|kompatibilitas|field\s+wajib|OpenAPI\s+diff"
         r"|schema\s+diffs?|replay\s+\d+\s+payload|payload\s+lama|case[- ]sensitiv\w+|MODULE_NOT_FOUND|cross-?browser"
-        r"|Deprecation\s+header|Sunset\s+header|mengganti\s+field)\b", re.IGNORECASE), "shadow-compat"),
+        r"|Deprecation\s+header|Sunset\s+header|mengganti\s+field|iPhone\s+Safari|Invalid\s+Date)\b", re.IGNORECASE), "shadow-compat"),
     (re.compile(
         r"\b(?:RPO|RTO|DR\s+drill|disaster\s+recovery|restore\s+backup|backup\s+restore|bulkheads?|circuit\s+breakers?"
         r"|graceful(?:ly)?\s+degrad\w+|DLQ|dead[- ]letter|single\s+point\s+of\s+failure|SPOF|thundering\s+herd|retry\s+storm"
@@ -1166,6 +1168,22 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:1\s+folder\s+kerja\s+yang\s+sama|same\s+working\s+(?:directory|folder)|git\s+worktree)\b",
         re.IGNORECASE), "shadow-git"),
+    (re.compile(
+        r"\b(?:SMTP|from\s+SES|invoice\s+emails?|duplicate\s+emails?|email\s+outbox|promo\s+emails?"
+        r"|login\s+OTPs?\b[^\n.!?]{0,40}\barrive|bounce\s+rate|4\.7\.x|5\.7\.x)\b",
+        re.IGNORECASE), "shadow-email"),
+    (re.compile(
+        r"\b(?:organic\s+traffic|SEO\s+migration|301\s+redirects?|hreflang|canonical\s+URLs?)\b",
+        re.IGNORECASE), "shadow-seo"),
+    (re.compile(
+        r"\b(?:tutorial\s+script|start\s+recording|finished\s+videos?|narrated\s+tutorial|video-pipeline)\b",
+        re.IGNORECASE), "shadow-video"),
+    (re.compile(
+        r"\b(?:product\s+and\s+technical\s+risks|requirement\s+workshop|stakeholder\s+mapping)\b",
+        re.IGNORECASE), "shadow-discovery"),
+    (re.compile(
+        r"\b(?:TTFT\s+p95|rata-rata\s+p95|average\s+p95|k6\s+benchmark)\b",
+        re.IGNORECASE), "shadow-perf"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
