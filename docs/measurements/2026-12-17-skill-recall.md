@@ -101,3 +101,7 @@ not loaded cannot give its rules to the coding agent, so this is the recall that
 ## Using it
 Run the tool before and after any change to `skill_router.py`, then compare the totals and the rows of the touched skills.
 A change is an improvement only if the loaded total rises and no skill row falls.
+
+## After batch 1 (shadow-sec and shadow-quality vocabulary)
+
+Loaded: **286 of 439 (65%)**, loaded or listed 407 (93%), skills at 100%: 8 of 61. 15 scenarios gained, none lost. `shadow-sec` 1/10 to 10/10, `shadow-quality` 0/6 to 6/6. Six prompts changed companions: four swapped a wrong companion (`shadow-ops`, `shadow-ai-eng`, `context7`, `shadow-doc`) for `shadow-sec`, one kept `shadow-auth` and gained `shadow-sec`, and one legacy-MVC review dropped `shadow-refactor`, `shadow-test` and `shadow-compat` for `shadow-quality` (judged not needed for a drift review; flagged for review).
