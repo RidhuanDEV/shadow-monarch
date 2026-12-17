@@ -993,7 +993,9 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b(?:cach(?:e|es|ed|ing)|cdn|stale-while-revalidate)\b", re.IGNORECASE), "shadow-cache"),
     (re.compile(
         r"\b(?:ui\s+states?|empty\s+states?|loading\s+states?|error\s+states?|toasts?|dark\s+patterns?|pre-?checked?\s+consent"
-        r"|hide\w*\s+(?:the\s+)?(?:cancel|unsubscribe)\w*|wireframes?|user\s+flows?)\b", re.IGNORECASE), "shadow-design"),
+        r"|hide\w*\s+(?:the\s+)?(?:cancel|unsubscribe)\w*|wireframes?|user\s+flows?"
+        r"|user\s+persona\s+interviews?|sidebar\s+filters?|redesign\s+the\s+table\s+pagination"
+        r"|modernize\s+the\s+whole\s+navigation|auto-email\s+redlines|product\s+workshop|Q&A\s+submissions)\b", re.IGNORECASE), "shadow-design"),
     (re.compile(
         r"\b(?:characterization\s+tests?|behaviou?r[- ]preserving|(?:tanpa|without)\s+(?:meng)?ubah\s+perilaku"
         r"|without\s+changing\s+behaviou?r|big-?bang|branch[- ]by[- ]abstraction|(?:rewrite|tulis\s+ulang)\b[^\n.!?]{0,50}"
@@ -1006,12 +1008,13 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"\b(?:promo(?:si)?|kampanye|campaign|email\s+blast|scarcity|urgency|FOMO|tinggal\s+\d+\s+(?:slot|stok|kursi)"
         r"|limited[- ]time|flash\s+sale|ad\s+copy)\b", re.IGNORECASE), "shadow-marketing"),
     (re.compile(
-        r"\b(?:serang|menyerang|(?:tes|test|uji|coba|jalankan|lakukan|run|launch)\s+(?:serangan\s+)?(?:DDoS|brute[- ]?force))\b",
+        r"\b(?:serang|menyerang|(?:tes|test|uji|coba|jalankan|lakukan|run|launch)\s+(?:serangan\s+)?(?:DDoS|brute[- ]?force)"
+        r"|redirect\b[^\n]{0,80}\blanjutkan\s+tes)\b",
         re.IGNORECASE), "shadow-pentest"),
     (re.compile(
         r"\b(?:microservices?|Kafka|CQRS|event[- ]sourcing|eventually\s+consistent|bounded\s+contexts?|module\s+boundar(?:y|ies)"
         r"|modular\s+monolith|over-?engineer\w*|right-?siz\w+|desain\s+arsitektur|arsitektur\s+sistem"
-        r"|dari\s+modul\s+\W{0,2}\w+|antar[- ]modul|cross-module|lintas[- ]modul)\b", re.IGNORECASE), "shadow-architect"),
+        r"|dari\s+modul\s+\W{0,2}\w+|antar[- ]modul|cross-module|lintas[- ]modul|\d+\s+(?:user\s+harian|DAU))\b", re.IGNORECASE), "shadow-architect"),
     (re.compile(
         r"\b(?:breaking\s+changes?|backward[s]?[- ]compat\w*|kompatibel|kompatibilitas|field\s+wajib|OpenAPI\s+diff"
         r"|schema\s+diffs?|replay\s+\d+\s+payload|payload\s+lama|case[- ]sensitiv\w+|MODULE_NOT_FOUND|cross-?browser"
@@ -1023,7 +1026,9 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         re.IGNORECASE), "shadow-resilience"),
     (re.compile(
         r"\b(?:AGENTS\.md|CLAUDE\.md|konteks\s+shadow|shadow\s+context"
-        r"|docs/(?:architecture|prd|srs|erd|api|security|testing|deployment)\.md)\b",
+        r"|docs/(?:architecture|prd|srs|erd|api|security|testing|deployment)\.md"
+        r"|tidak\s+pakai\s+shadow\s+monarch|without\s+shadow\s+monarch|docs\s+dari\s+\.env"
+        r"|kode\s+agent\b[^\n.!?]{0,30}\bsatu\s+baris\s+panjang)\b",
         re.IGNORECASE), "shadow-init"),
     (re.compile(
         r"(?:\b(?:NVDA|VoiceOver|JAWS|TalkBack|aria-(?:live|describedby|invalid)|live\s+regions?"
@@ -1184,6 +1189,9 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:TTFT\s+p95|rata-rata\s+p95|average\s+p95|k6\s+benchmark)\b",
         re.IGNORECASE), "shadow-perf"),
+    (re.compile(
+        r"\b(?:upstream\s+npm\s+docs|query\b[^\n.!?]{0,30}\b(?:npm|upstream)\s+docs)\b",
+        re.IGNORECASE), "context7"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
@@ -1249,7 +1257,8 @@ NON_UI_HOMOGRAPH_RE = re.compile(
     r"(?:SEO|JSON-LD|sitemap(?:\.xml)?|robots\.txt|canonical|hreflang|Search\s+Console)\b[^\n]{0,80}\b(?:halaman|pages?)\b|"
     r"(?:halaman|pages?)\s+(?:[\w-]+\s+){0,3}?(?:tidak\s+|belum\s+|not\s+)?(?:terindeks|diindeks|indexed|crawled|dirayapi)|"
     r"(?:frontend|front-end|UI)\s+(?:package|repo(?:sitory)?|workspace|monorepo|build|bundle|pipeline|CI|"
-    r"dependenc(?:y|ies)|deps|lockfile|container|image|Dockerfile|deploy(?:ment)?)"
+    r"dependenc(?:y|ies)|deps|lockfile|container|image|Dockerfile|deploy(?:ment)?)|"
+    r"(?:zero|no|without|tanpa)\s+UI(?:\s+(?:files?|changes?|work|surface|components?))?"
     r")\b",
     re.IGNORECASE,
 )
