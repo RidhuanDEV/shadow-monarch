@@ -598,7 +598,17 @@ ROUTING_RULES: list[dict[str, Any]] = [
             r"\b(?:STRIDE|threat\s+model|model\s+ancaman|batas\s+kepercayaan|OWASP\s*ASVS|NIST\s*SSDF|VAPT|SAST|DAST|secret\s+scan|SQL\s+injection|SQLi|"
             r"IDOR|SSRF|XSS|CSRF|CSP|CSP\s+nonce|HSTS|CORS|security\s+headers|path\s+traversal|169\.254\.169\.254|"
             r"BOLA|broken\s+access|clickjacking|kerentanan|celah\s+keamanan|audit\s+keamanan|transitive\s+dependency|attack[- ]surface|"
-            r"(?:review|audit)\s+defensif\b[^\n.!?]{0,35}\b(?:lampiran|berkas|unduhan)\b|directory\s+allowlist\b[^\n.!?]{0,30}\battachments?\b)\b",
+            r"(?:review|audit)\s+defensif\b[^\n.!?]{0,35}\b(?:lampiran|berkas|unduhan)\b|directory\s+allowlist\b[^\n.!?]{0,30}\battachments?\b|"
+            r"Access-Control-Allow-(?:Origin|Credentials)|script-src|unsafe-(?:eval|inline)|Content-Security-Policy|"
+            r"hard-?coded\s+(?:\w+\s+)?(?:keys?|secrets?|passwords?|credentials?|tokens?)|ECB|"
+            r"(?:commit(?:ted|s)?|push(?:ed)?|leak(?:ed|s)?)\b[^\n.!?]{0,60}\.env\b|"
+            r"CVEs?|CVE-\d{4}-\d+|npm\s+audit|pip-audit|RCE|remote\s+code\s+execution|confused\s+deputy|sqlmap|command\s+injection|"
+            r"(?:without|no|missing)\s+(?:authori[sz]ation|authentication)\b[^\n.!?]{0,60}\b(?:endpoint|route|API)|"
+            r"(?:endpoint|route|API)\b[^\n.!?]{0,60}\bwithout\s+(?:authori[sz]ation|authentication)|"
+            r"validat\w+\s+URLs?\b[^\n]{0,100}\b(?:localhost|127\.0\.0\.1|internal)|"
+            r"SELECT\b[^\n]{0,120}[\"']\s*\+\s*\w+|exec\(\s*[\"'][^\"']*[\"']\s*\+|"
+            r"(?:without|no)\s+(?:verif\w+|check\w*)\s+(?:the\s+)?(?:caller|user|actor)(?:'s)?\s+(?:permissions?|authori[sz]ation|access)|"
+            r"multi-hop\s+auth\w+)\b",
             re.IGNORECASE,
         ),
     },
@@ -736,7 +746,12 @@ ROUTING_RULES: list[dict[str, Any]] = [
             r"\b(?:static\s+analysis|lint|typecheck|dead\s+code|cyclomatic\s+complexity|shadow_gate|"
             r"fitness\s+function|architectural\s+fitness|ESLint\s+boundary|noUncheckedIndexedAccess|strict\s+tsconfig|convention\s+drift|"
             r"pure\s+formatting\s+refactor|formatting[- ]only|"
-            r"import\s+boundar(?:y|ies)|(?:larang|aturan|gagalkan)\b[^\n.!?]{0,60}\bimpor\b[^\n.!?]{0,75}\b(?:domain|infrastruktur|CI)\b)\b",
+            r"import\s+boundar(?:y|ies)|(?:larang|aturan|gagalkan)\b[^\n.!?]{0,60}\bimpor\b[^\n.!?]{0,75}\b(?:domain|infrastruktur|CI)\b|"
+            r"type\s+casts?|typecast(?:ing)?|strict\s+typing|catch\s*\(\s*\w+\s*:\s*any\s*\)|const\s+\w+\s*=\s*\w+\s+as\s+\w+|"
+            r"non-compensatory|\d+%\s+overall|overall\s+score|"
+            r"unsolicited\s+(?:\W{0,2}[\w/]+\W{0,2}\s+)?(?:layer|refactor|migration|rewrite)|"
+            r"without\s+\W{0,2}--rm|try/finally|no\s+live\s+(?:LLM\s+)?eval|static\s+unit\s+tests?|"
+            r"review(?:ing)?\s+(?:a|the|this|my)\s+(?:PR|pull\s+request))\b",
             re.IGNORECASE,
         ),
     },
@@ -973,7 +988,7 @@ RISK_ESCALATIONS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
 CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:access[- ]control|idor|rbac|abac|rebac|privilege escalation|tenant isolation"
-        r"|kontrol akses|hak akses|otorisasi)\b", re.IGNORECASE), "shadow-auth"),
+        r"|kontrol akses|hak akses|otorisasi|confused deputy|multi-hop|caller permissions?|X-Tenant-Id|X-User-Id)\b", re.IGNORECASE), "shadow-auth"),
     (re.compile(r"\b(?:cach(?:e|es|ed|ing)|cdn|stale-while-revalidate)\b", re.IGNORECASE), "shadow-cache"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
