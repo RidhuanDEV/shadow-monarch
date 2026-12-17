@@ -1482,6 +1482,37 @@ def _recommend_skill_playbooks(
     return selected
 
 
+def _skill_description(skill: str, repo_root: Path = REPO_ROOT) -> str:
+    """The one-line `description` from a skill's SKILL.md frontmatter, or an empty string."""
+    skill_md = repo_root / skill / "SKILL.md"
+    if not skill_md.is_file():
+        return ""
+    head = skill_md.read_text(encoding="utf-8", errors="ignore")[:4000]
+    if not head.startswith("---"):
+        return ""
+    match = re.search(r"^description:\s*(.+)$", head.split("---", 2)[1], re.MULTILINE)
+    return match.group(1).strip().strip('"').strip() if match else ""
+
+
+def _candidate_skills(
+    owner_candidates: list[str],
+    retrieval_candidates: list[str],
+    already_present: set[str],
+    repo_root: Path = REPO_ROOT,
+) -> list[dict[str, str]]:
+    """Skills the router ranked but did not load, each with its description, so the agent can load one by meaning."""
+    entries: list[dict[str, str]] = []
+    seen = set(already_present)
+    for skill in [*owner_candidates, *retrieval_candidates]:
+        if skill in seen:
+            continue
+        seen.add(skill)
+        description = _skill_description(skill, repo_root)
+        if description:
+            entries.append({"skill": skill, "description": description})
+    return entries
+
+
 def _row_label(line: str) -> str:
     """Short "when to load" text for one Reference Guide line: the scenario cell of a table row, or the line itself."""
     plain = PLAYBOOK_ANY_LINK_RE.sub(lambda m: m.group(1), line)
@@ -2232,9 +2263,15 @@ def route_prompt(
         and primary_skill == selected_owner
         else "examples" if used_examples else "retrieval" if used_retrieval else "rule" if matched_ordered else "fallback"
     )
+    candidate_skills = [] if is_trivial else _candidate_skills(
+        owner_candidates,
+        [candidate.skill for candidate in eligible[:5]],
+        {*companion_skills, *always_on_ui, "shadow-monarch", *excluded_names},
+    )
     decision_record = {
         "primary_source": primary_source,
         "owner_candidates": owner_candidates,
+        "candidate_skills": candidate_skills,
         "owner_selection": {"requested": selected_owner, "status": selection_status},
         "family_handoff": family_handoff,
         "task_id": task_id,
@@ -2287,6 +2324,7 @@ def route_prompt(
         "reference_modules": final_refs,
         "recommended_playbooks": recommended_playbooks,
         "playbook_index": playbook_index,
+        "candidate_skills": candidate_skills,
         "excluded_skills": excluded_records,
         "disclosure_metrics": disclosure_metrics,
         "routing_decision": decision_record,

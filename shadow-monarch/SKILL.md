@@ -30,7 +30,7 @@ The [Mandatory Route Protocol](GLOBAL.md) applies to every non-trivial task: rou
 
 Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (no numeric limit: load every skill, reference and playbook listed). Trivial questions load nothing. Re-route when scope or phase changes.
 
-The keyword match can miss a playbook the task needs, so also read `playbook_index`: every other playbook of the selected skills with when to load it. Load each one the task needs and name any you leave out under `Skipped` with a reason. A skill the router did not select can still apply: choose by meaning from the skill index below. Read each chosen playbook whole; never read part of one to save context.
+The keyword match can miss a playbook the task needs, so also read `playbook_index`: every other playbook of the selected skills with when to load it. Load each one the task needs and name any you leave out under `Skipped` with a reason. A skill the router did not select can still apply: read `candidate_skills` (skills it ranked but did not load, each with its description) and the skill index below, and load any skill whose description fits part of the task or name it under `Skipped` with a reason. Read each chosen playbook whole; never read part of one to save context.
 
 ## Work protocol
 
