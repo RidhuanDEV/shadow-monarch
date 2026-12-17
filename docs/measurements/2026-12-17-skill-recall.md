@@ -134,3 +134,9 @@ Loaded: **410 of 441 (93%)**, loaded or listed 427 (97%), skills at 100%: **41 o
 ## After parser update (all 65 of 65 skills measured)
 
 `evals/measure_skill_recall.py` now also parses unbolded `EVAL` table rows (`shadow-illustration`, `shadow-video`) and `- **Prompt:** "..."` bullet items (`shadow-email`, `shadow-seo`), measuring all 65 of 65 skills with zero unmeasured skills (+23 scenarios, 464 total; zero change to the existing 61 skills' 441 scenarios). Baseline before batch 7: **426 of 464 (92%)** loaded (`shadow-illustration` 3/3, `shadow-seo` 7/8, `shadow-email` 5/9, `shadow-video` 1/3), loaded or listed **450 of 464 (97%)**, skills at 100%: **42 of 65**.
+
+## After batch 7 (remaining positive misses across all 65 skills + legacy-MVC confirmation)
+
+After adding `CROSS_SKILL_TOPICS` entries for `shadow-email`, `shadow-seo`, `shadow-video`, `shadow-discovery` and `shadow-perf` (strictly scoped to explicit p95 latency diagnostics so routine coding never pulls `shadow-perf`) and expanding `shadow-auth`, `shadow-compat` and `shadow-refactor`:
+Loaded: **439 of 464 (95%)**, loaded or listed **451 of 464 (97%)**, skills at 100%: **49 of 65** (all 65 skills measured, 0 unmeasured). 13 scenarios gained, none lost, no companion removed. One other skill's scenario gained a relevant companion (`shadow-email` on a `shadow-resilience` SMTP gateway outage). `shadow-email` 5/9 to 9/9, `shadow-seo` 7/8 to 8/8, `shadow-video` 1/3 to 3/3, `shadow-auth` 9/10 to 10/10, `shadow-compat` 6/7 to 7/7, `shadow-refactor` 6/7 to 7/7, `shadow-perf` 5/7 to 7/7, `shadow-discovery` 5/8 to 6/8.
+Confirmed the PR #9 legacy-MVC review judgment (`QUALITY-EVAL-06`): a read-only brownfield drift PR review (`UNEXPECTED_ARCHITECTURAL_LAYER`, `MODULE_SYSTEM_DRIFT`, `TYPESCRIPT_IN_JS_PROJECT`) stays owned by `shadow-quality` without pulling `shadow-refactor`, `shadow-test`, or `shadow-compat`; locked with a regression test in `test_router_recall_batch7.py`.
