@@ -967,6 +967,15 @@ RISK_ESCALATIONS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
      ("shadow-concurrency", "shadow-sec")),
     (re.compile(r"\b(?:uploads?|unggah(?:an)?)\b", re.IGNORECASE), ("shadow-sec",)),
 )
+
+# Words that name a specialist domain even when the owner model picked a different primary skill. The skill joins as
+# a task companion, so its playbooks are loaded (and indexed) instead of being silently absent.
+CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(
+        r"\b(?:access[- ]control|idor|rbac|abac|rebac|privilege escalation|tenant isolation"
+        r"|kontrol akses|hak akses|otorisasi)\b", re.IGNORECASE), "shadow-auth"),
+    (re.compile(r"\b(?:cach(?:e|es|ed|ing)|cdn|stale-while-revalidate)\b", re.IGNORECASE), "shadow-cache"),
+)
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
 FULLSTACK_RE = re.compile(
@@ -1979,6 +1988,18 @@ def route_prompt(
             if rsk in known_skills and rsk != primary_skill and rsk not in excluded_names and rsk not in matched_ordered:
                 matched_ordered.append(rsk)
                 matched_risk.append(rsk)
+
+    if not is_trivial and not artifact_audit_owners:
+        for topic_pattern, topic_skill in CROSS_SKILL_TOPICS:
+            if (
+                topic_pattern.search(signal_text)
+                and topic_skill in known_skills
+                and topic_skill != primary_skill
+                and topic_skill not in excluded_names
+                and topic_skill not in matched_ordered
+            ):
+                matched_ordered.append(topic_skill)
+                matched_task.append(topic_skill)
 
     if not is_trivial and not artifact_audit_owners and re.search(r"\b(?:your-org-sso|sso-client|SSO\s+SDK)\b", stripped, re.IGNORECASE):
         if "shadow-auth" in known_skills and primary_skill != "shadow-auth":
