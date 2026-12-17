@@ -105,3 +105,7 @@ A change is an improvement only if the loaded total rises and no skill row falls
 ## After batch 1 (shadow-sec and shadow-quality vocabulary)
 
 Loaded: **286 of 439 (65%)**, loaded or listed 407 (93%), skills at 100%: 8 of 61. 15 scenarios gained, none lost. `shadow-sec` 1/10 to 10/10, `shadow-quality` 0/6 to 6/6. Six prompts changed companions: four swapped a wrong companion (`shadow-ops`, `shadow-ai-eng`, `context7`, `shadow-doc`) for `shadow-sec`, one kept `shadow-auth` and gained `shadow-sec`, and one legacy-MVC review dropped `shadow-refactor`, `shadow-test` and `shadow-compat` for `shadow-quality` (judged not needed for a drift review; flagged for review).
+
+## After batch 2 (vocabulary table for nine skills)
+
+Loaded: **315 of 439 (72%)**, loaded or listed 413 (94%), skills at 100%: 9 of 61. 29 scenarios gained, none lost, no companion removed. The table added a skill to 9 scenarios that belong to other skills; eight are relevant (toast and empty-state wording for `shadow-design`, thundering herd for `shadow-resilience`, an oversized Kafka cluster or event sourcing for `shadow-architect`, a legacy monolith for `shadow-refactor`). The ninth, `shadow-pentest` on a WebSocket reconnect storm, came from the word "DDoS" and was removed by requiring a test verb.
