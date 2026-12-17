@@ -1061,6 +1061,40 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"|LLM\s+(?:provider|API)|ROC[- ]AUC|AUC|train\s+and\s+test|data\s+leakage"
         r"|pickle\s+model|safetensors|query\s+decomposition|GraphRAG)\b)",
         re.IGNORECASE), "shadow-ai-eng"),
+    (re.compile(
+        r"\b(?:NAT\s+Gateway|maxReplicas|resources\.requests|Reserved\s+Instances?|Spot/autoscaling|Spot\s+instances?"
+        r"|S3\s+costs?|lifecycle\s+rule|AWS\s+billing|AI\s+budget|cloud\s+egress)\b",
+        re.IGNORECASE), "shadow-finops"),
+    (re.compile(
+        r"\b(?:FOREIGN\s+KEY\b[^\n.!?]{0,40}\b(?:live|table|outage|lock)|PgBouncer|too\s+many\s+clients"
+        r"|direct\s+Postgres\s+connections?|40P01|deadlock\s+detected|DROP\s+TABLE|DATABASE_URL)\b",
+        re.IGNORECASE), "shadow-db"),
+    (re.compile(r"\bMenu\s+path:", re.IGNORECASE), "shadow-prompt"),
+    (re.compile(
+        r"\b(?:redisQueue|dual[- ]write|transactional\s+outbox|requeue\b[^\n.!?]{0,30}\bqueue|poison\s+pill"
+        r"|starving\b[^\n.!?]{0,20}\bjobs?|delayed\s+retry|out-of-order\s+(?:event|message|delivery)"
+        r"|overwrites?\b[^\n.!?]{0,40}\bprojection)\b",
+        re.IGNORECASE), "shadow-concurrency"),
+    (re.compile(
+        r"\b(?:disbursement|ETIMEDOUT\b[^\n.!?]{0,60}\bretr(?:y|ies)|reference_id|checkout/success"
+        r"|marks?\s+orders?\s+`?PAID`?\b[^\n.!?]{0,50}\bredirect|http\.DefaultClient"
+        r"|requests\.get\b[^\n.!?]{0,50}\b(?:zero|no)\s+timeout|retries?\s+HTTP\s+400"
+        r"|external\s+(?:shipping|partner)\s+API)\b",
+        re.IGNORECASE), "shadow-integrate"),
+    (re.compile(
+        r"(?:\b(?:strip\s+(?:all\s+)?comments?|SPDX\s+license\s+header|redundant\s+comments?)\b|//\s*(?:TODO|Note):)",
+        re.IGNORECASE), "antislop-code"),
+    (re.compile(
+        r"(?:\b(?:24x24px|44x44px|tap\s+targets?|touch\s+targets?)\b|\bbehind\s+`?:hover`?\s+only\b)",
+        re.IGNORECASE), "antislop-layoutmobile"),
+    (re.compile(
+        r"\b(?:mobile\s+SQLite|fresh-?install\s+tests?|leaf\s+TLS\s+certificate|certificate\s+pinning"
+        r"|backup\s+pin|Play\s+Integrity|App\s+Links|PrivacyInfo\.xcprivacy)\b",
+        re.IGNORECASE), "shadow-mobile"),
+    (re.compile(
+        r"(?:\[ISI\s+[^\]]+\]|\b(?:validate\s+--strict|doc_orchestrator"
+        r"|docs/(?:SRS|PRD|UAT|BAST|ARD)\.json|evidence_ref|expected_hash)\b)",
+        re.IGNORECASE), "shadow-doc"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
