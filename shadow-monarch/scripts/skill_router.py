@@ -1133,6 +1133,39 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"|outbound\s+(?:customer\s+)?webhooks?|webhook\s+URL|Idempotency-Key)\b"
         r"|\bAPI\s+returns\b[^\n]{0,140}\bwith\s+HTTP\s+`?200`?)",
         re.IGNORECASE), "shadow-api"),
+    (re.compile(
+        r"\b(?:CLI\s+generator|pnpm-workspace\.yaml|create-next-app|create-vue)\b",
+        re.IGNORECASE), "shadow-bootstrap"),
+    (re.compile(
+        r"\b(?:375x812|terpotong\s+keluar\s+layar|viewport\s+(?:QA|overflow))\b",
+        re.IGNORECASE), "shadow-browser"),
+    (re.compile(
+        r"\b(?:freeze\s+\d+ms|OOM\s+setiap|heap\s+snapshot|memory\s+leak)\b",
+        re.IGNORECASE), "shadow-debug"),
+    (re.compile(
+        r"\b(?:agency\s+catalog|application\s+catalog|TIME\s+rationalization|enterprise\s+portfolio)\b",
+        re.IGNORECASE), "shadow-ea"),
+    (re.compile(
+        r"\b(?:BAST_Handover|BAST\w*\.docx|credential\s+transfer|credential\s+vault\s+handover)\b",
+        re.IGNORECASE), "shadow-handover"),
+    (re.compile(
+        r"\b(?:WBS\s+schedule|optimistic=\d+|most_likely=\d+|pessimistic=\d+)\b",
+        re.IGNORECASE), "shadow-pmo"),
+    (re.compile(
+        r"\b(?:pesan\s+chat|Node\s+\d+\b[^\n.!?]{0,60}\bNode\s+\d+|WebSocket\s+(?:fanout|adapter|pub/sub)|Socket\.IO\s+adapter)\b",
+        re.IGNORECASE), "shadow-realtime"),
+    (re.compile(
+        r"\b(?:mencari\s+request\s+terkait|correlation\s+ID|trace\s+ID|burn-rate\s+alert)\b",
+        re.IGNORECASE), "shadow-observe"),
+    (re.compile(
+        r"\b(?:5-year\s+TCO|multiyear\s+TCO|CAPEX|exchange-rate\s+risk)\b",
+        re.IGNORECASE), "shadow-presales"),
+    (re.compile(
+        r"\b(?:mengganti\s+JWT\s+signing\s+key|dual-key\s+rotation|secret\s+rotation)\b",
+        re.IGNORECASE), "shadow-ops"),
+    (re.compile(
+        r"\b(?:1\s+folder\s+kerja\s+yang\s+sama|same\s+working\s+(?:directory|folder)|git\s+worktree)\b",
+        re.IGNORECASE), "shadow-git"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
