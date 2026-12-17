@@ -1344,6 +1344,7 @@ def _artifact_audit_owners(prompt: str) -> tuple[str, ...]:
 
 
 PLAYBOOK_LINK_RE = re.compile(r"\[[^\]]+\]\((references/[^)#\s]+\.md)\)")
+PLAYBOOK_ANY_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "into", "when", "only", "use", "using",
     "yang", "dan", "untuk", "dengan", "dari", "pada", "atau", "tolong", "bantu", "buat", "buatkan",
@@ -1426,6 +1427,56 @@ def _recommend_skill_playbooks(
                 picked += 1
 
     return selected
+
+
+def _row_label(line: str) -> str:
+    """Short "when to load" text for one Reference Guide line: the scenario cell of a table row, or the line itself."""
+    plain = PLAYBOOK_ANY_LINK_RE.sub(lambda m: m.group(1), line)
+    if plain.lstrip().startswith("|"):
+        cells = [cell.strip() for cell in plain.strip().strip("|").split("|")]
+        cells = [cell for cell in cells if cell]
+        link_text = {m.group(1) for m in PLAYBOOK_ANY_LINK_RE.finditer(line)}
+        label = next((cell for cell in cells if cell not in link_text), cells[0] if cells else "")
+    else:
+        label = plain.strip().lstrip("-*0123456789. ").strip()
+    label = re.sub(r"[*`]", "", label)
+    return label if len(label) <= 110 else label[:107].rstrip() + "..."
+
+
+def _playbook_index(
+    companion_skills: list[str],
+    recommended_playbooks: list[str],
+    repo_root: Path = REPO_ROOT,
+) -> list[dict[str, str]]:
+    """Every other playbook of the selected skills, with when to load it. The keyword match above can miss a needed
+    playbook; this list makes each one visible to the agent so it can load by meaning. It is the Reference Guide
+    links plus every top-level references/*.md, so a file missing from the table is still listed."""
+    entries: list[dict[str, str]] = []
+    seen = set(recommended_playbooks) | {EXTENSION_AUDIT_PLAYBOOK}
+    for skill in companion_skills:
+        skill_dir = repo_root / skill
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        text = skill_md.read_text(encoding="utf-8", errors="ignore")
+        guide_idx = text.find("## Reference Guide")
+        section = text[guide_idx:] if guide_idx != -1 else text
+        whens: dict[str, str] = {}
+        for line in section.splitlines():
+            for match in PLAYBOOK_LINK_RE.finditer(line):
+                rel_ref = match.group(1)
+                if rel_ref not in whens and (skill_dir / rel_ref).is_file():
+                    whens[rel_ref] = _row_label(line)
+        refs_dir = skill_dir / "references"
+        if refs_dir.is_dir():
+            for ref_file in sorted(refs_dir.glob("*.md")):
+                whens.setdefault(f"references/{ref_file.name}", ref_file.stem.replace("-", " "))
+        for rel_ref, when in whens.items():
+            full_rel = f"{skill}/{rel_ref}"
+            if full_rel not in seen:
+                seen.add(full_rel)
+                entries.append({"path": full_rel, "when": when})
+    return entries
 
 
 def _compute_disclosure_metrics(
@@ -2101,6 +2152,7 @@ def route_prompt(
         recommended_playbooks = [path for path in audit_playbooks if path.split("/", 1)[0] in companion_skills]
     else:
         recommended_playbooks = [] if is_trivial else _recommend_skill_playbooks(signal_text, companion_skills, primary_skill)
+    playbook_index = [] if is_trivial else _playbook_index(companion_skills, recommended_playbooks)
     disclosure_metrics = _compute_disclosure_metrics(companion_skills, always_on_ui, final_refs, is_trivial)
 
     denied_actions = ["load_test", "stress_test", "soak_test"] if is_code_review or is_load_test_denied else []
@@ -2126,6 +2178,7 @@ def route_prompt(
         "supporting_skills": supporting_skills,
         "risk_review_skills": risk_review_skills,
         "recommended_playbooks": recommended_playbooks,
+        "playbook_index": playbook_index,
         "activation_reason": activation_reason,
         "excluded_skills": excluded_records,
         "required_permissions": required_perms,
@@ -2168,6 +2221,7 @@ def route_prompt(
         "always_on_ui_skills": always_on_ui,
         "reference_modules": final_refs,
         "recommended_playbooks": recommended_playbooks,
+        "playbook_index": playbook_index,
         "excluded_skills": excluded_records,
         "disclosure_metrics": disclosure_metrics,
         "routing_decision": decision_record,

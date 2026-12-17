@@ -22,7 +22,7 @@ Trivial = a definition or single fact, a typo, or one obvious command: answer di
    0. Other: write your own
    </question>
    ```
-3. **LOAD:** open every selected `SKILL.md` and every matching reference with a real tool call BEFORE producing the deliverable. Knowing a skill's name or description is not loading it, and the rules summarised in this file never replace opening the skill. Any task that writes or edits UI files (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.css`, `.scss`, `.html`) MUST open `antislop-ui` first, even when the shell or router is unavailable.
+3. **LOAD:** open every selected `SKILL.md` and every matching reference with a real tool call BEFORE producing the deliverable. Check `playbook_index` in the route result too: it lists every other playbook of the selected skills, so a playbook the keyword match missed is still visible. Load each one the task needs, whole, and name any you leave out under Skipped with a reason. Knowing a skill's name or description is not loading it, and the rules summarised in this file never replace opening the skill. Any task that writes or edits UI files (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.css`, `.scss`, `.html`) MUST open `antislop-ui` first, even when the shell or router is unavailable.
 4. **RECEIPT:** end the reply with one line listing only what was really opened, naming every selected item you did not open:
    `Loaded: <skills|none> | References: <files|none> | Skipped: <name - reason|none>`
 
