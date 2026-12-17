@@ -1,0 +1,103 @@
+# Skill recall of the router, measured on each skill's own scenarios (2026-12-17)
+
+Router: `main` @ `fa7be55` (after `playbook_index` and `CROSS_SKILL_TOPICS`). Tool: `python evals/measure_skill_recall.py`.
+
+## Question
+When a prompt is a scenario from `<skill>/evaluations.md`, does `skill_router.py --route` load that skill? A skill that is
+not loaded cannot give its rules to the coding agent, so this is the recall that matters for the workflow.
+
+## Result
+| Measure | Value |
+|---|---|
+| Skills with at least one scenario | 61 of 65 (not measured: `shadow-email`, `shadow-illustration`, `shadow-seo`, `shadow-video`) |
+| Scenarios routed | 439, 0 errors |
+| Skill loaded (companion, always-on UI skill, or core orchestrator) | **271 of 439 (62%)** |
+| Skill loaded or at least named in `owner_candidates` or `retrieval_candidates` | 396 of 439 (90%) |
+| Skills at 100% loaded | **6 of 61** |
+
+**100% recall across the 65 skills is not true today and must not be claimed.**
+
+## Examples of real misses
+- `shadow-sec` scenario "CORS reflects `req.headers.origin` with credentials": companions `shadow-handover`, `shadow-auth`;
+  `shadow-sec` is not among the 11 `owner_candidates`.
+- `shadow-db` scenario "25 pods x 40 connections, PgBouncer": only `shadow-ops`.
+- `shadow-db` scenario "40P01 deadlock": `shadow-debug`, `shadow-test`.
+- `shadow-quality` scenario "`as User` and `catch (e: any)`": no companion at all.
+
+## How to read the numbers
+- Scenarios are the ground truth, so every row counts a scenario written for that skill. Some scenarios are negative cases
+  (the skill must not activate, or another skill is the right owner; for example `antislop-layoutmobile` for a headless CSV
+  script). Those lower the "loaded" column without being errors, and the share is not known. Use the numbers to compare
+  router versions, not as a pass or fail gate.
+- "Listed" is weak: `owner_candidates` holds only skill names (no descriptions), about 10 per prompt.
+- The measure does not say whether the loaded playbooks were the right ones. File level was measured separately on 8 prompts
+  (22 of 27 needed playbooks chosen before `playbook_index`); with the index every top-level playbook of a loaded skill is visible.
+
+## Per skill (sorted by loaded share, lowest first)
+| skill | scenarios | loaded | loaded or listed |
+|---|---:|---:|---:|
+| shadow-quality | 6 | 0 | 2 |
+| shadow-sec | 10 | 1 | 3 |
+| shadow-design | 8 | 1 | 7 |
+| shadow-refactor | 7 | 1 | 7 |
+| shadow-idds | 5 | 1 | 4 |
+| antislop | 4 | 1 | 3 |
+| shadow-marketing | 4 | 1 | 2 |
+| shadow-pentest | 4 | 1 | 2 |
+| shadow-architect | 7 | 2 | 5 |
+| shadow-compat | 7 | 2 | 6 |
+| shadow-resilience | 7 | 2 | 6 |
+| shadow-init | 9 | 3 | 8 |
+| shadow-accessibility | 8 | 3 | 7 |
+| shadow-data | 8 | 3 | 7 |
+| shadow-maintain | 8 | 3 | 6 |
+| shadow-plan | 8 | 3 | 5 |
+| shadow-privacy | 8 | 3 | 7 |
+| antislop-human | 5 | 2 | 5 |
+| antislop-copywriting | 7 | 3 | 5 |
+| shadow-ai-eng | 14 | 6 | 14 |
+| shadow-finops | 7 | 3 | 7 |
+| shadow-db | 8 | 4 | 8 |
+| shadow-prompt | 6 | 3 | 6 |
+| shadow-concurrency | 7 | 4 | 6 |
+| shadow-integrate | 7 | 4 | 6 |
+| antislop-code | 5 | 3 | 5 |
+| antislop-layoutmobile | 5 | 3 | 4 |
+| shadow-mobile | 5 | 3 | 5 |
+| shadow-discovery | 8 | 5 | 6 |
+| shadow-doc | 8 | 5 | 8 |
+| shadow-eval | 8 | 5 | 7 |
+| shadow-domain | 7 | 5 | 7 |
+| shadow-modernize | 7 | 5 | 7 |
+| shadow-perf | 7 | 5 | 7 |
+| shadow-release | 7 | 5 | 7 |
+| shadow-supplychain | 7 | 5 | 7 |
+| shadow-uat | 7 | 5 | 7 |
+| context7 | 4 | 3 | 4 |
+| shadow-test | 8 | 6 | 7 |
+| shadow-analytics | 13 | 10 | 12 |
+| handoff | 5 | 4 | 4 |
+| shadow-api | 10 | 8 | 10 |
+| modern-web-guidance | 6 | 5 | 6 |
+| shadow-bootstrap | 6 | 5 | 6 |
+| shadow-browser | 7 | 6 | 7 |
+| shadow-debug | 7 | 6 | 7 |
+| shadow-ea | 7 | 6 | 7 |
+| shadow-handover | 7 | 6 | 7 |
+| shadow-pmo | 7 | 6 | 7 |
+| shadow-realtime | 7 | 6 | 7 |
+| shadow-observe | 8 | 7 | 8 |
+| shadow-ops | 8 | 7 | 7 |
+| shadow-presales | 8 | 7 | 8 |
+| shadow-auth | 10 | 9 | 10 |
+| shadow-git | 10 | 9 | 10 |
+| antislop-ui | 4 | 4 | 4 |
+| shadow-cache | 7 | 7 | 7 |
+| shadow-frontend | 4 | 4 | 4 |
+| shadow-grc | 7 | 7 | 7 |
+| shadow-monarch | 12 | 12 | 12 |
+| shadow-search | 7 | 7 | 7 |
+
+## Using it
+Run the tool before and after any change to `skill_router.py`, then compare the totals and the rows of the touched skills.
+A change is an improvement only if the loaded total rises and no skill row falls.
