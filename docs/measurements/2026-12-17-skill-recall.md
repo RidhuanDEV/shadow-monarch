@@ -109,3 +109,9 @@ Loaded: **286 of 439 (65%)**, loaded or listed 407 (93%), skills at 100%: 8 of 6
 ## After batch 2 (vocabulary table for nine skills)
 
 Loaded: **315 of 439 (72%)**, loaded or listed 413 (94%), skills at 100%: 9 of 61. 29 scenarios gained, none lost, no companion removed. The table added a skill to 9 scenarios that belong to other skills; eight are relevant (toast and empty-state wording for `shadow-design`, thundering herd for `shadow-resilience`, an oversized Kafka cluster or event sourcing for `shadow-architect`, a legacy monolith for `shadow-refactor`). The ninth, `shadow-pentest` on a WebSocket reconnect storm, came from the word "DDoS" and was removed by requiring a test verb.
+
+## After batch 3 (vocabulary table for nine more lowest skills)
+
+Baseline after PR #11 (`MON-EVAL-09` added two `shadow-monarch` scenarios): 317 of 441 (72%), loaded or listed 415 (94%), skills at 100%: 9 of 61.
+After adding `CROSS_SKILL_TOPICS` entries for `shadow-init`, `shadow-accessibility`, `shadow-data`, `shadow-maintain`, `shadow-plan`, `shadow-privacy`, `antislop-human`, `antislop-copywriting` and `shadow-ai-eng`:
+Loaded: **355 of 441 (80%)**, loaded or listed 421 (95%), skills at 100%: **14 of 61**. 38 scenarios gained, none lost, no companion removed. `shadow-accessibility` 3/8 to 8/8, `shadow-data` 3/8 to 8/8, `shadow-privacy` 3/8 to 8/8, `antislop-human` 2/5 to 5/5, `shadow-ai-eng` 6/14 to 14/14, `shadow-maintain` 3/8 to 7/8, `shadow-plan` 3/8 to 6/8, `antislop-copywriting` 3/7 to 6/7, `shadow-init` 3/9 to 5/9. Six scenarios belonging to other skills gained a relevant companion (`shadow-ai-eng` on LLM cost/eval/privacy prompts, `shadow-data` on a migration-container leak check, `shadow-privacy` on customer NIK encryption and production-dump staging restore). Three initial false positives (`context window` on `handoff`, `10-year-old` on a PHP monolith, and incidental `Sprint 5` on a hotfix prompt) were tightened before merge.

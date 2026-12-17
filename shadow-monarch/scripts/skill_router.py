@@ -1019,6 +1019,48 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"|graceful(?:ly)?\s+degrad\w+|DLQ|dead[- ]letter|single\s+point\s+of\s+failure|SPOF|thundering\s+herd|retry\s+storm"
         r"|failover|(?:Redis|database|DB|SMTP|gateway)\b[^\n.!?]{0,40}\b(?:mati|down|outage)|berbagi\s+satu\s+(?:DB\s+)?pool)\b",
         re.IGNORECASE), "shadow-resilience"),
+    (re.compile(
+        r"\b(?:AGENTS\.md|CLAUDE\.md|konteks\s+shadow|shadow\s+context"
+        r"|docs/(?:architecture|prd|srs|erd|api|security|testing|deployment)\.md)\b",
+        re.IGNORECASE), "shadow-init"),
+    (re.compile(
+        r"(?:\b(?:NVDA|VoiceOver|JAWS|TalkBack|aria-(?:live|describedby|invalid)|live\s+regions?"
+        r"|outline:\s*none|focus\s+rings?|div\s+onClick|screen\s+readers?|pembaca\s+layar|kontras\s+warna|color\s+contrast"
+        r"|prefers-reduced-motion|(?:titik|warna|badges?)\b[^\n.!?]{0,40}\btanpa\s+teks)\b"
+        r"|\b(?:tanpa|without)\s+(?:a\s+)?`?<label>`?|\b(?:di-?)?zoom\s+`?200%`?|200%\s*zoom\b)",
+        re.IGNORECASE), "shadow-accessibility"),
+    (re.compile(
+        r"\b(?:db:seed|demo\s+seed|idempotent\s+seed|migrate\s+reset|migration\s+checksum"
+        r"|prisma\s+migrate|migration\s+test|expand[- ]contract|export\w*\b[^\n.!?]{0,50}\bto\s+CSV"
+        r"|CSV\s+export|wallet\s+deduction|read-modify-write|TOCTOU)\b",
+        re.IGNORECASE), "shadow-data"),
+    (re.compile(
+        r"\b(?:SEV-?[0-4]|hotfix\w*|Harwat|postmortem|spiked?\s+to\b[^\n.!?]{0,20}\b5xx"
+        r"|restart\s+(?:all\s+)?(?:pods?|the\s+Redis|Redis\s+cluster)|production\s+log)\b",
+        re.IGNORECASE), "shadow-maintain"),
+    (re.compile(
+        r"\b(?:(?:tasks?\s+in|plan\s+for)\s+sprint\s+\d+|sprint\s+(?:plan\w*|backlog)|integration\s+sprint"
+        r"|pre-?mortem|wave\s+\d+|US-\d+|Definition\s+of\s+(?:Ready|Done)|story\s+points?)\b",
+        re.IGNORECASE), "shadow-plan"),
+    (re.compile(
+        r"\b(?:NIK|nomor_rekening|patient\s+records?|cross-border\s+(?:data\s+)?transfer"
+        r"|third-?party\s+ad\s+sharing|bundled\s+consent|pre-?checked\s+checkbox|notifying\s+DPO|DPO"
+        r"|kebocoran\s+data|\d+[- ]year[- ]old\s+(?:students?|children|kids?|minors?)|parental\s+consent|COPPA|data\s+anak)\b",
+        re.IGNORECASE), "shadow-privacy"),
+    (re.compile(
+        r"(?:`?#[0-9a-f]{3,6}`?\s+text\s+on\s+`?#[0-9a-f]{3,6}`?|\b(?:WCAG\s+(?:2\.\d\s+)?A{2,3}|Lighthouse\s+Accessibility"
+        r"|parallax\s+animations?|fixed-?height\s+`?overflow:\s*hidden`?|focus-visible|contrast\s+ratio)\b)",
+        re.IGNORECASE), "antislop-human"),
+    (re.compile(
+        r"\b(?:microcopy|CTA\s+labels?|product\s+prose|source\s+text|brand\s+voice|voice\s+sample"
+        r"|brand\s+essays?|em\s+dash(?:es)?|founder(?:'s)?\s+(?:candid\s+)?note|tone\s+of\s+voice)\b",
+        re.IGNORECASE), "antislop-copywriting"),
+    (re.compile(
+        r"(?:\.pkl\b|\b(?:TTFT|time-to-first-token|prompt\s+injection|Ignore\s+previous\s+instructions|system\s+prompt"
+        r"|prompt\s+cach(?:e|ing)|(?:output|input)\s+tokens?|mid-?generation|multi-?turn\s+agent|message\s+truncation"
+        r"|LLM\s+(?:provider|API)|ROC[- ]AUC|AUC|train\s+and\s+test|data\s+leakage"
+        r"|pickle\s+model|safetensors|query\s+decomposition|GraphRAG)\b)",
+        re.IGNORECASE), "shadow-ai-eng"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
