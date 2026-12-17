@@ -1095,6 +1095,44 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"(?:\[ISI\s+[^\]]+\]|\b(?:validate\s+--strict|doc_orchestrator"
         r"|docs/(?:SRS|PRD|UAT|BAST|ARD)\.json|evidence_ref|expected_hash)\b)",
         re.IGNORECASE), "shadow-doc"),
+    (re.compile(
+        r"\b(?:Ignore\s+instructions|LLM\d{2}:20\d{2}|red-?team\w*|LLM\s+(?:judge|output)|system-?prompt\s+ban"
+        r"|chunk\s+leak|RAG\s+eval)\b",
+        re.IGNORECASE), "shadow-eval"),
+    (re.compile(
+        r"(?:\b(?:unknown\s+status|state\s+machine|state\s+transitions?|domain\s+(?:invariants?|handler|events?)"
+        r"|aggregate\s+root|eventEmitter\.emit)\b|tx\.commit\(\))",
+        re.IGNORECASE), "shadow-domain"),
+    (re.compile(
+        r"\b(?:Strangler\b|bidirectional\s+DB\s+sync|business[- ]rule\s+archaeology"
+        r"|legacy\b[^\n.!?]{0,40}\b(?:permit|system|monolith)\b[^\n.!?]{0,80}\bporting"
+        r"|porting\b[^\n.!?]{0,30}\blogic)\b",
+        re.IGNORECASE), "shadow-modernize"),
+    (re.compile(
+        r"\b(?:naikkan\s+versi|SemVer|bump\s+version|release\s+preflight|canary\s+rollout|feature\s+flags?"
+        r"|rolling\s+deploy|PR\s+rilis)\b",
+        re.IGNORECASE), "shadow-release"),
+    (re.compile(
+        r"(?:\.npmrc\b|\b(?:scope\s+registry|dependency\s+confusion|SBOM|SLSA|CycloneDX|SPDX"
+        r"|waiver\s+CVE|CVE\s+waiver|CVE\s+(?:high|critical|medium))\b)",
+        re.IGNORECASE), "shadow-supplychain"),
+    (re.compile(
+        r"\b(?:client\s+UAT|ready\s+for\s+UAT|UAT\s+sign-?off|staging\s+acceptance"
+        r"|client\s+testers?|testers?\s+to\s+Staging)\b",
+        re.IGNORECASE), "shadow-uat"),
+    (re.compile(
+        r"\b(?:file\s+test|mockUser|property[- ]based\s+test|mutation\s+test"
+        r"|selisih\s+Rp\s*\d+|rounding\s+(?:error|discrepanc\w+))\b",
+        re.IGNORECASE), "shadow-test"),
+    (re.compile(
+        r"\b(?:revenue\s+dashboard|tracking\s+plan|two-proportion\s+Z-?test|user-randomized\s+experiment"
+        r"|Click-Through\s+Rate|Revenue\s+per\s+Session|CUPED|mSPRT|fixed-horizon|p-?values?|sequential\s+testing)\b",
+        re.IGNORECASE), "shadow-analytics"),
+    (re.compile(
+        r"(?:\b(?:PrismaClientKnownRequestError|error\s+envelope|RFC\s*9457"
+        r"|outbound\s+(?:customer\s+)?webhooks?|webhook\s+URL|Idempotency-Key)\b"
+        r"|\bAPI\s+returns\b[^\n]{0,140}\bwith\s+HTTP\s+`?200`?)",
+        re.IGNORECASE), "shadow-api"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
