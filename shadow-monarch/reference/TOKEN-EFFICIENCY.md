@@ -90,11 +90,18 @@ Rules:
 `skill_router.py --route` adds `recommended_sections` next to `recommended_playbooks`: entries of
 `{path, heading, start_line, end_line, score}` for the parts of a playbook that match the request.
 
-- Read these sections **first**, with `Read` and `offset`/`limit`, before the rest of the playbook.
+- Read these sections **first**, with `Read` and `offset`/`limit`, and then the rest of the playbook. **Never read the
+  sections only**: the A/B test below shows that loses required rules.
 - `recommended_playbooks` stays authoritative. A playbook with no entry in `recommended_sections` has no section that
   scored high enough, so read it whole.
 - A section is a hint, not a boundary: still read neighbouring headings or cross-references when the task touches them.
 - Matching is by words in headings (weight 2) and body (weight 1) with a minimum score of 2, so a single heading word can
   select a section that only looks relevant. Check the heading against the task before relying on it.
 - Measured on `evals/activation/cases.json` with `python evals/measure_section_output.py`: 6,091 playbook lines before,
-  1,522 after (a size measurement, not an answer-quality measurement).
+  1,522 after. That is the size of the sections, not a safe reading budget.
+- **A/B result (8 tasks, whole playbooks vs sections only):** whole playbooks applied 92 of 92 required rules; sections
+  only applied 79 of 92 and matched on 2 of 8 tasks (a pass needed 7). The lost rules sat in headings that share no word
+  with the request: mostly `Technical Principles & Constraints`, `Failure Modes`, and the short rule lists of vendor
+  playbooks. Four of the eight tasks lost two or more rules, so the result does not rest on the single-rule cases. Limits:
+  one answer per condition per task, Sonnet only, and the checklist was written from the same playbooks, so treat the
+  counts as indicative.
