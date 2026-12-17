@@ -1,7 +1,8 @@
 """Skill-level recall of `skill_router.py --route` on each skill's own evaluation scenarios.
 
 Ground truth: a scenario in `<skill>/evaluations.md` is a task that skill is meant to handle, so the skill should be
-loaded for it. Scenarios are read from table rows (`| **ID-EVAL-NN** | prompt | ...`) and from quoted italic prompts.
+loaded for it. Scenarios are read from table rows (`| **ID-EVAL-NN** | prompt | ...` or `| ID-EVAL-NN | prompt | ...`),
+`- **Prompt:** "..."` bullets, and quoted italic prompts.
 Known limit: some scenarios are negative cases (the skill must NOT activate, or another skill is the right owner), so
 the numbers are a baseline for comparing router versions, not a pass/fail gate.
 
@@ -22,7 +23,8 @@ import sys
 
 REPO = Path(__file__).resolve().parents[1]
 ROUTER = REPO / "shadow-monarch" / "scripts" / "skill_router.py"
-ROW = re.compile(r"^\|\s*\*\*([A-Z0-9_-]*EVAL[A-Z0-9_-]*)\*\*\s*\|(.+)$")
+ROW = re.compile(r"^\|\s*(?:\*\*)?([A-Z0-9_-]*EVAL[A-Z0-9_-]*)(?:\*\*)?\s*\|(.+)$")
+BULLET_PROMPT = re.compile(r'^\s*-\s*\*\*Prompt:\*\*\s*"([^"\n]{12,400})"\s*$')
 QUOTED = re.compile(r'\*"([^"\n]{12,400})"\*')
 
 
@@ -39,6 +41,9 @@ def scenarios() -> list[tuple[str, str]]:
                 cells = [cell.strip() for cell in match.group(2).split("|")]
                 if cells and len(cells[0]) >= 12:
                     candidates.append(re.sub(r'^\*?"|"\*?$', "", cells[0]).strip())
+            bullet = BULLET_PROMPT.match(line)
+            if bullet:
+                candidates.append(bullet.group(1).strip())
         candidates += [m.group(1) for m in QUOTED.finditer(text)]
         for prompt in candidates:
             if (skill, prompt) not in seen:
