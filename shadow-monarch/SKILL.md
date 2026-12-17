@@ -30,6 +30,8 @@ The [Mandatory Route Protocol](GLOBAL.md) applies to every non-trivial task: rou
 
 Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (no numeric limit: load every skill, reference and playbook listed). Trivial questions load nothing. Re-route when scope or phase changes.
 
+The keyword match can miss a playbook the task needs, so also read `playbook_index`: every other playbook of the selected skills with when to load it. Load each one the task needs and name any you leave out under `Skipped` with a reason. A skill the router did not select can still apply: choose by meaning from the skill index below. Read each chosen playbook whole; never read part of one to save context.
+
 ## Work protocol
 
 Skill commands such as `python "shadow-auth/scripts/..."` name paths inside the skills folder. From a user's project, prefix the script with the folder that holds the skills and keep data paths (`--repo .`, input files) relative to the project.
