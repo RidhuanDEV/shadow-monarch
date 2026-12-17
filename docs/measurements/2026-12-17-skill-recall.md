@@ -130,3 +130,7 @@ Loaded: **399 of 441 (90%)**, loaded or listed 426 (97%), skills at 100%: **30 o
 
 After adding `CROSS_SKILL_TOPICS` entries for `shadow-bootstrap`, `shadow-browser`, `shadow-debug`, `shadow-ea`, `shadow-handover`, `shadow-pmo`, `shadow-realtime`, `shadow-observe`, `shadow-presales`, `shadow-ops` and `shadow-git`:
 Loaded: **410 of 441 (93%)**, loaded or listed 427 (97%), skills at 100%: **41 of 61**. 11 scenarios gained, none lost, no companion removed, and 0 companions added to other skills' scenarios. All eleven touched skills reached 100% (`shadow-bootstrap` 5/6 to 6/6, `shadow-browser` 6/7 to 7/7, `shadow-debug` 6/7 to 7/7, `shadow-ea` 6/7 to 7/7, `shadow-handover` 6/7 to 7/7, `shadow-pmo` 6/7 to 7/7, `shadow-realtime` 6/7 to 7/7, `shadow-observe` 7/8 to 8/8, `shadow-presales` 7/8 to 8/8, `shadow-ops` 7/8 to 8/8, `shadow-git` 9/10 to 10/10).
+
+## After parser update (all 65 of 65 skills measured)
+
+`evals/measure_skill_recall.py` now also parses unbolded `EVAL` table rows (`shadow-illustration`, `shadow-video`) and `- **Prompt:** "..."` bullet items (`shadow-email`, `shadow-seo`), measuring all 65 of 65 skills with zero unmeasured skills (+23 scenarios, 464 total; zero change to the existing 61 skills' 441 scenarios). Baseline before batch 7: **426 of 464 (92%)** loaded (`shadow-illustration` 3/3, `shadow-seo` 7/8, `shadow-email` 5/9, `shadow-video` 1/3), loaded or listed **450 of 464 (97%)**, skills at 100%: **42 of 65**.
