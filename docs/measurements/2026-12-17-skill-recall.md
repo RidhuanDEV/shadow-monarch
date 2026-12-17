@@ -125,3 +125,8 @@ Loaded: **379 of 441 (86%)**, loaded or listed 423 (96%), skills at 100%: **21 o
 
 After adding `CROSS_SKILL_TOPICS` entries for `shadow-eval`, `shadow-domain`, `shadow-modernize`, `shadow-release`, `shadow-supplychain`, `shadow-uat`, `shadow-test`, `shadow-analytics` and `shadow-api`:
 Loaded: **399 of 441 (90%)**, loaded or listed 426 (97%), skills at 100%: **30 of 61**. 20 scenarios gained, none lost, no companion removed, and 0 companions added to other skills' scenarios. All nine touched skills reached 100% (`shadow-eval` 5/8 to 8/8, `shadow-domain` 5/7 to 7/7, `shadow-modernize` 5/7 to 7/7, `shadow-release` 5/7 to 7/7, `shadow-supplychain` 5/7 to 7/7, `shadow-uat` 5/7 to 7/7, `shadow-test` 6/8 to 8/8, `shadow-analytics` 10/13 to 13/13, `shadow-api` 8/10 to 10/10).
+
+## After batch 6 (vocabulary table for eleven remaining single-miss skills)
+
+After adding `CROSS_SKILL_TOPICS` entries for `shadow-bootstrap`, `shadow-browser`, `shadow-debug`, `shadow-ea`, `shadow-handover`, `shadow-pmo`, `shadow-realtime`, `shadow-observe`, `shadow-presales`, `shadow-ops` and `shadow-git`:
+Loaded: **410 of 441 (93%)**, loaded or listed 427 (97%), skills at 100%: **41 of 61**. 11 scenarios gained, none lost, no companion removed, and 0 companions added to other skills' scenarios. All eleven touched skills reached 100% (`shadow-bootstrap` 5/6 to 6/6, `shadow-browser` 6/7 to 7/7, `shadow-debug` 6/7 to 7/7, `shadow-ea` 6/7 to 7/7, `shadow-handover` 6/7 to 7/7, `shadow-pmo` 6/7 to 7/7, `shadow-realtime` 6/7 to 7/7, `shadow-observe` 7/8 to 8/8, `shadow-presales` 7/8 to 8/8, `shadow-ops` 7/8 to 8/8, `shadow-git` 9/10 to 10/10).
