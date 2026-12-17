@@ -120,3 +120,8 @@ Loaded: **355 of 441 (80%)**, loaded or listed 421 (95%), skills at 100%: **14 o
 
 After adding `CROSS_SKILL_TOPICS` entries for `shadow-finops`, `shadow-db`, `shadow-prompt`, `shadow-concurrency`, `shadow-integrate`, `antislop-code`, `antislop-layoutmobile`, `shadow-mobile` and `shadow-doc`:
 Loaded: **379 of 441 (86%)**, loaded or listed 423 (96%), skills at 100%: **21 of 61**. 24 scenarios gained, none lost, no companion removed. `shadow-finops` 3/7 to 7/7, `shadow-db` 4/8 to 8/8, `shadow-concurrency` 4/7 to 7/7, `shadow-integrate` 4/7 to 7/7, `antislop-code` 3/5 to 5/5, `shadow-mobile` 3/5 to 5/5, `shadow-doc` 5/8 to 8/8, `shadow-prompt` 3/6 to 5/6, `antislop-layoutmobile` 3/5 to 4/5. Three scenarios belonging to other skills gained a relevant companion (`shadow-db` on a deadlock transfer bug and raw-SQL LLM `DROP TABLE` prompt; `shadow-finops` on a 5-year TCO omitting cloud egress).
+
+## After batch 5 (vocabulary table for nine more skills)
+
+After adding `CROSS_SKILL_TOPICS` entries for `shadow-eval`, `shadow-domain`, `shadow-modernize`, `shadow-release`, `shadow-supplychain`, `shadow-uat`, `shadow-test`, `shadow-analytics` and `shadow-api`:
+Loaded: **399 of 441 (90%)**, loaded or listed 426 (97%), skills at 100%: **30 of 61**. 20 scenarios gained, none lost, no companion removed, and 0 companions added to other skills' scenarios. All nine touched skills reached 100% (`shadow-eval` 5/8 to 8/8, `shadow-domain` 5/7 to 7/7, `shadow-modernize` 5/7 to 7/7, `shadow-release` 5/7 to 7/7, `shadow-supplychain` 5/7 to 7/7, `shadow-uat` 5/7 to 7/7, `shadow-test` 6/8 to 8/8, `shadow-analytics` 10/13 to 13/13, `shadow-api` 8/10 to 10/10).
