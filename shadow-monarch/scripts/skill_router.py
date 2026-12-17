@@ -1428,6 +1428,57 @@ def _recommend_skill_playbooks(
     return selected
 
 
+PLAYBOOK_HEADING_RE = re.compile(r"^#{1,3}\s+(\S.*?)\s*#*\s*$")
+PLAYBOOK_FENCE_RE = re.compile(r"^\s*(?:```|~~~)")
+SECTION_MIN_SCORE = 2
+
+
+def _playbook_sections(text: str) -> list[tuple[str, int, int, set[str], set[str]]]:
+    """Split a playbook at `#`..`###` headings outside code fences: (heading, start, end, heading tokens, body tokens).
+    Lines are 1-based and inclusive, so they feed Read offset/limit directly."""
+    lines = text.splitlines()
+    starts: list[tuple[int, str]] = []
+    in_fence = False
+    for number, line in enumerate(lines, start=1):
+        if PLAYBOOK_FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        heading = None if in_fence else PLAYBOOK_HEADING_RE.match(line)
+        if heading:
+            starts.append((number, heading.group(1)))
+    sections = []
+    for index, (start, heading) in enumerate(starts):
+        end = starts[index + 1][0] - 1 if index + 1 < len(starts) else len(lines)
+        sections.append((
+            heading, start, end,
+            _tokenize_keywords(heading),
+            _tokenize_keywords("\n".join(lines[start:end])),
+        ))
+    return sections
+
+
+def _recommend_playbook_sections(
+    prompt: str,
+    playbooks: list[str],
+    repo_root: Path = REPO_ROOT,
+) -> list[dict[str, Any]]:
+    """Point at the sections of each recommended playbook that the request matches, so an agent can Read them
+    with offset/limit. A heading hit counts double. A playbook with no section above the threshold yields no
+    entry: its whole file stays in `recommended_playbooks`."""
+    prompt_tokens = _tokenize_keywords(prompt)
+    found: list[dict[str, Any]] = []
+    for rel in playbooks:
+        playbook = repo_root / rel
+        if not playbook.is_file():
+            continue
+        text = playbook.read_text(encoding="utf-8", errors="ignore")
+        for heading, start, end, heading_tokens, body_tokens in _playbook_sections(text):
+            score = 2 * len(prompt_tokens & heading_tokens) + len((prompt_tokens & body_tokens) - heading_tokens)
+            if score >= SECTION_MIN_SCORE:
+                found.append({"path": rel, "heading": heading, "start_line": start, "end_line": end, "score": score})
+    return found
+
+
 def _compute_disclosure_metrics(
     companion_skills: list[str],
     always_on_ui: list[str],
@@ -2101,6 +2152,7 @@ def route_prompt(
         recommended_playbooks = [path for path in audit_playbooks if path.split("/", 1)[0] in companion_skills]
     else:
         recommended_playbooks = [] if is_trivial else _recommend_skill_playbooks(signal_text, companion_skills, primary_skill)
+    recommended_sections = _recommend_playbook_sections(signal_text, recommended_playbooks)
     disclosure_metrics = _compute_disclosure_metrics(companion_skills, always_on_ui, final_refs, is_trivial)
 
     denied_actions = ["load_test", "stress_test", "soak_test"] if is_code_review or is_load_test_denied else []
@@ -2126,6 +2178,7 @@ def route_prompt(
         "supporting_skills": supporting_skills,
         "risk_review_skills": risk_review_skills,
         "recommended_playbooks": recommended_playbooks,
+        "recommended_sections": recommended_sections,
         "activation_reason": activation_reason,
         "excluded_skills": excluded_records,
         "required_permissions": required_perms,
@@ -2168,6 +2221,7 @@ def route_prompt(
         "always_on_ui_skills": always_on_ui,
         "reference_modules": final_refs,
         "recommended_playbooks": recommended_playbooks,
+        "recommended_sections": recommended_sections,
         "excluded_skills": excluded_records,
         "disclosure_metrics": disclosure_metrics,
         "routing_decision": decision_record,

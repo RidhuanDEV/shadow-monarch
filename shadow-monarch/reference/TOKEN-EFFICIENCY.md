@@ -84,3 +84,17 @@ Rules:
 - When a result reports `truncated`, `bodyTruncated`, `cellsTruncated` or `listTotals`, say so in the conclusion; a cut list is
   not evidence that the rest is absent.
 - Never paste a saved full body or schema back into chat; cite the file and the lines that matter.
+
+## 8. Router Sections (Reference Read Order)
+
+`skill_router.py --route` adds `recommended_sections` next to `recommended_playbooks`: entries of
+`{path, heading, start_line, end_line, score}` for the parts of a playbook that match the request.
+
+- Read these sections **first**, with `Read` and `offset`/`limit`, before the rest of the playbook.
+- `recommended_playbooks` stays authoritative. A playbook with no entry in `recommended_sections` has no section that
+  scored high enough, so read it whole.
+- A section is a hint, not a boundary: still read neighbouring headings or cross-references when the task touches them.
+- Matching is by words in headings (weight 2) and body (weight 1) with a minimum score of 2, so a single heading word can
+  select a section that only looks relevant. Check the heading against the task before relying on it.
+- Measured on `evals/activation/cases.json` with `python evals/measure_section_output.py`: 6,091 playbook lines before,
+  1,522 after (a size measurement, not an answer-quality measurement).
