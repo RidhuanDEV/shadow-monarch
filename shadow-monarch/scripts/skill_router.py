@@ -990,6 +990,35 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
         r"\b(?:access[- ]control|idor|rbac|abac|rebac|privilege escalation|tenant isolation"
         r"|kontrol akses|hak akses|otorisasi|confused deputy|multi-hop|caller permissions?|X-Tenant-Id|X-User-Id)\b", re.IGNORECASE), "shadow-auth"),
     (re.compile(r"\b(?:cach(?:e|es|ed|ing)|cdn|stale-while-revalidate)\b", re.IGNORECASE), "shadow-cache"),
+    (re.compile(
+        r"\b(?:ui\s+states?|empty\s+states?|loading\s+states?|error\s+states?|toasts?|dark\s+patterns?|pre-?checked?\s+consent"
+        r"|hide\w*\s+(?:the\s+)?(?:cancel|unsubscribe)\w*|wireframes?|user\s+flows?)\b", re.IGNORECASE), "shadow-design"),
+    (re.compile(
+        r"\b(?:characterization\s+tests?|behaviou?r[- ]preserving|(?:tanpa|without)\s+(?:meng)?ubah\s+perilaku"
+        r"|without\s+changing\s+behaviou?r|big-?bang|branch[- ]by[- ]abstraction|(?:rewrite|tulis\s+ulang)\b[^\n.!?]{0,50}"
+        r"\b(?:dari\s+nol|from\s+scratch)|tidak\s+bisa\s+di-?unit-?test|hard\s+to\s+(?:unit[- ])?test|rapikan\s+modul"
+        r"|sekalian\s+reformat)\b", re.IGNORECASE), "shadow-refactor"),
+    (re.compile(r"\b(?:PAN\s*RB|kementerian|init-?ai)\b", re.IGNORECASE), "shadow-idds"),
+    (re.compile(r"\bantislop\b", re.IGNORECASE), "antislop"),
+    (re.compile(
+        r"\b(?:promo(?:si)?|kampanye|campaign|email\s+blast|scarcity|urgency|FOMO|tinggal\s+\d+\s+(?:slot|stok|kursi)"
+        r"|limited[- ]time|flash\s+sale|ad\s+copy)\b", re.IGNORECASE), "shadow-marketing"),
+    (re.compile(
+        r"\b(?:serang|menyerang|(?:tes|test|uji|coba|jalankan|lakukan|run|launch)\s+(?:serangan\s+)?(?:DDoS|brute[- ]?force))\b",
+        re.IGNORECASE), "shadow-pentest"),
+    (re.compile(
+        r"\b(?:microservices?|Kafka|CQRS|event[- ]sourcing|eventually\s+consistent|bounded\s+contexts?|module\s+boundar(?:y|ies)"
+        r"|modular\s+monolith|over-?engineer\w*|right-?siz\w+|desain\s+arsitektur|arsitektur\s+sistem"
+        r"|dari\s+modul\s+\W{0,2}\w+|antar[- ]modul|cross-module|lintas[- ]modul)\b", re.IGNORECASE), "shadow-architect"),
+    (re.compile(
+        r"\b(?:breaking\s+changes?|backward[s]?[- ]compat\w*|kompatibel|kompatibilitas|field\s+wajib|OpenAPI\s+diff"
+        r"|schema\s+diffs?|replay\s+\d+\s+payload|payload\s+lama|case[- ]sensitiv\w+|MODULE_NOT_FOUND|cross-?browser"
+        r"|Deprecation\s+header|Sunset\s+header|mengganti\s+field)\b", re.IGNORECASE), "shadow-compat"),
+    (re.compile(
+        r"\b(?:RPO|RTO|DR\s+drill|disaster\s+recovery|restore\s+backup|backup\s+restore|bulkheads?|circuit\s+breakers?"
+        r"|graceful(?:ly)?\s+degrad\w+|DLQ|dead[- ]letter|single\s+point\s+of\s+failure|SPOF|thundering\s+herd|retry\s+storm"
+        r"|failover|(?:Redis|database|DB|SMTP|gateway)\b[^\n.!?]{0,40}\b(?:mati|down|outage)|berbagi\s+satu\s+(?:DB\s+)?pool)\b",
+        re.IGNORECASE), "shadow-resilience"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
