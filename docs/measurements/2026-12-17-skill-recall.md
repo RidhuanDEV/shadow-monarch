@@ -147,3 +147,16 @@ Confirmed the PR #9 legacy-MVC review judgment (`QUALITY-EVAL-06`): a read-only 
 - Fixed `NON_UI_HOMOGRAPH_RE` in `skill_router.py` so negated UI phrases (`zero UI files`, `no UI`, `tanpa UI`) do not trigger `antislop` / UI filters, bringing negative refusal to **10/10 (100.0%)**.
 - Added Batch 8 vocabulary to `CROSS_SKILL_TOPICS` for the remaining 10 clean positive misses (`context7`, `shadow-architect`, `shadow-design`, `shadow-init`, `shadow-pentest`).
 - Result on all 455 clean scenarios (65 of 65 skills, 0 unmeasured, 0 errors): **positive recall 442/445 (99.3%)**, **negative refusal 10/10 (100.0%)**, **combined correctness 452/455 (99.3%)**, **raw loaded 442/455 (97.1%)**, **skills at 100% correctness: 62 of 65** (52 of 65 raw loaded). Only 3 context-dependent/evaluator fragments remain unloaded (`IDDS-EVAL-03`, `INIT-EVAL-06`, `PROMPT-EVAL-06`); forcing generic keywords (`Laravel Blade`, `docker-compose`) was intentionally avoided to preserve precision. One relevant companion was added to another skill's scenario (`shadow-architect` on `shadow-presales` `50,000 DAU` sizing).
+
+## Fresh-prompt check (2026-12-19): the benchmark does not generalize by itself
+
+The 99.3% positive recall is measured on the same scenarios that the vocabulary was tuned on. Prompts written for this check (not from any `evaluations.md`) gave a different picture:
+
+| Check | Router before batch 3 (`2c6621b`) | `main` (`db6a9c5`) |
+|---|---:|---:|
+| Expected skill loaded, 56 fresh prompts for the skills tuned in batches 3 to 8 | 50 of 56 | 50 of 56 |
+| Mean companions on 20 ordinary prompts | 2.10 | 2.10 |
+
+So batches 3 to 8 raised the benchmark without improving clear prompts and without over-loading. A second set of 10 target prompts for `shadow-sec`, `shadow-ai-eng`, `shadow-pentest` and `antislop-copywriting` loaded the right skill for only 2; after the entries in this change it is 10 of 10, and 6 of 6 guard prompts still pass. That second set informed the patterns, so it is no longer held out, and neither is the first. A claim about unseen prompts needs a set written after the last tuning.
+
+Known and not changed here: `Add a secret santa page for the team party.` loads `shadow-sec` on `main` already (an existing rule on the word `secret`).
