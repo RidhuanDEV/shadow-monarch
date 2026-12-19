@@ -21,6 +21,25 @@ Auto-detected from `.env` / DSN: **PostgreSQL** (Supabase/Neon/TimescaleDB/Cockr
 3. **Measure First (`EXPLAIN (ANALYZE, BUFFERS)`):** Order composite B-tree columns `Equality (tenant_id first) -> Sort -> Range`, keep predicates SARGable, and verify InitPlan caching **`(SELECT auth.uid())`** + **`SET search_path = ''`** on `SECURITY DEFINER` functions.
 4. **Pooling, Autovacuum & Replicas:** Multiplex pods via `PgBouncer` (`pool_mode = transaction` + **`SET LOCAL`** for tenant context — never session `SET`), tune per-table autovacuum on high-churn queues, and pin read-after-write queries to primary.
 
+## Habits to drop
+
+Each row is a default that looks reasonable and fails. The last column opens the module with the evidence and the code.
+
+| Default habit | Do this instead | Open |
+| :--- | :--- | :--- |
+| Money as `FLOAT`/`DOUBLE`, comma-separated IDs in a `TEXT` column, or no `FOREIGN KEY` | Use normalized relations, `BIGINT`/`NUMERIC` money, `CHECK` constraints and indexed `FOREIGN KEY`s inside the database | [01](references/01-relational-design-and-integrity-invariants.md) |
+| `JSONB` as a dumping ground for `orders`, `line_items` and `payments` | Keep core entities in relational columns; use `JSONB` with an explicit `schema_version` only for sparse or polymorphic metadata | [01](references/01-relational-design-and-integrity-invariants.md) |
+| An external HTTP call to Stripe or Midtrans between `BEGIN;` and `COMMIT;` | Commit a `PENDING` row plus an outbox row in under 10ms, make the call outside any transaction, then finalize in a second short transaction | [02](references/02-transactions-isolation-and-lock-diagnostics.md) |
+| `SERIALIZABLE` transactions with no retry | Retry with bounded exponential jitter (`<= 3–5` attempts) on `40001` (serialization failure) and `40P01` (deadlock) | [02](references/02-transactions-isolation-and-lock-diagnostics.md) |
+| Twelve single-column indexes, one per column | Consolidate into 3–5 composite or partial indexes checked against the slowest queries in `pg_stat_statements` | [03](references/03-query-explain-and-indexing-strategy.md) |
+| `CREATE INDEX` inside the ORM migration transaction | Turn transaction wrapping off for `CREATE INDEX CONCURRENTLY` migrations, and check `pg_index.indisvalid` if a concurrent build fails | [03](references/03-query-explain-and-indexing-strategy.md) |
+| The web app connecting as the `postgres` superuser, or as a table owner without `FORCE ROW LEVEL SECURITY` | Run the app as a dedicated `NOBYPASSRLS` role (`app_runtime`) and test RLS with `SET LOCAL ROLE app_runtime` | [04](references/04-postgres-rls-and-security-definer.md) |
+| A correlated subquery in an RLS `USING` clause with no cached helper and no index | Index every policy and join key, and confirm `InitPlan` and `Index Scan` in `EXPLAIN (ANALYZE, BUFFERS)` | [04](references/04-postgres-rls-and-security-definer.md) |
+| Fixing `too many clients` by raising `max_connections = 3000` | Keep `max_connections` modest (`100–300`) and multiplex clients through `PgBouncer` in `transaction` mode | [05](references/05-connection-pooling-partitioning-and-replicas.md) |
+| Creating next month's partition by hand | Automate it with `pg_partman` or a scheduled job three months ahead, keep a `DEFAULT` partition, and alert when fewer than two future partitions exist | [05](references/05-connection-pooling-partitioning-and-replicas.md) |
+| Calling generated `docs/db/etl/*.sql` or `.ktr` files a working ETL | Label them `DRAFT` until syntax, restart and checksum reconciliation have run with an observed `PASS` | [06](references/06-backup-pitr-schema-diff-and-dw-etl.md) |
+| Leaving an ephemeral Postgres test container running after a check | Start it with `--rm --label shadow.ephemeral=true` and tear it down in `try/finally` | [06](references/06-backup-pitr-schema-diff-and-dw-etl.md) |
+
 ## 3. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, read-only SQL analysis) before claiming `VERIFIED-LOCAL`:
