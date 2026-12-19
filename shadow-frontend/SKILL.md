@@ -49,6 +49,31 @@ Feature code uses the project's UI components. It does not render raw `<button>`
 
 Recorded exceptions: the file picker (`<input type="file">`) and video player controls (`<video controls>`). Anything else needs a `ui-native-ok: <reason>` comment that a reviewer accepts.
 
+## Habits to drop
+
+Each row is a default that looks reasonable and fails. The last column opens the module with the evidence and the code.
+
+| Default habit | Do this instead | Open |
+| :--- | :--- | :--- |
+| A raw `<button>` or `<input>` in feature code | Use `Button` or `IconButton`, and `TextField`, `NumberField` or `Textarea`; native elements belong inside the primitive folder | [01](references/01-component-contract-and-exceptions.md) |
+| A raw `<select>` or `<dialog>`, or `alert()`, `confirm()` and `prompt()` | Use `Select` or `Combobox`, `Dialog` or `Drawer`, and `Toast`, `ConfirmDialog` or a form in a `Dialog` | [01](references/01-component-contract-and-exceptions.md) |
+| A clickable `div` in place of a control | Keep a real element inside the primitive (a `Button` renders a real `<button>`) so keyboard, focus, form submission and screen-reader behavior stay | [01](references/01-component-contract-and-exceptions.md) |
+| Replacing the file picker with a custom widget | Keep `<input type="file">`, hide it visually and trigger it from a themed button | [01](references/01-component-contract-and-exceptions.md) |
+| A new native exception with no stated reason | Write the reason at the line as a `ui-native-ok:` comment that a reviewer accepts | [01](references/01-component-contract-and-exceptions.md) |
+| Rewriting the whole application to remove raw controls | Report the violations first and migrate only the screens the task touches; primitives stay in `components/ui` | [01](references/01-component-contract-and-exceptions.md) |
+| A second client-side fetch layer for data the Inertia controller can send | Let the controller own data and authorization, type page props from the real controller output, and send only what the screen shows; pages stay thin and compose `components/ui` | [04](references/04-inertia.md) |
+| An enabled submit button while an Inertia `useForm` request runs | Disable submit while `processing`, map `errors.<field>` to the field with `aria-describedby`, and keep server validation authoritative | [04](references/04-inertia.md) |
+| Treating `processing` as idempotency for a critical mutation | Add server-side idempotency, because `processing` only stops the same tab | [04](references/04-inertia.md) |
+| A deferred Inertia prop with no loading or failure state | Give `Inertia::defer()` props a loading and a failure state, and confirm the prop type exists in the installed major | [04](references/04-inertia.md) |
+| Boolean-soup props such as `isPrimary` plus `isDanger` | Model exclusive states as one union, for example a `variant` prop | [03](references/03-component-api-and-design-handoff.md) |
+| A growing list of `showX` props | Expose parts (`Card`, `Card.Title`, `Card.Actions`) or `children` | [03](references/03-component-api-and-design-handoff.md) |
+| Switching a component between controlled and uncontrolled at run time | Offer `value` + `onChange` for controlled use and `defaultValue` for uncontrolled use, and document which one | [03](references/03-component-api-and-design-handoff.md) |
+| Keying cached data by a bearer token | Key it by a non-secret subject identifier, tenant, permission revision, resource and normalized query parameters, with a fresh epoch at each login, logout, permission or tenant change | [08](references/08-client-identity-and-mutations.md) |
+| Publishing a response after the request was cancelled | Check the captured epoch and request identity again before publishing (see `canPublish`), because cancellation alone can race a completed response | [08](references/08-client-identity-and-mutations.md) |
+| Resubmitting a write after a timeout or disconnect | Mark it `outcome_unknown`, keep the draft private in its scope, and reconcile through a status lookup or the same operation key under a verified idempotency contract | [08](references/08-client-identity-and-mutations.md) |
+| Reporting a gate that was not run, or inventing a budget target | Report each gate as `PASS`, `FAIL`, `NOT_RUN` or `NOT_APPLICABLE`, and never invent a target or a score | [06](references/06-ui-quality-gates.md) |
+| Using a third-party asset with no license record | Add one line per asset to `assets/LICENSES.md`: file, source URL, author, license, date retrieved, changes made | [07](references/07-asset-sources-and-licenses.md) |
+
 ## Verification
 
 ```powershell

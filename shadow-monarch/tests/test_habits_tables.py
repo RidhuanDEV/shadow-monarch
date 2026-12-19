@@ -60,6 +60,19 @@ class HabitsTablesTests(unittest.TestCase):
                 for token in re.findall(r"`([^`]+)`", f"{habit} {action}"):
                     self.assertIn(token, module, f"{skill}: `{token}` is not in the module that the row points to ({habit})")
 
+    def test_a_row_without_a_code_token_shares_a_long_word_with_its_module(self) -> None:
+        # Rows with a backticked token are bound by the token test. A row without one (for example
+        # "Keeping the anonymous session ID after login") is bound by a word of 7 or more letters that must appear
+        # in the linked module, so a wrong link cannot go unnoticed.
+        for skill, rows in tables().items():
+            for row in rows:
+                habit, action, link = cells(row)
+                if re.search(r"`[^`]+`", f"{habit} {action}"):
+                    continue
+                module = (REPO / skill / re.search(r"\]\((references/[^)]+\.md)\)", link).group(1)).read_text(encoding="utf-8").lower()
+                words = re.findall(r"[A-Za-z]{7,}", f"{habit} {action}")
+                self.assertTrue(any(word.lower() in module for word in words), f"{skill}: nothing ties this row to its module ({habit})")
+
     def test_no_two_rows_of_a_skill_share_a_habit(self) -> None:
         for skill, rows in tables().items():
             habits = [cells(row)[0].lower() for row in rows]
