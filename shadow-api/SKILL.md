@@ -24,6 +24,29 @@ For every multi-write mutation load references 04 and 09 together. Preserve the 
 3. **Zero-Breakage Evolution & Verified Sync:** Check diffs with `compare_openapi_drift` / `api_contract_verifier.py --check-breaking-diff`, emit RFC 9745 `Deprecation: @<unix>` + RFC 8594 `Sunset` headers on deprecated routes, and verify official SDKs + structured JSON wide-event logging (`BACKEND.md §12`).
 4. **Bounded Real Verification & Cleanup (`Rule #29`):** Exercise only affected routes on a verified local service via `test_api_endpoint` / bounded `run_api_collection`. If this task spawned a temporary local server solely for verification, stop that exact tracked PID (`resource_cleanup.py --cleanup-owned`) on exit without touching sibling workspace servers.
 
+## Habits to drop
+
+Each row is a default that looks reasonable and fails. The last column opens the module with the evidence and the code.
+
+| Default habit | Do this instead | Open |
+| :--- | :--- | :--- |
+| Editing a generated `swagger.json` by hand, or starting a `postman_collection.json` when the team uses Bruno `.bru` files | Trace and update the one authoritative source, regenerate with the established tooling, and keep collections in the team's existing format | [01](references/01-api-contract-lifecycle-and-openapi.md) |
+| Missing or duplicate `operationId`s | Keep them unique and stable (`listOrders`, `createOrder`) and enforce that in CI with `api_contract_verifier.py` | [01](references/01-api-contract-lifecycle-and-openapi.md) |
+| `400` or `500` for every error, or an error wrapped in `200 OK` | Use accurate RFC 9110 status codes with `Content-Type: application/problem+json` (`RFC 9457`) | [02](references/02-rest-http-semantics-and-rfc9457-errors.md) |
+| An internal error with no `requestId` or `traceId` | Put `requestId` in the problem body and in the `X-Request-Id` response header | [02](references/02-rest-http-semantics-and-rfc9457-errors.md) |
+| `ORDER BY created_at DESC` with no unique tie-breaker | Pair a non-unique sort column with the primary key: `(created_at DESC, id DESC)` | [03](references/03-pagination-filtering-and-sorting.md) |
+| A malformed base64 cursor that ends in HTTP `500` | Validate the decoded cursor strictly and return RFC 9457 `400 Bad Request` (`invalid-cursor`) | [03](references/03-pagination-filtering-and-sorting.md) |
+| Generating the `Idempotency-Key` on the server | Have the client generate a UUIDv4 or v7 key once per user intent and resend the same header on every retry | [04](references/04-idempotent-mutations-and-concurrency.md) |
+| Replaying the cached `201` when the same `Idempotency-Key` arrives with a different amount | Compare `payload_sha256` and fail loudly with `422 Unprocessable Content` | [04](references/04-idempotent-mutations-and-concurrency.md) |
+| A `DataLoader` created at module scope | Create it per request inside the request context, scoped to `actor.tenantId` | [05](references/05-multi-protocol-graphql-grpc-trpc.md) |
+| Reusing the tag of a deleted `.proto` field | Mark it `reserved 4;` and give the new field a fresh tag number | [05](references/05-multi-protocol-graphql-grpc-trpc.md) |
+| Trusting `file.mimetype === 'image/png'` from the browser | Verify magic bytes (`detectMagicFileKind`) on the server, and serve user files from a separate sandbox domain with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff` | [06](references/06-uploads-presigned-urls-and-lro.md) |
+| Returning `200 OK` from an async export before the file exists | Return `202 Accepted` with `Location: /api/v1/jobs/:id` and let the client poll a status that moves from `QUEUED -> PROCESSING` to a final state | [06](references/06-uploads-presigned-urls-and-lro.md) |
+| Using the raw `X-Forwarded-For` header for IP rate limits | Set the exact `trust proxy` hop count for your load balancer, and key authenticated limits on the verified `tenantId`/`userId` | [07](references/07-rate-limits-auth-boundaries-and-observability.md) |
+| Access logs with the full URL, such as `/api/v1/verify?token=eyJ...`, or the raw `req.headers` | Log the route template (`/api/v1/verify`) and strip query tokens and sensitive headers at the logger root | [07](references/07-rate-limits-auth-boundaries-and-observability.md) |
+| `Deprecation: true`, or removing an endpoint silently with `404 Not Found` | Send `Deprecation: @<unix_timestamp>`, `Sunset: <IMF-fixdate>` and `Link: <guide>; rel="sunset"`, track live callers, then return `410 Gone` with a migration URL | [08](references/08-versioning-deprecation-and-contract-testing.md) |
+| Server unit tests only, with no consumer contract tests | Run an OpenAPI breaking diff (`compare_openapi_drift` or `api_contract_verifier.py`) plus consumer contract tests (`Pact` or typed client fixtures) on every API PR | [08](references/08-versioning-deprecation-and-contract-testing.md) |
+
 ## 3. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
