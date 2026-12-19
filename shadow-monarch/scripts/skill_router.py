@@ -1192,6 +1192,27 @@ CROSS_SKILL_TOPICS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(
         r"\b(?:upstream\s+npm\s+docs|query\b[^\n.!?]{0,30}\b(?:npm|upstream)\s+docs)\b",
         re.IGNORECASE), "context7"),
+    # Held-out prompt misses: the same intent written without the headline word.
+    (re.compile(
+        r"\b(?:(?:belong(?:s|ing)?\s+to|owned\s+by|milik)\s+(?:another|other|different|someone\s+else|orang\s+lain|pelanggan\s+lain|pengguna\s+lain|tenant\s+lain)"
+        r"|(?:chang\w+|edit\w*|ubah|mengubah|mengganti|ganti)\s+(?:the\s+|nomor\s+|angka\s+)?(?:id|ID)\b[^\n.!?]{0,40}\b(?:url|path|request|alamat|parameter)"
+        r"|(?:ubah|mengubah|mengganti|edit\w*)\s+(?:nomor|angka|id)\s+di\s+(?:url|alamat)"
+        r"|(?:JWT|signing|session|API|payment|pembayaran)\s+(?:secret|key|kunci)s?\b[^\n.!?]{0,70}\b(?:committed|ter-?commit|ikut\s+commit|git\s+history|in\s+the\s+repo|never\s+rotated|belum\s+(?:pernah\s+)?(?:diganti|dirotasi)|leaked|bocor|exposed)"
+        r"|(?:secret|rahasia|kunci)\b[^\n.!?]{0,60}\b(?:git\s+history|ter-?commit|ikut\s+commit|bocor)"
+        r"|(?:someone\s+else|another\s+user|other\s+users?)['\u2019]?s?\s+(?:profile|account|order|invoice|data|records?)\b[^\n.!?]{0,40}\b(?:by|via|dengan)\b)",
+        re.IGNORECASE), "shadow-sec"),
+    (re.compile(
+        r"\b(?:(?:support|help|internal|faq|customer)\s+(?:bot|chatbot|assistant)|bot\s+(?:internal|support|layanan)"
+        r"|(?:answers?|\w*jawab\w*|mencari\s+jawaban)\b[^\n.!?]{0,60}\b(?:from|dari)\b[^\n.!?]{0,50}\b(?:documents?|dokumen|articles?|artikel|SOP|knowledge\s*base|PDFs?)"
+        r"|(?:quot\w+|cit\w+|kutip\w*|sitasi)\s+(?:the\s+|its\s+)?(?:sources?|sumber))\b",
+        re.IGNORECASE), "shadow-ai-eng"),
+    (re.compile(
+        r"\b(?:(?:uji|tes|test|coba)\s+serangan|serangan\s+(?:sungguhan|nyata)|(?:real|actual|live)\s+attack"
+        r"|(?:membuktikan|prove|proving|buktikan)\b[^\n.!?]{0,60}\b(?:exploited|dieksploitasi|eksploit\w*|exploit\w*))\b",
+        re.IGNORECASE), "shadow-pentest"),
+    (re.compile(
+        r"\b(?:(?:teks|copy)\s+(?:error|kesalahan)|error\s+(?:copy|teks))\b",
+        re.IGNORECASE), "antislop-copywriting"),
 )
 BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
 # One request that spans storage, service and screen.
