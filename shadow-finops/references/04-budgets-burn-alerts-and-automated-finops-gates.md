@@ -24,7 +24,7 @@ Activate this playbook when:
 3. **Shift-Left CI FinOps Gates (`finops_cost_auditor.py`)**:
    - Run `python shadow-finops/scripts/finops_cost_auditor.py --audit .` in CI on PRs touching Kubernetes YAML, Terraform, or LLM gateway code to catch:
      - Dynamic timestamps inside LLM system prompts (cache-busting!)
-     - Unbounded LLM `max_tokens` / `thinking_budget` (`OWASP LLM10:2025`)
+     - Unbounded LLM `max_tokens` / `thinking_budget` (`OWASP LLM06`, 2026 edition)
      - Missing K8s `resources.requests`/`limits` or unbounded `HPA` `maxReplicas`
      - Missing object-storage lifecycle expiration policies
 4. **Ephemeral Preview & Test-Container Zero-Leak Hygiene**:
@@ -120,7 +120,7 @@ python "shadow-finops/scripts/finops_cost_auditor.py" --self-test
 
 ## 11. Authoritative References
 - **FinOps Foundation** — *FinOps Operate Phase: Managing Anomalies, Budgets & FinOps Automation* (`https://www.finops.org/framework/`).
-- **OWASP LLM10:2025** — *Unbounded Consumption Mitigation (Rate Limits, Token Caps & Cost Quotas)*.
+- **OWASP LLM06 (2026 edition)** — *Unbounded Consumption Mitigation (Rate Limits, Token Caps & Cost Quotas)*.
 
 ## 12. Limitations & When NOT to Use
 - **Do NOT use** `/shadow-finops` alerts to replace SRE availability/latency SLO burn-rate paging — manage error-budget SLO alerts in `/shadow-observe`.
