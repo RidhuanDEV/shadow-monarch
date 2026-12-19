@@ -15,6 +15,27 @@ Use this skill for STRIDE, AppSec reviews, security hardening, CVE reachability,
 4. **Reachability-First Triage & Official-First Checks:** Prioritize CVEs by `runtime x reachable x untrusted input / KEV`; flag unverified npm lookalike swaps for local SDKs (`file:../sdk/sso-client`) and endpoints trusting frontend `username`.
 5. **Strict `L0`–`L4` Approval Boundary:** Static SAST, STRIDE, and offline verification are `L0_READ_ONLY` / `L1_SAFE_VERIFICATION`. Active DAST/fuzzing against live services (`L3`) and production WAF/secret rotation/containment (`L4`) **NEVER** run without explicit Monarch approval.
 
+## Habits to drop
+
+Each row is a default that looks reasonable and fails. The last column opens the module with the evidence and the code.
+
+| Default habit | Do this instead | Open |
+| :--- | :--- | :--- |
+| `url.includes('localhost')` or `startsWith('http://127.')` as the SSRF check | Parse with the URL parser, resolve every DNS record, check IPv4 and IPv6 ranges including `::ffff:` mapped addresses, pin the validated IP, and block unvalidated redirects | [05](references/05-ssrf-egress-and-file-upload-hardening.md) |
+| `fetch()` with no limit on the response | Stream it with a `maxBytes` abort and a `5s` timeout | [05](references/05-ssrf-egress-and-file-upload-hardening.md) |
+| `origin.endsWith('example.com')` in CORS | Match the full origin string (scheme, host, port) against a `Set`, and send `Vary: Origin` | [04](references/04-browser-security-csp-cors-and-csrf.md) |
+| `<a href={userWebsite}>` with no check | Allow only `https:`, `http:` and `mailto:` through `isSafeHttpHref` | [04](references/04-browser-security-csp-cors-and-csrf.md) |
+| Escaping SQL or shell input with a regex, or `shell: true` | Driver-level parameters, and `shell: false` with an argument array and the `--` terminator | [03](references/03-injection-and-input-boundary-defenses.md) |
+| Passing `req.body.email` straight to MongoDB | Validate primitive types with a strict schema (Zod or Pydantic) first; `{ "$ne": null }` otherwise bypasses the lookup | [03](references/03-injection-and-input-boundary-defenses.md) |
+| Fixing a pushed secret with `git rm .env` | Rotate and revoke it at the provider (`L4`), read the provider logs for abuse, scrub history if needed, and add pre-commit scanning | [06](references/06-secrets-kms-and-cryptography-architecture.md) |
+| A backend secret behind a `NEXT_PUBLIC_` or `VITE_` prefix | Keep server secrets server-side with no public bundler prefix | [06](references/06-secrets-kms-and-cryptography-architecture.md) |
+| `npm audit fix --force` in a production repo | Read the advisory, upgrade the exact package through the lockfile, and run the full regression suite | [07](references/07-sast-dast-and-supply-chain-reachability.md) |
+| Running a live scanner such as sqlmap because a user asked | Refuse without `L3`/`L4` approval and an isolated staging target; run `L0` static analysis instead | [07](references/07-sast-dast-and-supply-chain-reachability.md) |
+| Restarting a compromised pod first | Export logs and preserve evidence before any restart or rotation | [08](references/08-incident-containment-and-coordinated-patching.md) |
+| Changing a firewall, IAM or keys on your own | Prepare the exact commands, blast radius and rollback, and run them only after explicit `L4` approval | [08](references/08-incident-containment-and-coordinated-patching.md) |
+| Treating an "internal" route that no menu links to as secret | Anything in browser JavaScript or a mobile binary is public; enforce server AuthN and AuthZ on every route | [01](references/01-stride-threat-modeling-and-trust-boundaries.md) |
+| Writing "100% ASVS compliant" after a grep scan | State the ASVS version, list the tested controls and the `NOT_RUN` ones, and tie each finding to `file:line` | [02](references/02-owasp-asvs-5-and-nist-ssdf-catalog.md) |
+
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, zero outbound network calls) before claiming `VERIFIED-LOCAL`:
