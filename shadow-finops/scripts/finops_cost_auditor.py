@@ -68,7 +68,7 @@ def audit_finops_text(content: str, file_name: str = "<snippet>") -> list[dict[s
                 "remediation": "Define explicit resources.requests and resources.limits for CPU and memory.",
             })
 
-    # 2. LLM API call missing explicit max output token cap (OWASP LLM10:2025 / FinOps)
+    # 2. LLM API call missing explicit max output token cap (OWASP LLM06 (2026) / FinOps)
     if lower_name.endswith((".py", ".ts", ".tsx", ".js", ".jsx", "<snippet>")) or "." not in lower_name:
         for match in LLM_CALL_START.finditer(content):
             paren_pos = match.end() - 1
