@@ -15,7 +15,7 @@ cd shadow-monarch
 
 ---
 
-**Shadow Monarch** is a set of `65` skills (version `1.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
+**Shadow Monarch** is a set of `65` skills (version `2.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
 
 ## What it asks the agent to do
 
