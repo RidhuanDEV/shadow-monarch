@@ -1,6 +1,48 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-22
+
+Second release of this repository: 65 skills for Claude Code, Codex, Gemini and compatible agents.
+
+### Breaking changes
+These defaults changed in the bundled MCP servers. Check any script that reads their output.
+- `shadow-api-mcp` `test_api_endpoint` masks tokens, passwords and other sensitive values, and cuts the returned body to 16 KiB. Pass `redact: false` and `maxBodyBytes: 0` for the old output.
+- `shadow-api-mcp` list results are cut to 100 items and report `truncated` and `listTotals`. Pass `maxItems` to change the limit.
+- `shadow-db-mcp` `inspect_database_schema` returns a summary above 50 tables. Pass `detail: 'full'` or `tables: [...]` for columns.
+- `shadow-db-mcp` `run_readonly_query` cuts long cells to 1,000 characters. Pass `maxCellChars` to change it.
+- All three servers return compact JSON instead of indented JSON.
+
+### New
+- Skills: `shadow-prompt` (a guided question menu) and `shadow-idds` (government interfaces on the INA Digital Design System).
+- Playbooks for the seven ArtCraft MCP servers: FigCraft, VectorCraft, PhotoCraft, DesignCraft, EffectCraft, SoundCraft and PdfCraft, plus a shared guide to visual direction and taste.
+- Two optional Claude Code hooks: a route guard that checks which files were really opened, and a craft hook that loads the matching skill on the first craft call.
+- `shadow-ai-eng` now covers classical ML, deep learning, model adaptation, advanced RAG, serving and MLOps in 21 references.
+- `shadow-init` writes project rules and starter documents for the detected stack, with code structure examples in ten languages.
+- `shadow-git` covers moving a repository to a new remote.
+- "Habits to drop" tables in `shadow-sec`, `shadow-auth`, `shadow-db`, `shadow-api` and `shadow-frontend`.
+
+### Routing
+- Mandatory Route Protocol: route, ask when the next step is open, load, and print a receipt.
+- The router also lists the playbooks and skills it did not load, so an agent can choose by meaning.
+- The needed skill is loaded in 442 of 445 positive evaluation scenarios and refused in 10 of 10 negative ones. These scenarios were also used to tune the router, so expect lower results on new wording.
+
+### Security
+- `mysql2` 3.25.0 (GHSA-f763-mv98-7rv9) and `tedious` 20.4.4 (GHSA-2mw9-3rwf-qwcg). `npm audit` reports 0 vulnerabilities in `mcp-servers`.
+- `shadow-finops` pointed at the wrong OWASP LLM risk and now cites `LLM06` in the 2026 edition.
+
+### Upgrade
+1. Pull the repository and run the installer again. It adds and updates files, and backs up what it replaces.
+2. Run `npm ci` in `mcp-servers`, then restart agents that use those servers.
+3. Hooks stay optional. Copy the entries you want from `docs/claude-code-hooks.example.json`.
+
+### Known limits
+- The effect of the ArtCraft playbooks on output quality has not been measured blind.
+- Real photos, real audio, final video render, OCR, PDF signing and print PDF were not tested with those playbooks.
+- The craft hook works only in Claude Code. In other agents, name the craft in the prompt.
+- Indonesian regulation citations are inventoried but have not been checked by a legal reviewer.
+- The hooks are shipped but not enabled automatically.
+
+### Detailed changes
 
 - `mcp-servers` moves `mysql2` from 3.24.6 to 3.25.0 for GHSA-f763-mv98-7rv9 (SQL injection through `query()` values when the server runs with `NO_BACKSLASH_ESCAPES`). `shadow-db-mcp` passes no values to `query()`, so its own calls were not affected. `npm audit` goes from 1 high to 0.
 - Seven playbooks for the ArtCraft MCP servers: `figcraft-mcp.md` (`shadow-design`), `vectorcraft-mcp.md`, `photocraft-mcp.md` and `designcraft-mcp.md` (`shadow-illustration`), `effectcraft-mcp.md` and `soundcraft-mcp.md` (`shadow-video`), `pdfcraft-mcp.md` (`shadow-doc`). Each says when to use the tool, the traps seen in live headless calls, and the checks before delivery; behaviour taken only from tool descriptions is marked `[docs]`. New `shadow-design/references/visual-direction-and-taste.md` covers visual direction, because a generic card scored 98 out of 100 in FigCraft's own audit. `skill_router.py` loads the playbook when a prompt names a craft, and not for installing, vetting or repairing the server. The optional hook `craft_skills.py` does the same from the tool name, once per craft and session. Tests in `test_router_craft_mcp.py` and `test_craft_skills_hook.py`. The effect on output quality was not measured blind.
