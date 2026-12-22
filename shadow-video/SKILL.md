@@ -49,6 +49,8 @@ Load only what the task needs:
 | Building deterministic `window.seek()` HTML motion effects or breaking down reference clips | [Motion effects & reference breakdown](references/motion-effects-recipes.md) |
 | Building Remotion React videos with shared world-space camera rigs and QA gates | [Remotion & cinematic camera](references/remotion-and-camera.md) |
 | Frame-accurate local video deconstruction & CSS/SVG visual matching (zero cloud/telemetry) | [Local video deconstruction](references/local-video-deconstruction.md) |
+| Making title cards, logo reveals or motion graphics with EffectCraft (`effectcraft` MCP) | [EffectCraft MCP production](references/effectcraft-mcp.md) |
+| Editing, mixing or mastering narration, podcast or music with SoundCraft (`soundcraft` MCP) | [SoundCraft MCP production](references/soundcraft-mcp.md) |
 | Validating this skill itself | [Evaluations](evaluations.md) |
 
 ## Non-negotiables

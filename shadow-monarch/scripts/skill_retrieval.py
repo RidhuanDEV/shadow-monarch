@@ -89,9 +89,9 @@ ALIASES = {
     "shadow-data": "online migration|not null|expand contract|data lineage|column backfill|live backfill|migrasi kolom|jutaan baris|isi ulang kolom|retensi data|jejak asal data",
     "shadow-db": "rencana eksekusi|execution statistics|query plan|why this query|slow query|execution plan|sql planner|explain query|query lambat|indeks gabungan|rencana eksekusi|koneksi database|database terkunci",
     "shadow-debug": "find root cause|reproduce failure|unexpected error|stack trace|intermittent failure|diagnose bug|cari penyebab|galat acak|macet sesekali|reproduksi bug",
-    "shadow-design": "wireframe|design tokens|user journey|design system|user flow|alur pengguna|rancangan antarmuka|sistem desain|struktur halaman|sketsa layar",
+    "shadow-design": "wireframe|design tokens|user journey|design system|user flow|alur pengguna|rancangan antarmuka|sistem desain|struktur halaman|sketsa layar|figcraft",
     "shadow-discovery": "requirements elicitation|interview stakeholders|requirements workshop|acceptance criteria|gali kebutuhan|wawancara pemangku kepentingan|spesifikasi kebutuhan|kebutuhan belum jelas",
-    "shadow-doc": "generate docx|regenerate srs|document generator|source document|canonical json|citation check|buat dokumen|regenerasi dokumen|format laporan word|perbarui dokumen",
+    "shadow-doc": "generate docx|regenerate srs|document generator|source document|canonical json|citation check|buat dokumen|regenerasi dokumen|format laporan word|perbarui dokumen|pdfcraft",
     "shadow-domain": "domain invariant|business invariant|order state|state machine|aggregate root|business rules|aturan bisnis|transisi status|status batal|konsistensi agregat",
     "shadow-ea": "application portfolio|enterprise architecture|technology roadmap|several systems|capability map|portofolio aplikasi|peta kapabilitas|arsitektur lintas sistem|konsolidasi aplikasi",
     "shadow-email": "otp mail|email spam|spam folder|mail bounced|email deliverability|smtp|email masuk spam|email otp|surat elektronik|pantulan email",
@@ -100,7 +100,7 @@ ALIASES = {
     "shadow-git": "git worktree|branch drift|merge conflicts|branch divergence|git merge tree|cabang tertinggal|gabung branch|konflik git|sinkron cabang|pemeriksaan cabang",
     "shadow-grc": "governance control|capability assessment|statement of applicability|control evidence|audit maturity|tingkat kapabilitas|bukti kontrol|tata kelola ti|audit kepatuhan",
     "shadow-handover": "client handover|handover package|operator handbook|credential transfer|serah terima|buku operator|pemindahan kredensial|pelatihan pengguna",
-    "shadow-illustration": "hero artwork|svg artwork|product mascot|art direction|draw icon|gambar maskot|ilustrasi produk|grafis teknis|ikon aplikasi|ubah png",
+    "shadow-illustration": "hero artwork|svg artwork|product mascot|art direction|draw icon|gambar maskot|ilustrasi produk|grafis teknis|ikon aplikasi|ubah png|vectorcraft|photocraft|designcraft",
     "shadow-integrate": "incoming webhook|payment gateway|payment reconciliation|provider retries|webhook signature|pembayaran ganda|rekonsiliasi transaksi|tanda tangan webhook|status pembayaran|integrasi mitra",
     "shadow-maintain": "production outage|production incident|live outage|incident response|blameless postmortem|layanan produksi down|insiden produksi|gangguan layanan|pemulihan insiden",
     "shadow-mobile": "app signing|privacy manifest|store rejection|itms 91053|mobile release|target sdk|play console|rilis aplikasi android|tanda tangan aplikasi|ditolak app store",
@@ -124,7 +124,7 @@ ALIASES = {
     "shadow-supplychain": "software supply chain|lockfile audit|build provenance|dependency pinning|rantai pasok perangkat lunak|bukti asal build|asal artefak|ketergantungan transitif",
     "shadow-test": "unit test|integration test|regression tests|assertions|test fixtures|tes unit|uji unit|tes integrasi|uji regresi|uji kontrak|pengujian otomatis",
     "shadow-uat": "user acceptance testing|uat signoff|staging sign off|requirement traceability|uji penerimaan|penerimaan pengguna|tanda tangan uat|skenario uat|matriks ketertelusuran",
-    "shadow-video": "video walkthrough|tutorial video|screen capture|narrated tutorial|video panduan|rekam layar|narasi video|rekaman demo|teks subtitle",
+    "shadow-video": "video walkthrough|tutorial video|screen capture|narrated tutorial|video panduan|rekam layar|narasi video|rekaman demo|teks subtitle|effectcraft|soundcraft",
 }
 
 
