@@ -916,6 +916,29 @@ ROUTING_RULES: list[dict[str, Any]] = [
     },
 ]
 
+# ArtCraft MCP servers: naming one loads the skill that holds its playbook. Vetting, installing or repairing the
+# server itself is not design work. hooks/craft_skills.py covers prompts that never name the server.
+_CRAFT_UPKEEP = (
+    r"(?:install|instal|pasang|dipasang|vetting|audit\s+keamanan|security\s+(?:audit|review)|konfigurasi|configure|"
+    r"(?:gagal|tidak\s+bisa|failed\s+to|fails\s+to|cannot)\s+(?:connect|konek|terhubung))"
+)
+ROUTING_RULES += [
+    {
+        "skill": skill, "layer": "task", "references": [],
+        "include": re.compile(rf"\b(?:{names})\b", re.IGNORECASE),
+        "exclude": re.compile(
+            rf"\b{_CRAFT_UPKEEP}\b[^\n.!?]{{0,60}}\b(?:{names})\b|\b(?:{names})\b[^\n.!?]{{0,60}}\b{_CRAFT_UPKEEP}\b",
+            re.IGNORECASE,
+        ),
+    }
+    for skill, names in (
+        ("shadow-design", "figcraft"),
+        ("shadow-illustration", "vectorcraft|photocraft|designcraft"),
+        ("shadow-video", "effectcraft|soundcraft"),
+        ("shadow-doc", "pdfcraft"),
+    )
+]
+
 # Contextual co-activation bundles for §5.1 multi-skill ownership pairs without forcing false positives.
 # Common requests that name no keyword of the owning rule above. Each is a task, not a symptom.
 ROUTING_RULES += [
