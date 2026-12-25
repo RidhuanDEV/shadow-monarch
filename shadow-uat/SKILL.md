@@ -1,6 +1,6 @@
 ---
 name: shadow-uat
-description: "Use when preparing staging acceptance, RTM, client UAT scenarios, defect logs, evidence, or sign-off. Not for unit tests (/shadow-test) or Pre-UAT load profiling (/shadow-perf)."
+description: "Use when preparing staging acceptance, RTM, UAT scenarios, defect logs, evidence, or sign-off. Not for unit tests (/shadow-test) or load tests (/shadow-perf)."
 ---
 
 # Shadow UAT (`/shadow-uat`) — Requirement Traceability, Staging UAT & Client Sign-Off

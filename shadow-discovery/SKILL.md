@@ -1,6 +1,6 @@
 ---
 name: shadow-discovery
-description: "Use when eliciting requirements, running requirement workshops (including after a tender win), mapping stakeholders, or drafting PRD/SRS and acceptance criteria. Not for sprint backlog (/shadow-plan)."
+description: "Use when eliciting requirements, running workshops (including post-tender), mapping stakeholders, or drafting PRD/SRS and AC. Not for sprint backlog (/shadow-plan)."
 ---
 
 # Shadow Discovery (`/shadow-discovery`) — Requirement Engineering & Scope Gate (SDLC Stage 1)

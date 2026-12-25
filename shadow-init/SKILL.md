@@ -1,6 +1,6 @@
 ---
 name: shadow-init
-description: "Use when initializing a repository's AGENTS.md, CLAUDE.md and starter docs/ with rules for its stack (shadow init). Not for scaffolding a new app (/shadow-bootstrap) or eliciting a PRD from stakeholders (/shadow-discovery)."
+description: "Use when initializing a repo's AGENTS.md, CLAUDE.md, and starter docs/ for its stack (shadow init). Not for scaffolding apps (/shadow-bootstrap) or PRD elicitation (/shadow-discovery)."
 ---
 
 # Shadow Init (`/shadow-init`): project rules, optional Shadow context and starter docs

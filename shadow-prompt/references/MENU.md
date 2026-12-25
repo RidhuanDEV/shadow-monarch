@@ -134,6 +134,7 @@ berkas (misalnya `shadow-ai-eng:16`) atau nama tanpa `.md` (misalnya `shadow-idd
 ## D4 | single | Yang mana?
 - Beberapa bidang sekaligus | load: shadow-monarch | next: RISK
 - Cek dokumentasi resmi pustaka atau API terbaru | load: context7
+- Proyek Mini Kanban MCP, FigCraft, ADR, dan Git sync | load: shadow-kanban
 
 ## D1 | single | Yang mana?
 - Gali kebutuhan, PRD, atau SRS | load: shadow-discovery | next: CLIENT

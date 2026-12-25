@@ -60,14 +60,14 @@ Load only what the task needs:
 - [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 60-skill SDLC matrix.
 - [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md), [REMOTE-QUARANTINE-POLICY.md](reference/REMOTE-QUARANTINE-POLICY.md).
 
-## Skill index (65)
+## Skill index (66)
 
 - **Discovery and architecture:** shadow-discovery, shadow-architect, shadow-domain, shadow-plan, shadow-bootstrap, shadow-design, shadow-ea.
 - **Frontend implementation:** shadow-frontend (UI code and the component contract).
 - **Application and data:** shadow-auth, shadow-data, shadow-db, shadow-api, shadow-cache, shadow-concurrency, shadow-realtime, shadow-search, shadow-ai-eng, shadow-seo, shadow-email, shadow-analytics, shadow-integrate, shadow-accessibility, modern-web-guidance, shadow-illustration, shadow-video.
 - **Quality and release:** shadow-quality, shadow-debug, shadow-refactor, shadow-test, shadow-eval, shadow-sec, shadow-pentest (authorized and scoped only), shadow-supplychain, shadow-privacy, shadow-perf (Pre-UAT gate only), shadow-uat, shadow-release, shadow-compat, shadow-browser, shadow-mobile.
 - **Operations:** shadow-ops, shadow-observe, shadow-finops, shadow-resilience, shadow-maintain.
-- **Delivery and collaboration:** shadow-handover, shadow-doc, shadow-git, shadow-init (repo rules, optional Shadow context, starter docs), handoff, context7.
+- **Delivery and collaboration:** shadow-handover, shadow-doc, shadow-git, shadow-kanban (Mini Kanban MCP, FigCraft mockups, living PRD/SRS/ADR, Git sync), shadow-init (repo rules, optional Shadow context, starter docs), handoff, context7.
 - **Guided intake and government UI:** shadow-prompt (question menu to load list), shadow-idds (INA Digital Design System).
 - **UI quality filters** (only on UI, copy or code-comment work): antislop, antislop-ui, antislop-layoutmobile, antislop-human, antislop-copywriting, antislop-code.
 - **Growth and content:** shadow-marketing (sales copy, campaigns, conversion, launch).

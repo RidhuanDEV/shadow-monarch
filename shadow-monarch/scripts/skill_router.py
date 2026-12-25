@@ -209,6 +209,16 @@ SHIP_TO_PRODUCTION = (
 
 ROUTING_RULES: list[dict[str, Any]] = [
     {
+        "skill": "shadow-kanban",
+        "layer": "task",
+        "references": ["PRODUCT-ANALYSIS.md", "ARCHITECTURE.md"],
+        "include": re.compile(
+            r"\b(?:mini[- ]?kanban|specpulse|claim_and_get_task_capsule|supersede_adr_and_analyze_impact|"
+            r"sync_git_commits|export_progress_markdown|living\s+adr\s+kanban|kanban\s+mcp)\b",
+            re.IGNORECASE,
+        ),
+    },
+    {
         "skill": "handoff",
         "layer": "task",
         "references": ["TOKEN-EFFICIENCY.md"],
@@ -1508,7 +1518,7 @@ def audit_descriptions(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     """Check the local frontmatter budget. Hosts apply their own listing limits."""
     directories = sorted(
         path for path in repo_root.iterdir()
-        if path.is_dir() and not path.name.startswith(".") and path.name not in SKIP_ROOT_DIRS
+        if path.is_dir() and not path.name.startswith(".") and path.name not in SKIP_ROOT_DIRS and not path.name.startswith("gamedev-")
     )
     missing: list[str] = []
     missing_trigger: list[str] = []

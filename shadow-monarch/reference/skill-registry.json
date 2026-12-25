@@ -237,6 +237,12 @@
    "roles": ["primary", "supporting"],
    "contrast_with": []
   },
+  "shadow-kanban": {
+   "home_domain": "consulting-delivery",
+   "secondary_domains": ["architecture", "devops"],
+   "roles": ["primary", "supporting"],
+   "contrast_with": []
+  },
   "shadow-maintain": {
    "home_domain": "devops",
    "secondary_domains": [],

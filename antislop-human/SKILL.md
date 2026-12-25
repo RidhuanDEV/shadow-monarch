@@ -1,6 +1,6 @@
 ---
 name: antislop-human
-description: "Use when checking component contrast, keyboard navigation, focus, pointer, pressed or disabled states. Not for tap-target size (/antislop-layoutmobile) or full audits (/shadow-accessibility)."
+description: "Use when checking contrast, keyboard nav, focus, pointer, pressed, or disabled states. Not for tap targets (/antislop-layoutmobile) or full audits (/shadow-accessibility)."
 allowed-tools: Bash(python *) Bash(python3 *) Read Write Edit Glob Grep
 ---
 # antislop-human

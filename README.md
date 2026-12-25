@@ -15,7 +15,7 @@ cd shadow-monarch
 
 ---
 
-**Shadow Monarch** is a set of `65` skills (version `2.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
+**Shadow Monarch** is a set of `66` skills (version `2.0.0`) for Claude Code, Codex, Gemini CLI and Antigravity. A skill is a `SKILL.md` file an agent reads when the task calls for it, often with deeper guides and a small checker script. One orchestrator, `shadow-monarch`, picks which ones apply. The skills are instructions: they raise the floor of what an agent does, and they guarantee nothing a model chooses to ignore.
 
 ## What it asks the agent to do
 
@@ -77,7 +77,7 @@ Your own text outside the marked block is never changed. `CLAUDE_CONFIG_DIR` and
 | Architecture | shadow-architect, shadow-bootstrap, shadow-modernize, shadow-ea |
 | AI | shadow-ai-eng, shadow-eval |
 | Growth and content | shadow-marketing, shadow-seo, shadow-analytics, shadow-video |
-| Consulting and delivery | shadow-discovery, shadow-plan, shadow-pmo, shadow-presales, shadow-doc, shadow-handover |
+| Consulting and delivery | shadow-discovery, shadow-plan, shadow-pmo, shadow-presales, shadow-kanban, shadow-doc, shadow-handover |
 
 Ask in plain language, or name a skill: `/shadow-sec`, `$shadow-api`. There is no limit on how many load for one task. To see what the router would pick:
 
@@ -168,7 +168,7 @@ The route protocol smoke test recorded **3 passes, 5 failures, and 1 timeout** f
 - Agent-loading scores depend on the model, fixture, shell access, hook configuration, and timeout for each run. The checks measure which skills the agent opened. Systematic adherence to every instruction inside those skills remains unmeasured.
 - Borrowed packs were scanned and reviewed where flagged, not read line by line. Some links inside them point to files that are not shipped.
 - Claude Code does not treat the nested `SKILL.md` files in borrowed packs as skills. Codex and Gemini are unconfirmed.
-- With 65 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.
+- With 66 skills, Claude Code's default listing budget shows many descriptions as names only. `"skillListingBudgetFraction": 0.02` lists them all.
 
 ## Credits
 

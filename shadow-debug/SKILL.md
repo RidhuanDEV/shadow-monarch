@@ -1,6 +1,6 @@
 ---
 name: shadow-debug
-description: "Use when isolating an unexpected error, intermittent runtime failure, memory leak, deadlock, or root cause. Not for flaky test triage (/shadow-test) or outage command (/shadow-maintain)."
+description: "Use when isolating unexpected errors, runtime failures, memory leaks, deadlocks, or root causes. Not for flaky tests (/shadow-test) or outages (/shadow-maintain)."
 ---
 
 # `/shadow-debug` — Systematic Debugging, Production Forensics & Root-Cause Engineering

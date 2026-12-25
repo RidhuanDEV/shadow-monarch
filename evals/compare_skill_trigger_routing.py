@@ -27,7 +27,7 @@ RECALL_TARGET = 0.90  # per-skill diagnostic only (six positives per skill: one 
 PRECISION_TARGET = 0.95
 # Skills created after the held-out sets were frozen. They are reported as unmeasured, never as passing.
 ADDED_AFTER_FREEZE = frozenset({"shadow-frontend", "shadow-marketing", "shadow-pentest", "shadow-init",
-                               "shadow-idds", "shadow-prompt"})
+                               "shadow-idds", "shadow-prompt", "shadow-kanban"})
 # Acceptance gate, chosen 2026-12-07 AFTER the first measurement showed the per-skill rule could not be met (so the
 # baseline is scored against the same gate in every report). Round values: roughly "at most one miss in five".
 # Wilson 95% lower bounds:
