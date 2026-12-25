@@ -7,17 +7,25 @@ description: "Use when building apps tracked by Mini Kanban MCP, FigCraft mockup
 
 End-to-end engineering workflow connecting **Mini Kanban MCP**, **FigCraft MCP** mockups, **Living PRD/SRS/ADR**, **Git commit sync**, and secret-free **`docs/PROGRESS.md`** snapshots.
 
-## Step 0 — Prerequisite Check & User Interview (Mandatory)
+## Step 0 — Automated Onboarding, Prerequisite Check & User Interview
 
-Before creating specs, mockups, or Kanban tasks:
+Run the read-only probe first (`L0`):
 
-1. **Check BOTH MCP servers:**
-   - `mini-kanban` MCP (`POST /api/mcp` with a project-scoped `mk_live_...` Bearer API key).
-   - `figcraft` MCP (for UI wireframes, design tokens, and `figcraft://node/{id}` contracts).
-   - If `mini-kanban` is unavailable, ask the Monarch for the endpoint/connection setup or pause.
-   - If `figcraft` is missing or disconnected, **stop the mockup phase** and instruct the Monarch to install or connect FigCraft MCP first before proceeding with UI design contracts.
-2. **Interactive interview:** Ask the Monarch for project goals, MVP boundaries, roles, target stack, and repo-relative backup locator (`.kanban-local.json`) before creating specs or tasks. Never assume unapproved features or database providers.
-3. **Opt-in `AGENTS.md` snippet:** Offer the snippet from [references/AGENTS-SNIPPET.md](references/AGENTS-SNIPPET.md) to add to the target repository's `AGENTS.md` so future agent sessions follow the same protocol.
+```powershell
+python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
+```
+
+*(Prefix scripts with the skills directory when invoked from a target project; keep `--project-dir` pointing at the project.)*
+
+1. **Step 0A — Mini Kanban (`https://github.com/RidhuanDEV/mini-kanban`):**
+   - If `apiReady` is `false` or `"mini-kanban"` is missing in the host MCP config, ask via the host's question tool (with `(Recommended)` auto-setup, existing-instance option, and `Other` manual fallback). Follow [references/AUTO-BOOTSTRAP.md](references/AUTO-BOOTSTRAP.md).
+   - Auto-setup clones `https://github.com/RidhuanDEV/mini-kanban`, generates random gitignored `backend/.env` secrets via `kanban_bootstrap.py prepare-env` (never ask for or print passwords in chat), starts Postgres 18 Docker + `migrate` + `seed` + API/UI, and runs `provision-project` to create the project and write a scoped `mk_live_...` key directly into the backed-up MCP config.
+2. **Step 0B — FigCraft MCP (`https://github.com/storytold/figcraft`):**
+   - If `figcraft` MCP is missing or disconnected, **stop the UI mockup phase** and ask via the host's question tool: `(Recommended)` install `figcraft-cli` from `https://github.com/storytold/figcraft` (`cargo build --release -p figcraft-cli` or release binary) and register it via `kanban_bootstrap.py register-figcraft-mcp`, skip mockups (non-UI project), or `Other` (manual install from `https://getartcraft.com/apps/figcraft`).
+   - Remind the user if the host needs a one-time MCP reload or *Preferences → Integrations → AI agents* toggle in FigCraft GUI mode.
+3. **Step 0C — Interactive Interview & `AGENTS.md` Update:**
+   - Ask the Monarch for project goals, MVP boundaries, roles, target stack, and confirm the external backup locator (`.kanban-local.json`, outside Git).
+   - After approval, additively write the marked block from [references/AGENTS-SNIPPET.md](references/AGENTS-SNIPPET.md) using `python "shadow-kanban/scripts/kanban_bootstrap.py" install-agents-snippet --project-dir "."` (backs up existing `AGENTS.md`; never touches text outside markers).
 
 ## End-to-End Workflow (Phases 1–6)
 
@@ -47,5 +55,6 @@ Before creating specs, mockups, or Kanban tasks:
 
 | Topic / Artifact | Load Reference |
 | :--- | :--- |
+| Automated bootstrap for Mini Kanban & FigCraft MCP | [references/AUTO-BOOTSTRAP.md](references/AUTO-BOOTSTRAP.md) |
 | Opt-in `AGENTS.md` workflow snippet for target repositories | [references/AGENTS-SNIPPET.md](references/AGENTS-SNIPPET.md) |
 | Graded evaluation scenarios & failure red flags | [evaluations.md](evaluations.md) |
