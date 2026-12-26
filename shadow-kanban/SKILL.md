@@ -17,19 +17,23 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 
 *(Prefix scripts with the skills directory when invoked from a target project; keep `--project-dir` pointing at the project.)*
 
-1. **Step 0A — Mini Kanban (`https://github.com/RidhuanDEV/mini-kanban`):**
-   - If `apiReady` is `false` or `"mini-kanban"` is missing in the host MCP config, ask via the host's question tool (with `(Recommended)` auto-setup, existing-instance option, and `Other` manual fallback). Follow [references/AUTO-BOOTSTRAP.md](references/AUTO-BOOTSTRAP.md).
-   - Auto-setup clones `https://github.com/RidhuanDEV/mini-kanban`, generates random gitignored `backend/.env` secrets via `kanban_bootstrap.py prepare-env` (never ask for or print passwords in chat), starts Postgres 18 Docker + `migrate` + `seed` + API/UI, and runs `provision-project` to create the project and write a scoped `mk_live_...` key directly into the backed-up MCP config.
+1. **Step 0A — Single Shared Mini Kanban Hub (`https://github.com/RidhuanDEV/mini-kanban`):**
+   - Run **one shared Mini Kanban server + PostgreSQL database** per machine/team (`%LOCALAPPDATA%\MiniKanban\hub.json` / `~/.config/mini-kanban/hub.json`). Every project is strictly isolated via `project_id`, unique MCP server name `mini-kanban-<slug>` (e.g. `mini-kanban-shadow-co`), and per-project settings (`figcraftDir`, `defaultDodTemplate`, `leaseTtlMinutes`, `wipLimit`).
+   - Follow the 4-case flow in [references/AUTO-BOOTSTRAP.md](references/AUTO-BOOTSTRAP.md):
+     - *Hub running + project already bound* -> proceed directly to Phase 1 (0 setup questions).
+     - *Hub running + new project* -> register the new project inside the existing hub via `provision-project` (`mini-kanban-<slug>`, never overwriting other projects' keys) and bind `AGENTS.md` + `CLAUDE.md`.
+     - *Hub installed (`hub.neverSuggestDuplicateClone: true`) but stopped* -> ask **one confirmation** to start the existing hub (`start_kanban_hub.ps1` + API/UI, preserving all data). **Never suggest cloning a second Mini Kanban or second database.**
+     - *Hub not installed* -> offer `(Recommended)` one-time auto-setup of the shared hub (`prepare-env`, Docker Postgres 18, migrate, seed, register `hub.json`, `provision-project`), remote URL, or `Other`.
 2. **Step 0B — FigCraft MCP (`https://github.com/storytold/figcraft`):**
-   - If `figcraft` MCP is missing or disconnected, **stop the UI mockup phase** and ask via the host's question tool: `(Recommended)` install `figcraft-cli` from `https://github.com/storytold/figcraft` (`cargo build --release -p figcraft-cli` or release binary) and register it via `kanban_bootstrap.py register-figcraft-mcp`, skip mockups (non-UI project), or `Other` (manual install from `https://getartcraft.com/apps/figcraft`).
+   - If `figcraft` MCP is missing or disconnected, **stop the UI mockup phase** and ask via the host's question tool: `(Recommended)` install `figcraft-cli` from `https://github.com/storytold/figcraft` (`cargo build --release -p figcraft-cli` or release binary) and register it via `kanban_bootstrap.py register-figcraft-mcp`, skip mockups (non-UI project; set `requireFigcraftOnUi: false`), or `Other` (manual install from `https://getartcraft.com/apps/figcraft`).
    - Remind the user if the host needs a one-time MCP reload or *Preferences → Integrations → AI agents* toggle in FigCraft GUI mode.
-3. **Step 0C — Interactive Interview & `AGENTS.md` Update:**
-   - Ask the Monarch for project goals, MVP boundaries, roles, target stack, and confirm the external backup locator (`.kanban-local.json`, outside Git).
-   - After approval, additively write the marked block from [references/AGENTS-SNIPPET.md](references/AGENTS-SNIPPET.md) using `python "shadow-kanban/scripts/kanban_bootstrap.py" install-agents-snippet --project-dir "."` (backs up existing `AGENTS.md`; never touches text outside markers).
+3. **Step 0C — Interactive Interview & `AGENTS.md` + `CLAUDE.md` Scope Binding:**
+   - Ask the Monarch for project goals, MVP boundaries, roles, target stack, project-specific `figcraftDir`, and confirm the external backup locator (`.kanban-local.json`, outside Git).
+   - After approval, additively write the project-bound block from [references/AGENTS-SNIPPET.md](references/AGENTS-SNIPPET.md) into **both `AGENTS.md` and `CLAUDE.md`** using `python "shadow-kanban/scripts/kanban_bootstrap.py" install-agents-snippet --project-dir "." --project-code "<CODE>" --project-name "<NAME>" --mcp-server-name "mini-kanban-<slug>" --figcraft-dir "<dir>"` (backs up existing files; never touches text outside markers).
 
 ## End-to-End Workflow (Phases 1–6)
 
-1. **Phase 1 — Context Sync & Metrics:** Call `get_project_context`, `get_kanban_board` (with optional `sprintCode`/`epicCode` filters), and `get_traceability_and_metrics` to load project summary, active `ACCEPTED` ADRs only, RTM coverage, velocity, and burndown.
+1. **Phase 1 — Context Sync & Per-Project Settings:** Call `get_project_context` (reads `projectSettings`: `figcraftDir`, `requireFigcraftOnUi`, `defaultDodTemplate`, `leaseTtlMinutes`, `wipLimit`), `get_kanban_board` (with optional `sprintCode`/`epicCode` filters), and `get_traceability_and_metrics`. Use `update_project_settings` (`agent:architect`) to keep project-specific rules synced inside this project's isolated scope.
 2. **Phase 2 — Living PRD/SRS, FR, ERD & API Contracts:**
    - Use `propose_or_update_spec` (`kind: "DOCUMENT" | "REQUIREMENT"`) to maintain `prd`, `srs`, and `FR-*` nodes with Gherkin acceptance criteria.
    - Maintain living database tables (`ERD-*`) via `upsert_erd_entity` (columns, PK/FK, indexes, RLS, relations) — breaking schema changes automatically flag linked `DONE` tasks with `SPEC_UPDATED`.

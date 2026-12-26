@@ -1,18 +1,22 @@
-# AGENTS.md Snippet for Mini Kanban MCP Projects
+# AGENTS.md & CLAUDE.md Snippet for Mini Kanban MCP Projects
 
-Add this section to the target project's root `AGENTS.md` (opt-in after user confirmation):
+Add this marked section to the target project's root `AGENTS.md` and `CLAUDE.md` (opt-in after user confirmation; populated automatically by `kanban_bootstrap.py install-agents-snippet`):
 
 ```markdown
-## Mini Kanban & FigCraft MCP Workflow
+## Mini Kanban & FigCraft MCP Workflow (Isolated Project Scope)
 
-- Source of truth: Mini Kanban MCP (`POST /api/mcp`, 15 narrow tools authenticated via project-scoped `mk_live_...` Bearer API key stored outside Git).
-- Always run `get_project_context`, `get_kanban_board`, and `get_traceability_and_metrics` before coding.
+- **Bound Project:** `{{PROJECT_CODE}}` ({{PROJECT_NAME}})
+- **MCP Server:** `{{MCP_SERVER_NAME}}` (`POST /api/mcp` on the single shared Mini Kanban hub; authenticated via project-scoped `mk_live_...` Bearer API key stored outside Git — never use another project's `mini-kanban-*` server).
+- **Project FigCraft Folder:** `{{FIGCRAFT_DIR}}` (only edit/reference `.figcraft` files belonging to `{{PROJECT_CODE}}`).
+- **Progress Snapshot:** `{{PROGRESS_FILE}}` (secret-free export via `export_progress_markdown`).
+- Always run `get_project_context` (loads per-project `projectSettings`: `figcraftDir`, `defaultDodTemplate`, `leaseTtlMinutes`, `wipLimit`), `get_kanban_board`, and `get_traceability_and_metrics` before coding.
 - Keep living schema and API contracts current via `upsert_erd_entity` (`ERD-*`) and `upsert_api_contract` (`API-*`), and manage `EPIC-*`/`SPRINT-*` (max 1 `ACTIVE` sprint) via `manage_scrum_planning`.
-- Whenever a task adds or updates UI screens, tabs, dialogs, or states, update the project's `.figcraft` file via `figcraft` MCP (`design.audit` + PNG visual check) and register/refresh `MOCK-*` via `upsert_mockup` before marking the task `DONE`.
+- Use `update_project_settings` (`agent:architect`) to sync per-project rules (`figcraftDir`, `requireFigcraftOnUi`, `repoUrl`, `defaultBranch`, `defaultDodTemplate`, `leaseTtlMinutes`, `customLabels`).
+- Whenever a task adds or updates UI screens, tabs, dialogs, or states, update `{{FIGCRAFT_DIR}}/*.figcraft` via `figcraft` MCP (`design.audit` + PNG visual check) and register/refresh `MOCK-*` via `upsert_mockup` before marking the task `DONE`.
 - Claim one ticket with `claim_and_get_task_capsule`; follow only `activeAdrs` (`ACCEPTED`), linked `erdEntities`, `apiContracts`, and `figcraft://node/{id}` mockup contracts, respecting `dependsOnCodes` guards.
 - Never pass `projectId` or `tenantId` arguments to MCP tools.
 - On `IN_REVIEW`/`DONE`, submit an Implementation Receipt (`touchedFiles`, `verificationSummary`, `gitCommitSha`, `compliedAdrCodes`) and complete every `dodChecklist` item.
 - On ADR changes, run `supersede_adr_and_analyze_impact` and wait for human approval (`HITL_APPROVAL_REQUIRED`).
-- Sync team commits with `sync_git_commits` and refresh `docs/PROGRESS.md` via `export_progress_markdown` (zero secrets).
+- Sync team commits with `sync_git_commits` and refresh `{{PROGRESS_FILE}}` via `export_progress_markdown` (zero secrets).
 - Backups live outside Git: configure `.kanban-local.json` (gitignored) from `.kanban-local.example.json` and run `backup_kanban.ps1`.
 ```

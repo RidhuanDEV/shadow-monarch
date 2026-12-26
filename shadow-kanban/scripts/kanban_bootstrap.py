@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Cross-platform additive bootstrap helper for Mini Kanban MCP and FigCraft MCP.
+"""Cross-platform additive bootstrap helper for a single shared Mini Kanban MCP hub and FigCraft MCP.
 
-This helper never deletes files, never prints credentials or plaintext API keys,
-never writes through symlinks/junctions, and refuses drive roots or placing
-database backups inside the target Git repository.
+Supports multi-project isolation against one shared Mini Kanban server and database:
+- Stores the shared hub location in %LOCALAPPDATA%\\MiniKanban\\hub.json (or ~/.config/mini-kanban/hub.json).
+- Registers isolated per-project MCP server names (mini-kanban-<slug>) in JSON or TOML host configs
+  so adding a second project never overwrites the first project's API key.
+- Synchronizes marked shadow-kanban blocks additively into both AGENTS.md and CLAUDE.md,
+  binding each repository strictly to its own projectCode, MCP server name, and figcraftDir.
+- Never deletes files, never prints credentials or plaintext API keys, never writes through
+  symlinks/junctions, and refuses drive roots or placing database backups inside a target Git repo.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ FIGCRAFT_REPO = "https://github.com/storytold/figcraft.git"
 FIGCRAFT_DOCS_URL = "https://github.com/storytold/figcraft/blob/main/docs/mcp.md"
 ARTCRAFT_SITE = "https://getartcraft.com/apps/figcraft"
 DEFAULT_API_URL = "http://127.0.0.1:8080"
+DEFAULT_UI_URL = "http://127.0.0.1:5173"
 DEFAULT_AGENT_SCOPES = ["read:specs", "read:tasks", "agent:implement", "agent:architect"]
 BEGIN_MARKER = "<!-- BEGIN shadow-kanban -->"
 END_MARKER = "<!-- END shadow-kanban -->"
@@ -65,8 +71,7 @@ def ensure_safe_write_target(path: Path) -> None:
         raise ValueError(f"Refusing to write to drive root: {path}")
     if is_symlink_or_junction(path):
         raise ValueError(f"Refusing to write through symlink or junction: {path}")
-    parent = path.parent
-    current = parent
+    current = path.parent
     while True:
         if is_symlink_or_junction(current):
             raise ValueError(f"Refusing to write through symlinked parent: {current}")
@@ -90,6 +95,94 @@ def default_backup_dir() -> Path:
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
         return Path(os.environ["LOCALAPPDATA"]) / "MiniKanban" / "backups" / "db"
     return Path.home() / ".local" / "share" / "mini-kanban" / "backups" / "db"
+
+
+def default_hub_registry_path(explicit: str | None = None) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve(strict=False)
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "MiniKanban" / "hub.json"
+    return Path.home() / ".config" / "mini-kanban" / "hub.json"
+
+
+def slugify_server_name(project_code: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", project_code.strip().lower()).strip("-")
+    if not slug:
+        raise ValueError(f"Cannot derive MCP server slug from project code: {project_code!r}")
+    return f"mini-kanban-{slug}"
+
+
+def validate_figcraft_dir(raw: str) -> str:
+    clean = raw.strip()
+    if not clean:
+        return ""
+    if len(clean) > 300 or "\x00" in clean:
+        raise ValueError("figcraft-dir must be <= 300 chars and free of NUL bytes")
+    for seg in clean.replace("\\", "/").split("/"):
+        if seg == "..":
+            raise ValueError("figcraft-dir must not contain path traversal (..)")
+    return clean
+
+
+def read_hub_registry(registry_path: Path) -> dict[str, Any]:
+    if not registry_path.is_file():
+        return {"registered": False, "path": str(registry_path)}
+    try:
+        raw = json.loads(registry_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return {"registered": False, "path": str(registry_path), "invalidJson": True}
+        kanban_root = str(raw.get("kanbanRoot", ""))
+        return {
+            "registered": True,
+            "path": str(registry_path),
+            "kanbanRoot": kanban_root,
+            "kanbanRootExists": bool(kanban_root and Path(kanban_root).is_dir()),
+            "apiUrl": str(raw.get("apiUrl", DEFAULT_API_URL)).rstrip("/"),
+            "uiUrl": str(raw.get("uiUrl", DEFAULT_UI_URL)).rstrip("/"),
+            "backupDir": str(raw.get("backupDir", "")),
+            "projects": raw.get("projects", {}) if isinstance(raw.get("projects"), dict) else {},
+        }
+    except (ValueError, OSError):
+        return {"registered": False, "path": str(registry_path), "invalidJson": True}
+
+
+def save_hub_registry(
+    registry_path: Path,
+    kanban_root: Path,
+    api_url: str,
+    ui_url: str,
+    backup_dir: Path | None = None,
+    project_binding: dict[str, Any] | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    ensure_safe_write_target(registry_path)
+    existing = read_hub_registry(registry_path)
+    projects = dict(existing.get("projects", {})) if isinstance(existing.get("projects"), dict) else {}
+    if project_binding and project_binding.get("projectCode"):
+        projects[str(project_binding["projectCode"]).upper()] = project_binding
+    payload: dict[str, Any] = {
+        "kanbanRoot": str(kanban_root.resolve(strict=False)),
+        "apiUrl": api_url.rstrip("/"),
+        "uiUrl": ui_url.rstrip("/"),
+        "backupDir": str(backup_dir.resolve(strict=False)) if backup_dir else str(existing.get("backupDir", default_backup_dir())),
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "projects": projects,
+    }
+    backup_path: str | None = None
+    if not dry_run:
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        if registry_path.is_file():
+            backup_path = str(backup_file(registry_path))
+        registry_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return {
+        "path": str(registry_path),
+        "status": "would-write" if dry_run else ("updated" if backup_path else "created"),
+        "backupPath": backup_path,
+        "kanbanRoot": payload["kanbanRoot"],
+        "apiUrl": payload["apiUrl"],
+        "uiUrl": payload["uiUrl"],
+        "projectCount": len(projects),
+    }
 
 
 def read_env_map(path: Path) -> dict[str, str]:
@@ -132,9 +225,15 @@ def detect_mcp_configs() -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for host, path in candidates.items():
         if not path.is_file():
-            found[host] = {"path": str(path), "exists": False, "miniKanban": False, "figcraft": False}
+            found[host] = {
+                "path": str(path),
+                "exists": False,
+                "miniKanban": False,
+                "miniKanbanServers": [],
+                "figcraft": False,
+            }
             continue
-        has_mk = False
+        mk_servers: list[str] = []
         has_fc = False
         try:
             text = path.read_text(encoding="utf-8")
@@ -142,14 +241,27 @@ def detect_mcp_configs() -> dict[str, dict[str, Any]]:
                 parsed = json.loads(text)
                 servers = parsed.get("mcpServers", {}) if isinstance(parsed, dict) else {}
                 if isinstance(servers, dict):
-                    has_mk = "mini-kanban" in servers
+                    mk_servers = sorted(
+                        name for name in servers if name == "mini-kanban" or name.startswith("mini-kanban-")
+                    )
                     has_fc = "figcraft" in servers
             else:
-                has_mk = bool(re.search(r"^\s*\[mcp_servers\.(?:mini-kanban|\"mini-kanban\")\]", text, re.M))
-                has_fc = bool(re.search(r"^\s*\[mcp_servers\.(?:figcraft|\"figcraft\")\]", text, re.M))
+                for match in re.finditer(r"^\s*\[mcp_servers\.(?:\"([^\"]+)\"|([A-Za-z0-9_-]+))\]", text, re.M):
+                    name = match.group(1) or match.group(2) or ""
+                    if name == "mini-kanban" or name.startswith("mini-kanban-"):
+                        mk_servers.append(name)
+                    if name == "figcraft":
+                        has_fc = True
+                mk_servers = sorted(set(mk_servers))
         except (ValueError, OSError):
             pass
-        found[host] = {"path": str(path), "exists": True, "miniKanban": has_mk, "figcraft": has_fc}
+        found[host] = {
+            "path": str(path),
+            "exists": True,
+            "miniKanban": bool(mk_servers),
+            "miniKanbanServers": mk_servers,
+            "figcraft": has_fc,
+        }
     return found
 
 
@@ -168,47 +280,99 @@ def resolve_figcraft_bin(explicit: str | None) -> Path | None:
     return None
 
 
+def cmd_register_hub(args: argparse.Namespace) -> int:
+    kanban_dir = Path(args.kanban_dir).resolve(strict=False)
+    if is_drive_root(kanban_dir):
+        raise ValueError("Refusing to register a drive root as Mini Kanban hub.")
+    if not (kanban_dir / "backend" / "go.mod").is_file():
+        raise ValueError(f"Expected backend/go.mod inside Mini Kanban hub: {kanban_dir}")
+    registry_path = default_hub_registry_path(args.hub_registry)
+    backup_dir = Path(os.path.expandvars(args.backup_dir)) if args.backup_dir else default_backup_dir()
+    if is_drive_root(backup_dir):
+        raise ValueError(f"Refusing backupDir at drive root: {backup_dir}")
+    res = save_hub_registry(
+        registry_path=registry_path,
+        kanban_root=kanban_dir,
+        api_url=args.api_url,
+        ui_url=args.ui_url,
+        backup_dir=backup_dir,
+        dry_run=bool(args.dry_run),
+    )
+    print(json.dumps({"dryRun": bool(args.dry_run), "hub": res}, indent=2))
+    return 0
+
+
+def _has_marker_block(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    content = path.read_text(encoding="utf-8", errors="replace")
+    return BEGIN_MARKER in content and END_MARKER in content
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     project_dir = Path(args.project_dir).resolve(strict=False)
+    registry_path = default_hub_registry_path(args.hub_registry)
+    hub_info = read_hub_registry(registry_path)
+
     locator_path = project_dir / ".kanban-local.json"
     locator_info: dict[str, Any] = {"exists": False}
+    bound_code = ""
+    bound_server = ""
+    bound_figcraft = ""
     if locator_path.is_file():
         try:
             raw = json.loads(locator_path.read_text(encoding="utf-8"))
             kanban_root = str(raw.get("kanbanRoot", ""))
             backup_raw = os.path.expandvars(str(raw.get("backupDir", "")))
             backup_path = Path(backup_raw).resolve(strict=False) if backup_raw else None
+            bound_code = str(raw.get("projectCode", ""))
+            bound_server = str(raw.get("mcpServerName", slugify_server_name(bound_code) if bound_code else ""))
+            bound_figcraft = str(raw.get("figcraftDir", ""))
             locator_info = {
                 "exists": True,
-                "projectCode": raw.get("projectCode", ""),
+                "projectCode": bound_code,
+                "mcpServerName": bound_server,
+                "figcraftDir": bound_figcraft,
                 "kanbanRootExists": bool(kanban_root and Path(kanban_root).is_dir()),
                 "backupDirOutsideProject": bool(backup_path and not is_inside(backup_path, project_dir)),
             }
         except (ValueError, OSError):
             locator_info = {"exists": True, "invalidJson": True}
 
-    tools = {
-        name: bool(shutil.which(name))
-        for name in ("git", "docker", "go", "node", "npm", "cargo")
-    }
-    fc_bin = resolve_figcraft_bin(None)
-    tools["figcraft-cli"] = fc_bin is not None
+    api_url = args.api_url.rstrip("/")
+    if api_url == DEFAULT_API_URL and hub_info.get("registered") and hub_info.get("apiUrl"):
+        api_url = str(hub_info["apiUrl"]).rstrip("/")
+    api_ready = probe_ready(api_url)
 
-    agents_md = project_dir / "AGENTS.md"
-    has_agents_block = False
-    if agents_md.is_file():
-        content = agents_md.read_text(encoding="utf-8", errors="replace")
-        has_agents_block = BEGIN_MARKER in content and END_MARKER in content
+    tools = {name: bool(shutil.which(name)) for name in ("git", "docker", "go", "node", "npm", "cargo")}
+    tools["figcraft-cli"] = resolve_figcraft_bin(None) is not None
+
+    agents_synced = _has_marker_block(project_dir / "AGENTS.md")
+    claude_synced = _has_marker_block(project_dir / "CLAUDE.md")
+    hub_exists = bool(hub_info.get("kanbanRootExists")) or bool(locator_info.get("kanbanRootExists"))
 
     summary = {
-        "apiUrl": args.api_url.rstrip("/"),
-        "apiReady": probe_ready(args.api_url),
+        "apiUrl": api_url,
+        "apiReady": api_ready,
+        "hub": {
+            **hub_info,
+            "apiReady": api_ready,
+            "neverSuggestDuplicateClone": hub_exists,
+        },
+        "projectBinding": {
+            "projectCode": bound_code,
+            "mcpServerName": bound_server,
+            "figcraftDir": bound_figcraft,
+            "agentsMdSynced": agents_synced,
+            "claudeMdSynced": claude_synced,
+        },
         "miniKanbanRepo": MINI_KANBAN_REPO,
         "figcraftRepo": FIGCRAFT_REPO,
         "figcraftDocs": FIGCRAFT_DOCS_URL,
         "artcraftSite": ARTCRAFT_SITE,
         "locator": locator_info,
-        "agentsSnippetInstalled": has_agents_block,
+        "agentsSnippetInstalled": agents_synced,
+        "claudeSnippetInstalled": claude_synced,
         "toolchain": tools,
         "mcpConfigs": detect_mcp_configs(),
     }
@@ -246,6 +410,8 @@ def cmd_prepare_env(args: argparse.Namespace) -> int:
     project_code = args.project_code.strip().upper()
     if not PROJECT_CODE_RE.match(project_code):
         raise ValueError("project-code must match [A-Z0-9-]{2,20}")
+    figcraft_dir = validate_figcraft_dir(args.figcraft_dir)
+    server_name = args.server_name.strip() if args.server_name else slugify_server_name(project_code)
 
     backend_env = kanban_dir / "backend" / ".env"
     backend_example = kanban_dir / "backend" / ".env.example"
@@ -296,6 +462,8 @@ def cmd_prepare_env(args: argparse.Namespace) -> int:
         "kanbanRoot": str(kanban_dir),
         "backupDir": str(backup_dir),
         "projectCode": project_code,
+        "mcpServerName": server_name,
+        "figcraftDir": figcraft_dir,
         "progressFile": "docs/PROGRESS.md",
     }
     if locator_path.exists() and not args.update_locator:
@@ -309,6 +477,15 @@ def cmd_prepare_env(args: argparse.Namespace) -> int:
         actions["locator"] = (
             "would-write" if args.dry_run else ("updated" if locator_path.exists() and args.update_locator else "created")
         )
+
+    hub_registry = save_hub_registry(
+        registry_path=default_hub_registry_path(args.hub_registry),
+        kanban_root=kanban_dir,
+        api_url=args.api_url,
+        ui_url=args.ui_url,
+        backup_dir=backup_dir,
+        dry_run=bool(args.dry_run),
+    )
 
     gitignore = project_dir / ".gitignore"
     locator_ignored = False
@@ -326,7 +503,10 @@ def cmd_prepare_env(args: argparse.Namespace) -> int:
                 "projectDir": str(project_dir),
                 "backupDir": str(backup_dir),
                 "projectCode": project_code,
+                "mcpServerName": server_name,
+                "figcraftDir": figcraft_dir,
                 "locatorGitignored": locator_ignored,
+                "hubRegistry": hub_registry,
                 "actions": actions,
             },
             indent=2,
@@ -364,14 +544,59 @@ def update_mcp_json(path: Path, server_name: str, entry: dict[str, Any], force: 
     if not isinstance(servers, dict):
         raise ValueError(f"mcpServers must be a JSON object: {path}")
     if server_name in servers and not force:
-        return {"status": "kept", "mcpConfigPath": str(path), "backupPath": None}
+        return {"status": "kept", "serverName": server_name, "mcpConfigPath": str(path), "backupPath": None}
     if path.is_file():
         backup_path = str(backup_file(path))
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
     servers[server_name] = entry
     path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
-    return {"status": "updated" if backup_path else "created", "mcpConfigPath": str(path), "backupPath": backup_path}
+    return {
+        "status": "updated" if backup_path else "created",
+        "serverName": server_name,
+        "mcpConfigPath": str(path),
+        "backupPath": backup_path,
+    }
+
+
+def _toml_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def update_mcp_toml(path: Path, server_name: str, url: str, bearer_token: str, force: bool = True) -> dict[str, Any]:
+    ensure_safe_write_target(path)
+    header_key = f'mcp_servers."{server_name}"' if "-" in server_name else f"mcp_servers.{server_name}"
+    block = (
+        f"[{header_key}]\n"
+        f'url = "{_toml_escape(url)}"\n'
+        f"http_headers = {{ Authorization = \"Bearer {_toml_escape(bearer_token)}\" }}\n"
+    )
+    section_re = re.compile(
+        rf"(?ms)^\[mcp_servers\.(?:\"{re.escape(server_name)}\"|{re.escape(server_name)})\][^\n]*\n.*?(?=^\[|\Z)"
+    )
+    backup_path: str | None = None
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        if section_re.search(text):
+            if not force:
+                return {"status": "kept", "serverName": server_name, "mcpConfigPath": str(path), "backupPath": None}
+            updated = section_re.sub(lambda _m: block + "\n", text)
+            status = "updated"
+        else:
+            updated = text.rstrip() + ("\n\n" if text.strip() else "") + block
+            status = "updated"
+        backup_path = str(backup_file(path))
+        path.write_text(updated, encoding="utf-8")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(block, encoding="utf-8")
+        status = "created"
+    return {
+        "status": status,
+        "serverName": server_name,
+        "mcpConfigPath": str(path),
+        "backupPath": backup_path,
+    }
 
 
 def cmd_provision_project(args: argparse.Namespace) -> int:
@@ -387,7 +612,20 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
     if not PROJECT_CODE_RE.match(project_code):
         raise ValueError("project-code must match [A-Z0-9-]{2,20}")
 
+    server_name = args.server_name.strip() if args.server_name else slugify_server_name(project_code)
+    figcraft_dir = validate_figcraft_dir(args.figcraft_dir)
     api_url = args.api_url.rstrip("/")
+
+    settings_payload: dict[str, Any] = {}
+    if figcraft_dir:
+        settings_payload["figcraftDir"] = figcraft_dir
+    if args.repo_url.strip():
+        settings_payload["repoUrl"] = args.repo_url.strip()
+    if args.require_figcraft_on_ui is not None:
+        settings_payload["requireFigcraftOnUi"] = args.require_figcraft_on_ui.lower() == "true"
+    if args.default_dod:
+        settings_payload["defaultDodTemplate"] = [item.strip() for item in args.default_dod if item.strip()]
+
     if args.dry_run:
         print(
             json.dumps(
@@ -395,6 +633,8 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
                     "dryRun": True,
                     "apiUrl": api_url,
                     "projectCode": project_code,
+                    "mcpServerName": server_name,
+                    "settings": settings_payload,
                     "scopes": DEFAULT_AGENT_SCOPES,
                     "mcpConfigPath": str(args.mcp_config) if args.mcp_config else None,
                 },
@@ -416,21 +656,25 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
             break
     created_project = False
     if not project_id:
-        created = http_json(
-            "POST",
-            f"{api_url}/api/projects",
-            {"code": project_code, "name": args.project_name.strip(), "wipLimit": 3},
-            token=token,
-        )
+        create_body: dict[str, Any] = {
+            "code": project_code,
+            "name": args.project_name.strip(),
+            "wipLimit": args.wip_limit,
+            **settings_payload,
+        }
+        created = http_json("POST", f"{api_url}/api/projects", create_body, token=token)
         project_id = str(created.get("data", {}).get("id", ""))
         created_project = True
+    elif settings_payload:
+        http_json("PATCH", f"{api_url}/api/projects/{project_id}", settings_payload, token=token)
     if not project_id:
         raise RuntimeError("Failed to resolve or create project.")
 
+    key_name = args.key_name.strip() if args.key_name.strip() else server_name
     key_resp = http_json(
         "POST",
         f"{api_url}/api/projects/{project_id}/api-keys",
-        {"name": args.key_name.strip(), "scopes": DEFAULT_AGENT_SCOPES, "expiresInDays": 90},
+        {"name": key_name, "scopes": DEFAULT_AGENT_SCOPES, "expiresInDays": 90},
         token=token,
     )
     key_data = key_resp.get("data", {})
@@ -439,14 +683,56 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
     if not key_prefix or not plaintext:
         raise RuntimeError("API key creation response missing expected fields.")
 
-    mcp_result: dict[str, Any] = {"status": "skipped", "mcpConfigPath": None, "backupPath": None}
+    mcp_result: dict[str, Any] = {"status": "skipped", "serverName": server_name, "mcpConfigPath": None, "backupPath": None}
     if args.mcp_config:
         mcp_path = Path(args.mcp_config).expanduser().resolve(strict=False)
-        entry = {
-            "serverUrl": f"{api_url}/api/mcp",
-            "headers": {"Authorization": f"Bearer {plaintext}"},
-        }
-        mcp_result = update_mcp_json(mcp_path, "mini-kanban", entry, force=True)
+        if mcp_path.suffix.lower() == ".toml":
+            mcp_result = update_mcp_toml(mcp_path, server_name, f"{api_url}/api/mcp", plaintext, force=True)
+        else:
+            entry = {
+                "serverUrl": f"{api_url}/api/mcp",
+                "headers": {"Authorization": f"Bearer {plaintext}"},
+            }
+            mcp_result = update_mcp_json(mcp_path, server_name, entry, force=True)
+
+    locator_status = "skipped"
+    if args.project_dir:
+        project_dir = Path(args.project_dir).resolve(strict=False)
+        locator_path = project_dir / ".kanban-local.json"
+        ensure_safe_write_target(locator_path)
+        existing_loc: dict[str, Any] = {}
+        if locator_path.is_file():
+            existing_loc = json.loads(locator_path.read_text(encoding="utf-8"))
+            backup_file(locator_path)
+            locator_status = "updated"
+        else:
+            project_dir.mkdir(parents=True, exist_ok=True)
+            locator_status = "created"
+        existing_loc.update(
+            {
+                "kanbanRoot": str(kanban_dir),
+                "backupDir": str(existing_loc.get("backupDir", default_backup_dir())),
+                "projectCode": project_code,
+                "mcpServerName": server_name,
+                "figcraftDir": figcraft_dir or str(existing_loc.get("figcraftDir", "")),
+                "progressFile": str(existing_loc.get("progressFile", "docs/PROGRESS.md")),
+            }
+        )
+        locator_path.write_text(json.dumps(existing_loc, indent=2) + "\n", encoding="utf-8")
+
+    hub_registry = save_hub_registry(
+        registry_path=default_hub_registry_path(args.hub_registry),
+        kanban_root=kanban_dir,
+        api_url=api_url,
+        ui_url=args.ui_url,
+        project_binding={
+            "projectCode": project_code,
+            "projectId": project_id,
+            "mcpServerName": server_name,
+            "figcraftDir": figcraft_dir,
+            "projectDir": str(Path(args.project_dir).resolve(strict=False)) if args.project_dir else "",
+        },
+    )
 
     # Never emit plaintext API key or password to stdout/stderr.
     print(
@@ -455,8 +741,12 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
                 "projectId": project_id,
                 "projectCode": project_code,
                 "projectCreated": created_project,
+                "mcpServerName": server_name,
+                "figcraftDir": figcraft_dir,
                 "keyPrefix": key_prefix,
                 "scopes": DEFAULT_AGENT_SCOPES,
+                "locatorStatus": locator_status,
+                "hubRegistry": hub_registry,
                 "mcpConfig": mcp_result,
                 "reloadRequired": bool(args.mcp_config),
             },
@@ -496,50 +786,90 @@ def cmd_register_figcraft(args: argparse.Namespace) -> int:
     return 0
 
 
-def extract_agents_snippet() -> str:
+def render_agents_snippet(
+    project_code: str,
+    project_name: str,
+    mcp_server_name: str,
+    figcraft_dir: str,
+    progress_file: str,
+) -> str:
     snippet_file = Path(__file__).resolve().parents[1] / "references" / "AGENTS-SNIPPET.md"
     raw = snippet_file.read_text(encoding="utf-8")
     match = re.search(r"```markdown\r?\n(.*?)\r?\n```", raw, re.S)
     if not match:
         raise RuntimeError(f"Could not locate markdown code block in {snippet_file}")
-    return match.group(1).strip()
+    body = match.group(1).strip()
+    replacements = {
+        "{{PROJECT_CODE}}": project_code or "<PROJECT_CODE>",
+        "{{PROJECT_NAME}}": project_name or project_code or "<PROJECT_NAME>",
+        "{{MCP_SERVER_NAME}}": mcp_server_name or "mini-kanban",
+        "{{FIGCRAFT_DIR}}": figcraft_dir or "./designs",
+        "{{PROGRESS_FILE}}": progress_file or "docs/PROGRESS.md",
+    }
+    for token, value in replacements.items():
+        body = body.replace(token, value)
+    return body
 
 
-def cmd_install_agents_snippet(args: argparse.Namespace) -> int:
-    project_dir = Path(args.project_dir).resolve(strict=False)
-    if is_drive_root(project_dir):
-        raise ValueError("Refusing to write AGENTS.md at a drive root.")
-    agents_path = project_dir / "AGENTS.md"
-    ensure_safe_write_target(agents_path)
-    body = extract_agents_snippet()
-    block = f"{BEGIN_MARKER}\n{body}\n{END_MARKER}"
+def _write_marked_block(target_path: Path, block: str, dry_run: bool) -> dict[str, Any]:
+    ensure_safe_write_target(target_path)
     pattern = re.compile(re.escape(BEGIN_MARKER) + r"[\s\S]*?" + re.escape(END_MARKER))
-
     backup_path: str | None = None
-    if agents_path.is_file():
-        current = agents_path.read_text(encoding="utf-8")
+    if target_path.is_file():
+        current = target_path.read_text(encoding="utf-8")
         if pattern.search(current):
             updated = pattern.sub(lambda _m: block, current)
             status = "unchanged" if updated == current else "updated"
         else:
             updated = current.rstrip() + "\n\n" + block + "\n"
             status = "appended"
-        if status != "unchanged" and not args.dry_run:
-            backup_path = str(backup_file(agents_path))
-            agents_path.write_text(updated, encoding="utf-8")
+        if status != "unchanged" and not dry_run:
+            backup_path = str(backup_file(target_path))
+            target_path.write_text(updated, encoding="utf-8")
     else:
         status = "created"
-        if not args.dry_run:
-            project_dir.mkdir(parents=True, exist_ok=True)
-            agents_path.write_text(block + "\n", encoding="utf-8")
+        if not dry_run:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(block + "\n", encoding="utf-8")
+    return {
+        "path": str(target_path),
+        "status": f"would-{status}" if dry_run and status != "unchanged" else status,
+        "backupPath": backup_path,
+    }
+
+
+def cmd_install_agents_snippet(args: argparse.Namespace) -> int:
+    project_dir = Path(args.project_dir).resolve(strict=False)
+    if is_drive_root(project_dir):
+        raise ValueError("Refusing to write AGENTS.md at a drive root.")
+    project_code = args.project_code.strip().upper()
+    server_name = args.mcp_server_name.strip() or (slugify_server_name(project_code) if project_code else "mini-kanban")
+    figcraft_dir = validate_figcraft_dir(args.figcraft_dir) if args.figcraft_dir else "./designs"
+    body = render_agents_snippet(
+        project_code=project_code,
+        project_name=args.project_name.strip(),
+        mcp_server_name=server_name,
+        figcraft_dir=figcraft_dir,
+        progress_file=args.progress_file.strip() or "docs/PROGRESS.md",
+    )
+    block = f"{BEGIN_MARKER}\n{body}\n{END_MARKER}"
+
+    agents_res = _write_marked_block(project_dir / "AGENTS.md", block, bool(args.dry_run))
+    files: dict[str, Any] = {"AGENTS.md": agents_res}
+    if not args.no_claude_md:
+        files["CLAUDE.md"] = _write_marked_block(project_dir / "CLAUDE.md", block, bool(args.dry_run))
 
     print(
         json.dumps(
             {
                 "dryRun": bool(args.dry_run),
-                "agentsPath": str(agents_path),
-                "status": f"would-{status}" if args.dry_run and status != "unchanged" else status,
-                "backupPath": backup_path,
+                "agentsPath": agents_res["path"],
+                "status": agents_res["status"],
+                "backupPath": agents_res["backupPath"],
+                "projectCode": project_code,
+                "mcpServerName": server_name,
+                "figcraftDir": figcraft_dir,
+                "files": files,
             },
             indent=2,
         )
@@ -549,32 +879,56 @@ def cmd_install_agents_snippet(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Safe additive bootstrap helper for Mini Kanban MCP and FigCraft MCP."
+        description="Safe additive bootstrap helper for a single shared Mini Kanban MCP hub and FigCraft MCP."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_status = sub.add_parser("status", help="Read-only environment, toolchain, and MCP config check.")
+    p_status = sub.add_parser("status", help="Read-only hub, project binding, toolchain, and MCP config check.")
     p_status.add_argument("--project-dir", default=".")
     p_status.add_argument("--api-url", default=DEFAULT_API_URL)
+    p_status.add_argument("--hub-registry", default="")
     p_status.set_defaults(func=cmd_status)
 
-    p_env = sub.add_parser("prepare-env", help="Create local .env files and external backup locator.")
+    p_hub = sub.add_parser("register-hub", help="Register the single shared Mini Kanban hub directory in hub.json.")
+    p_hub.add_argument("--kanban-dir", required=True)
+    p_hub.add_argument("--api-url", default=DEFAULT_API_URL)
+    p_hub.add_argument("--ui-url", default=DEFAULT_UI_URL)
+    p_hub.add_argument("--backup-dir", default="")
+    p_hub.add_argument("--hub-registry", default="")
+    p_hub.add_argument("--dry-run", action="store_true")
+    p_hub.set_defaults(func=cmd_register_hub)
+
+    p_env = sub.add_parser("prepare-env", help="Create local .env files, external backup locator, and hub registry.")
     p_env.add_argument("--kanban-dir", required=True)
     p_env.add_argument("--project-dir", required=True)
     p_env.add_argument("--backup-dir", default="")
     p_env.add_argument("--project-code", default="MK-APP")
+    p_env.add_argument("--server-name", default="")
+    p_env.add_argument("--figcraft-dir", default="")
+    p_env.add_argument("--api-url", default=DEFAULT_API_URL)
+    p_env.add_argument("--ui-url", default=DEFAULT_UI_URL)
+    p_env.add_argument("--hub-registry", default="")
     p_env.add_argument("--admin-email", default="admin@example.com")
     p_env.add_argument("--update-locator", action="store_true")
     p_env.add_argument("--dry-run", action="store_true")
     p_env.set_defaults(func=cmd_prepare_env)
 
-    p_prov = sub.add_parser("provision-project", help="Create project and scoped MCP API key without echoing secrets.")
+    p_prov = sub.add_parser("provision-project", help="Create/bind isolated project in shared hub without overwriting other projects.")
     p_prov.add_argument("--kanban-dir", required=True)
     p_prov.add_argument("--project-code", required=True)
     p_prov.add_argument("--project-name", required=True)
+    p_prov.add_argument("--project-dir", default="")
     p_prov.add_argument("--api-url", default=DEFAULT_API_URL)
-    p_prov.add_argument("--key-name", default="agent-mcp")
+    p_prov.add_argument("--ui-url", default=DEFAULT_UI_URL)
+    p_prov.add_argument("--server-name", default="")
+    p_prov.add_argument("--key-name", default="")
+    p_prov.add_argument("--wip-limit", type=int, default=3)
+    p_prov.add_argument("--figcraft-dir", default="")
+    p_prov.add_argument("--repo-url", default="")
+    p_prov.add_argument("--require-figcraft-on-ui", choices=["true", "false"], default=None)
+    p_prov.add_argument("--default-dod", action="append", default=[])
     p_prov.add_argument("--mcp-config", default="")
+    p_prov.add_argument("--hub-registry", default="")
     p_prov.add_argument("--dry-run", action="store_true")
     p_prov.set_defaults(func=cmd_provision_project)
 
@@ -585,8 +939,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_fc.add_argument("--dry-run", action="store_true")
     p_fc.set_defaults(func=cmd_register_figcraft)
 
-    p_ag = sub.add_parser("install-agents-snippet", help="Additively update marked shadow-kanban block in AGENTS.md.")
+    p_ag = sub.add_parser("install-agents-snippet", help="Additively bind project scope into AGENTS.md and CLAUDE.md.")
     p_ag.add_argument("--project-dir", required=True)
+    p_ag.add_argument("--project-code", default="")
+    p_ag.add_argument("--project-name", default="")
+    p_ag.add_argument("--mcp-server-name", default="")
+    p_ag.add_argument("--figcraft-dir", default="")
+    p_ag.add_argument("--progress-file", default="docs/PROGRESS.md")
+    p_ag.add_argument("--no-claude-md", action="store_true")
     p_ag.add_argument("--dry-run", action="store_true")
     p_ag.set_defaults(func=cmd_install_agents_snippet)
     return parser

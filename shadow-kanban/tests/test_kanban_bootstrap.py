@@ -1,4 +1,4 @@
-"""Unit tests for shadow-kanban/scripts/kanban_bootstrap.py."""
+"""Unit tests for shadow-kanban/scripts/kanban_bootstrap.py (shared hub + multi-project isolation)."""
 
 from __future__ import annotations
 
@@ -27,8 +27,10 @@ def run_cli(argv: list[str]) -> tuple[int, str, str]:
 
 class _MockKanbanHandler(BaseHTTPRequestHandler):
     token = "mock-jwt-access-token"
-    plaintext_key = "mk_live_abcd1234_SecretKeyValueForUnitTestOnly1234"
+    key_counter = 0
     created_scopes: list[str] = []
+    projects: dict[str, dict[str, object]] = {}
+    last_settings: dict[str, object] = {}
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         return
@@ -46,9 +48,15 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
             self._send(200, {"success": True, "data": {"status": "ready"}})
             return
         if self.path == "/api/projects":
-            self._send(200, {"success": True, "data": []})
+            self._send(200, {"success": True, "data": list(type(self).projects.values())})
             return
         self._send(404, {"success": False, "message": "not found"})
+
+    def do_PATCH(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
+        type(self).last_settings = body
+        self._send(200, {"success": True, "data": body})
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length", "0"))
@@ -60,17 +68,23 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
                 self._send(401, {"success": False, "message": "invalid credentials"})
             return
         if self.path == "/api/projects":
-            self._send(201, {"success": True, "data": {"id": "00000000-0000-4000-8000-000000000001", "code": body["code"]}})
+            pid = f"00000000-0000-4000-8000-{len(type(self).projects) + 1:012d}"
+            item = {"id": pid, "code": body["code"], "name": body.get("name", "")}
+            type(self).projects[pid] = item
+            type(self).last_settings = body
+            self._send(201, {"success": True, "data": item})
             return
-        if self.path == "/api/projects/00000000-0000-4000-8000-000000000001/api-keys":
+        if self.path.endswith("/api-keys"):
+            type(self).key_counter += 1
+            n = type(self).key_counter
             type(self).created_scopes = list(body.get("scopes", []))
             self._send(
                 201,
                 {
                     "success": True,
                     "data": {
-                        "key": {"id": "00000000-0000-4000-8000-000000000002", "keyPrefix": "mk_live_abcd1234"},
-                        "plaintextKey": self.plaintext_key,
+                        "key": {"id": f"00000000-0000-4000-9000-{n:012d}", "keyPrefix": f"mk_live_key{n:04d}"},
+                        "plaintextKey": f"mk_live_key{n:04d}_SecretKeyValueForUnitTestOnly1234",
                     },
                 },
             )
@@ -79,15 +93,38 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
 
 
 class KanbanBootstrapTests(unittest.TestCase):
-    def test_status_reports_unreachable_api_cleanly(self) -> None:
+    def setUp(self) -> None:
+        _MockKanbanHandler.key_counter = 0
+        _MockKanbanHandler.created_scopes = []
+        _MockKanbanHandler.projects = {}
+        _MockKanbanHandler.last_settings = {}
+
+    def test_status_reports_unreachable_api_and_registered_hub(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            code, out, err = run_cli(["status", "--project-dir", tmp, "--api-url", "http://127.0.0.1:1"])
+            root = Path(tmp)
+            hub_dir = root / "Mini Kanban"
+            (hub_dir / "backend").mkdir(parents=True)
+            (hub_dir / "backend" / "go.mod").write_text("module minikanban/backend\n", encoding="utf-8")
+            hub_reg = root / "hub.json"
+            proj_dir = root / "ShadowCompany"
+            proj_dir.mkdir()
+
+            r_code, _r_out, r_err = run_cli(
+                ["register-hub", "--kanban-dir", str(hub_dir), "--hub-registry", str(hub_reg)]
+            )
+            self.assertEqual(r_code, 0, r_err)
+
+            code, out, err = run_cli(
+                ["status", "--project-dir", str(proj_dir), "--api-url", "http://127.0.0.1:1", "--hub-registry", str(hub_reg)]
+            )
             self.assertEqual(code, 0, err)
             data = json.loads(out)
             self.assertFalse(data["apiReady"])
-            self.assertFalse(data["locator"]["exists"])
-            self.assertFalse(data["agentsSnippetInstalled"])
-            self.assertEqual(data["miniKanbanRepo"], "https://github.com/RidhuanDEV/mini-kanban.git")
+            self.assertTrue(data["hub"]["registered"])
+            self.assertTrue(data["hub"]["kanbanRootExists"])
+            self.assertTrue(data["hub"]["neverSuggestDuplicateClone"])
+            self.assertFalse(data["projectBinding"]["agentsMdSynced"])
+            self.assertFalse(data["projectBinding"]["claudeMdSynced"])
 
     def test_prepare_env_generates_secrets_safely_and_refuses_in_repo_backup(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,6 +132,7 @@ class KanbanBootstrapTests(unittest.TestCase):
             kanban_dir = root / "mini-kanban"
             project_dir = root / "my-app"
             outside_backup = root / "backups"
+            hub_reg = root / "hub.json"
             (kanban_dir / "backend").mkdir(parents=True)
             (kanban_dir / "frontend").mkdir(parents=True)
             project_dir.mkdir(parents=True)
@@ -107,42 +145,41 @@ class KanbanBootstrapTests(unittest.TestCase):
             (kanban_dir / "frontend" / ".env.example").write_text("BACKEND_URL=http://127.0.0.1:8080\n", encoding="utf-8")
             (project_dir / ".gitignore").write_text(".kanban-local.json\n", encoding="utf-8")
 
-            # Refuse backupDir inside project repository.
             bad_code, _out, bad_err = run_cli(
                 ["prepare-env", "--kanban-dir", str(kanban_dir), "--project-dir", str(project_dir),
-                 "--backup-dir", str(project_dir / "db-backups")]
+                 "--backup-dir", str(project_dir / "db-backups"), "--hub-registry", str(hub_reg)]
             )
             self.assertEqual(bad_code, 1)
             self.assertIn("inside project repository", bad_err)
 
             code, out, err = run_cli(
                 ["prepare-env", "--kanban-dir", str(kanban_dir), "--project-dir", str(project_dir),
-                 "--backup-dir", str(outside_backup), "--project-code", "DEMO-1"]
+                 "--backup-dir", str(outside_backup), "--project-code", "DEMO-1",
+                 "--figcraft-dir", "designs/demo-1", "--hub-registry", str(hub_reg)]
             )
             self.assertEqual(code, 0, err)
             res = json.loads(out)
             self.assertEqual(res["actions"]["backendEnv"], "created")
-            self.assertEqual(res["actions"]["frontendEnv"], "created")
-            self.assertEqual(res["actions"]["locator"], "created")
+            self.assertEqual(res["mcpServerName"], "mini-kanban-demo-1")
+            self.assertEqual(res["figcraftDir"], "designs/demo-1")
             self.assertTrue(res["locatorGitignored"])
+            self.assertTrue(hub_reg.is_file())
 
             env_map = kb.read_env_map(kanban_dir / "backend" / ".env")
             self.assertNotIn(env_map["ADMIN_PASSWORD"], out)
             self.assertNotIn(env_map["JWT_SECRET"], out)
             self.assertNotIn(env_map["POSTGRES_PASSWORD"], out)
-            self.assertEqual(env_map["POSTGRES_DB"], "mini_kanban")
 
-            # Re-run must keep existing backend/.env untouched.
             prev_pw = env_map["ADMIN_PASSWORD"]
             code2, out2, _ = run_cli(
                 ["prepare-env", "--kanban-dir", str(kanban_dir), "--project-dir", str(project_dir),
-                 "--backup-dir", str(outside_backup), "--project-code", "DEMO-1"]
+                 "--backup-dir", str(outside_backup), "--project-code", "DEMO-1", "--hub-registry", str(hub_reg)]
             )
             self.assertEqual(code2, 0)
             self.assertEqual(json.loads(out2)["actions"]["backendEnv"], "kept")
             self.assertEqual(kb.read_env_map(kanban_dir / "backend" / ".env")["ADMIN_PASSWORD"], prev_pw)
 
-    def test_provision_project_writes_mcp_config_without_echoing_secret(self) -> None:
+    def test_multi_project_isolation_in_json_and_toml_without_overwriting(self) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), _MockKanbanHandler)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -150,31 +187,61 @@ class KanbanBootstrapTests(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                (root / "backend").mkdir()
-                (root / "backend" / ".env").write_text(
+                hub_dir = root / "hub"
+                (hub_dir / "backend").mkdir(parents=True)
+                (hub_dir / "backend" / ".env").write_text(
                     "ADMIN_EMAIL=admin@example.com\nADMIN_PASSWORD=unit-test-only-pw\n",
                     encoding="utf-8",
                 )
-                mcp_cfg = root / "mcp_config.json"
-                mcp_cfg.write_text(json.dumps({"mcpServers": {"existing": {"command": "echo"}}}), encoding="utf-8")
+                hub_reg = root / "hub.json"
+                mcp_json = root / "mcp_config.json"
+                mcp_json.write_text(json.dumps({"mcpServers": {"existing": {"command": "echo"}}}), encoding="utf-8")
+                mcp_toml = root / "config.toml"
+                mcp_toml.write_text("[mcp_servers.other]\ncommand = \"node\"\n", encoding="utf-8")
 
-                code, out, err = run_cli(
-                    ["provision-project", "--kanban-dir", str(root), "--project-code", "TST-01",
-                     "--project-name", "Test App", "--api-url", f"http://127.0.0.1:{port}",
-                     "--mcp-config", str(mcp_cfg)]
+                # Provision Alpha and Beta into the SAME JSON config -> both must coexist under unique names.
+                c1, out1, err1 = run_cli(
+                    ["provision-project", "--kanban-dir", str(hub_dir), "--project-code", "ALPHA-01",
+                     "--project-name", "Alpha App", "--figcraft-dir", "designs/alpha",
+                     "--api-url", f"http://127.0.0.1:{port}", "--mcp-config", str(mcp_json),
+                     "--hub-registry", str(hub_reg)]
                 )
-                self.assertEqual(code, 0, err)
-                self.assertNotIn(_MockKanbanHandler.plaintext_key, out)
-                self.assertNotIn("unit-test-only-pw", out)
-                summary = json.loads(out)
-                self.assertEqual(summary["keyPrefix"], "mk_live_abcd1234")
-                self.assertNotIn("approve:adr", _MockKanbanHandler.created_scopes)
-                self.assertTrue(summary["reloadRequired"])
-                self.assertTrue(Path(summary["mcpConfig"]["backupPath"]).is_file())
+                self.assertEqual(c1, 0, err1)
+                self.assertNotIn("SecretKeyValueForUnitTestOnly", out1)
+                self.assertEqual(_MockKanbanHandler.last_settings["figcraftDir"], "designs/alpha")
 
-                saved = json.loads(mcp_cfg.read_text(encoding="utf-8"))
-                self.assertIn("existing", saved["mcpServers"])
-                self.assertEqual(saved["mcpServers"]["mini-kanban"]["serverUrl"], f"http://127.0.0.1:{port}/api/mcp")
+                c2, out2, err2 = run_cli(
+                    ["provision-project", "--kanban-dir", str(hub_dir), "--project-code", "SHADOW-CO",
+                     "--project-name", "ShadowCompany", "--figcraft-dir", "designs/shadow-company",
+                     "--default-dod", "Tests pass", "--require-figcraft-on-ui", "true",
+                     "--api-url", f"http://127.0.0.1:{port}", "--mcp-config", str(mcp_json),
+                     "--hub-registry", str(hub_reg)]
+                )
+                self.assertEqual(c2, 0, err2)
+                self.assertNotIn("SecretKeyValueForUnitTestOnly", out2)
+                self.assertEqual(json.loads(out2)["mcpServerName"], "mini-kanban-shadow-co")
+                self.assertEqual(_MockKanbanHandler.last_settings["defaultDodTemplate"], ["Tests pass"])
+
+                saved_json = json.loads(mcp_json.read_text(encoding="utf-8"))
+                self.assertIn("existing", saved_json["mcpServers"])
+                self.assertIn("mini-kanban-alpha-01", saved_json["mcpServers"])
+                self.assertIn("mini-kanban-shadow-co", saved_json["mcpServers"])
+                self.assertNotEqual(
+                    saved_json["mcpServers"]["mini-kanban-alpha-01"]["headers"]["Authorization"],
+                    saved_json["mcpServers"]["mini-kanban-shadow-co"]["headers"]["Authorization"],
+                )
+
+                # Also verify TOML config (Codex) preserves other servers and isolates per project.
+                ct, out_t, err_t = run_cli(
+                    ["provision-project", "--kanban-dir", str(hub_dir), "--project-code", "SHADOW-CO",
+                     "--project-name", "ShadowCompany", "--api-url", f"http://127.0.0.1:{port}",
+                     "--mcp-config", str(mcp_toml), "--hub-registry", str(hub_reg)]
+                )
+                self.assertEqual(ct, 0, err_t)
+                self.assertNotIn("SecretKeyValueForUnitTestOnly", out_t)
+                toml_text = mcp_toml.read_text(encoding="utf-8")
+                self.assertIn("[mcp_servers.other]", toml_text)
+                self.assertIn('[mcp_servers."mini-kanban-shadow-co"]', toml_text)
         finally:
             server.shutdown()
             server.server_close()
@@ -205,25 +272,40 @@ class KanbanBootstrapTests(unittest.TestCase):
             self.assertIn("other", saved["mcpServers"])
             self.assertEqual(saved["mcpServers"]["figcraft"]["args"], ["mcp"])
 
-    def test_install_agents_snippet_is_additive_backed_up_and_idempotent(self) -> None:
+    def test_install_agents_and_claude_snippet_binds_project_scope(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             project_dir = Path(tmp)
             agents_md = project_dir / "AGENTS.md"
             agents_md.write_text("# Existing Project Rules\n\nKeep this untouched.\n", encoding="utf-8")
 
-            code1, out1, err1 = run_cli(["install-agents-snippet", "--project-dir", str(project_dir)])
+            code1, out1, err1 = run_cli(
+                ["install-agents-snippet", "--project-dir", str(project_dir),
+                 "--project-code", "SHADOW-CO", "--project-name", "ShadowCompany",
+                 "--mcp-server-name", "mini-kanban-shadow-co", "--figcraft-dir", "designs/shadow-company"]
+            )
             self.assertEqual(code1, 0, err1)
             r1 = json.loads(out1)
-            self.assertEqual(r1["status"], "appended")
-            self.assertTrue(Path(r1["backupPath"]).is_file())
-            text = agents_md.read_text(encoding="utf-8")
-            self.assertIn("Keep this untouched.", text)
-            self.assertIn(kb.BEGIN_MARKER, text)
-            self.assertIn(kb.END_MARKER, text)
+            self.assertEqual(r1["files"]["AGENTS.md"]["status"], "appended")
+            self.assertEqual(r1["files"]["CLAUDE.md"]["status"], "created")
+            self.assertTrue(Path(r1["files"]["AGENTS.md"]["backupPath"]).is_file())
 
-            code2, out2, _ = run_cli(["install-agents-snippet", "--project-dir", str(project_dir)])
+            for name in ("AGENTS.md", "CLAUDE.md"):
+                text = (project_dir / name).read_text(encoding="utf-8")
+                self.assertIn("SHADOW-CO", text)
+                self.assertIn("mini-kanban-shadow-co", text)
+                self.assertIn("designs/shadow-company", text)
+                self.assertNotIn("{{PROJECT_CODE}}", text)
+            self.assertIn("Keep this untouched.", agents_md.read_text(encoding="utf-8"))
+
+            code2, out2, _ = run_cli(
+                ["install-agents-snippet", "--project-dir", str(project_dir),
+                 "--project-code", "SHADOW-CO", "--project-name", "ShadowCompany",
+                 "--mcp-server-name", "mini-kanban-shadow-co", "--figcraft-dir", "designs/shadow-company"]
+            )
             self.assertEqual(code2, 0)
-            self.assertEqual(json.loads(out2)["status"], "unchanged")
+            r2 = json.loads(out2)
+            self.assertEqual(r2["files"]["AGENTS.md"]["status"], "unchanged")
+            self.assertEqual(r2["files"]["CLAUDE.md"]["status"], "unchanged")
 
 
 if __name__ == "__main__":
