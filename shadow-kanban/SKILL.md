@@ -56,12 +56,13 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 
 Before creating or updating any `.figcraft` file, wireframe, mockup, or UI/UX/Frontend screen (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.css`, `.html`), open EVERY applicable skill and reference below with real tool calls (knowing a skill name is not loading it):
 
-1. **Design, Taste & FigCraft (`shadow-design`):**
+1. **Design, Taste, Tokens & FigCraft (`shadow-design` + audited `T1` packs):**
    - `shadow-design/SKILL.md`
-   - `shadow-design/references/figcraft-mcp.md`
+   - `shadow-design/references/figcraft-mcp.md` (includes the **4 Audience-Ready Baseline Gates**: Token/Component-First, Complete Screen Matrix, Clickable Prototype, Field Parity)
    - `shadow-design/references/visual-direction-and-taste.md` (5-line direction brief, 2–3 structural layout explorations, 7-question PNG taste review)
    - `shadow-design/references/visual-refinement-review.md` (9-pass anti-slop redline for redesigns/refinements)
    - `shadow-design/references/ux-flow-routing.md` (when updating multi-screen user flows)
+   - Vendored `T1` Markdown playbooks (read-only; ignore upstream CLI/hook mentions): `external-upstreams/figma-design-system-handoff/FIGCRAFT.md`, `STATES.md`, `MEASUREMENTS_CHECKLIST.md`; `external-upstreams/impeccable/craft-floor.md`, `critique-rubric.md`, `polish.md`, `component-review.md`, `mode-operate.md`; `external-upstreams/ui-ux-pro-max/references/pro-rules.md` & `quick-reference.md`; `external-upstreams/designer-skills/` (`design-systems`, `interaction-design`, `prototyping-testing`, `visual-critique`).
 2. **Anti-Slop Craft Filter (`antislop*`):**
    - `antislop/SKILL.md` (Purpose Test, Liveliness Bar, Delivery Gate)
    - `antislop-ui/SKILL.md` + matching pattern reference (`antislop-ui/references/DASHBOARD-PATTERNS.md` or `LANDING-PATTERNS.md`) + `antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md`
@@ -72,12 +73,17 @@ Before creating or updating any `.figcraft` file, wireframe, mockup, or UI/UX/Fr
    - Consult curated sources from `antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md` and `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24.3–24.5: **`21st.dev`** (UI components/blocks), **`ui.shadcn.com/examples`** (app/dashboard layouts), **`mobbin.com`** & **`pageflows.com`** (web/mobile flows), **`header.design`** (nav/header), **`recent.design`** / **`godly.website`** / **`landdding.com`** (layout rhythm & landing), **`jiro.build`** (section prompts), and **`fontinlogo.com`** (type pairing).
    - Extract 2–3 structural/interaction patterns, rebuild strictly with the project's semantic tokens (never clone pixels, brand, or copy), and state in one line which sources were consulted (or note explicitly if offline/blocked — never fabricate).
    - Run **at least 2 visual polish rounds** on exported FigCraft PNG screenshots using the 7-question taste critique in `visual-direction-and-taste.md`. Never rely on `design.audit` score alone.
-4. **Frontend, Accessibility & Browser Verification Chain:**
+4. **Audience-Ready Baseline, Prototype & Field-Parity Gates (for FigCraft Baseline):**
+   - **Token & Component-First:** create Light/Dark `variables` (`variable.createCollection`, `variable.create`, `variable.bind`) and Page `00` component sets/variants (`component.createSet`) before drawing screens.
+   - **Complete Screen Matrix:** cover Entry/Auth, Project Switcher, Main Views (`1440px` desktop + `390px` mobile), **Click Detail Drawer/Modal** for every clickable entity, **Create/Edit Form Modals**, **Destructive Confirm**, RBAC (`VIEWER`/denied), `Empty`, `Loading`, `Error`, and `409 Conflict/Drift`.
+   - **Clickable Prototype:** wire flows with `proto.flow.add` and `proto.interaction.add` (`navigate`, `openOverlay`, `closeOverlay`, `back`), verify `flows > 0` and zero dead links via `inspect_document`, and support standalone audience preview via `file.exportPrototypeHtml`.
+   - **Backend-to-FigCraft Field Parity:** verify every persisted schema/API field (such as `descriptionMd`, `acceptanceCriteriaMd`, `verificationSummary`, `retroSummaryMd`) has a visible read/edit surface in both FigCraft and UI specs (or mark `DEFERRED` explicitly).
+5. **Frontend, Accessibility & Browser Verification Chain:**
    - `shadow-frontend/SKILL.md` + `references/01-component-contract-and-exceptions.md` + `references/03-component-api-and-design-handoff.md` + `references/06-ui-quality-gates.md`
    - `shadow-accessibility/SKILL.md` (WCAG 2.2 AA, ARIA, keyboard nav)
    - `modern-web-guidance/SKILL.md` (Baseline APIs, Core Web Vitals)
    - `shadow-browser/SKILL.md` (Playwright/rendered verification when browser checks are allowed)
-5. **Receipt Accountability:** Every UI/UX/Frontend/FigCraft turn MUST prove these files were genuinely opened via the route receipt (`Loaded: ... | References: ... | Skipped: ...`).
+6. **Receipt Accountability:** Every UI/UX/Frontend/FigCraft turn MUST prove these files were genuinely opened via the route receipt (`Loaded: ... | References: ... | Skipped: ...`).
 
 ## 7 Production Edge-Case Guardrails
 
@@ -87,7 +93,7 @@ Before creating or updating any `.figcraft` file, wireframe, mockup, or UI/UX/Fr
 4. **`BLOCKED` Task Protection:** Never move a `BLOCKED` task directly to `IN_REVIEW`/`DONE` or bypass `ADR_OUTDATED` alerts reported by `sync_git_commits`. Resolve the upstream ADR first.
 5. **Secret-Free Snapshots & External Backups:** `docs/PROGRESS.md` must never contain API keys, passwords, tokens, or `.env` values. Database dumps stay outside Git via `.kanban-local.json` and `backup_kanban.ps1` (additive-only).
 6. **Multi-User Role Boundaries & DAG/DoD Integrity:** Respect `OWNER`, `ADMIN`, `MEMBER`, and `VIEWER`. Never attempt to widen MCP scopes, inject `projectId`/`tenantId` arguments, bypass `dependsOnCodes` cycles/guards, activate a second concurrent `ACTIVE` sprint, or mark `DONE` with unchecked `dodChecklist` items.
-7. **Mandatory UI-Change -> FigCraft Craft & Sync Gate:** Never close a UI feature or layout-change task as `DONE` while the project's `.figcraft` wireframes/flow or `MOCK-*` metadata remain stale, or before completing the **Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate** (loading `shadow-design`, `antislop*`, `shadow-frontend`, `shadow-accessibility`, `modern-web-guidance`, plus live web inspiration such as `21st.dev`). Update the `.figcraft` file non-destructively (preserve existing node IDs), run `design.audit` (`0 high` findings) plus **at least 2 visual polish rounds** on exported PNG screenshots using the 7-question taste critique (never trust the audit score alone), save the `.figcraft` file, and call `upsert_mockup` so future agents inherit accurate, high-craft visual contracts.
+7. **Mandatory UI-Change -> FigCraft Craft, Prototype & Field-Parity Gate:** Never close a UI feature or layout-change task as `DONE` while the project's `.figcraft` wireframes/flow, clickable prototype wires, or `MOCK-*` metadata remain stale, or before completing the **Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate** (loading `shadow-design` + `FIGCRAFT.md`/`STATES.md`/`impeccable`/`ui-ux-pro-max`, `antislop*`, `shadow-frontend`, `shadow-accessibility`, `modern-web-guidance`, plus live web inspiration such as `21st.dev`). Update the `.figcraft` file non-destructively (preserve existing node IDs, keep `variables` + component sets bound, include Detail/Modal/Mobile/States, wire `proto.interaction.add` + check `flows > 0`, verify backend-to-FigCraft field parity), run `design.audit` (`0 high` findings) plus **at least 2 visual polish rounds** on exported PNG screenshots using the 7-question taste critique (never trust the audit score alone), save the `.figcraft` file, and call `upsert_mockup` so future agents and audiences inherit complete, interactive visual contracts.
 
 ## Reference Guide
 

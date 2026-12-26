@@ -7,9 +7,9 @@
   "trust_tier": "T1_AUDITED_MARKDOWN",
   "license_note": "Original work of the repository owner (RidhuanDEV), released under the repository MIT License; curated external links in 11-external-projects-and-trust.md are tracked at Tier T0 (read-only citation, not bundled).",
   "audited_at": "2026-11-12T11:25:04.277410+00:00",
-  "last_synced_at": "2026-12-08T14:40:42.437361+00:00",
+  "last_synced_at": "2026-12-26T12:05:11.796572+00:00",
   "safety_gate_passed": true,
-  "total_files": 354,
+  "total_files": 411,
   "upstream_citations": [
     {
       "name": "ai-product-designer-skill-pack",
@@ -50,11 +50,11 @@
     {
       "name": "UI UX Pro Max",
       "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "license": "Verify upstream license before T1/T2 install",
-      "trust_tier": "T0",
+      "license": "MIT License | Copyright (c) 2024 Next Level Builder | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
       "role": "visual design conventions; consult *after* flow modeling.",
-      "bundled": false,
-      "git_commit": ""
+      "bundled": true,
+      "git_commit": "05005b894a4aea3a95158811623df70d3e7ce00d"
     },
     {
       "name": "Designer Skills",
@@ -91,6 +91,24 @@
       "role": "packaging rules.",
       "bundled": false,
       "git_commit": ""
+    },
+    {
+      "name": "figma-design-system-handoff",
+      "url": "https://github.com/dancingteeth/figma-design-system-handoff",
+      "license": "MIT License | Copyright (c) 2026 Paul Zgordan (dancingteeth) | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "455d11b6d40175ffc10ce8ebf20ba7c85f88046f"
+    },
+    {
+      "name": "impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "license": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "role": "Vendored T1 Markdown skill pack",
+      "bundled": true,
+      "git_commit": "db524262c0fb5816e768eb54929d5ff7bcd0b143"
     }
   ],
   "files": [
@@ -3279,6 +3297,519 @@
       "size_bytes": 49297,
       "status": "SAFE",
       "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/LICENSE.txt",
+      "sha256": "db7594b6f3ac5e6fe87605a5aeaffa8d970d29ba8311984b319f39b60d63ef36",
+      "size_bytes": 1084,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/ADAPTER.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/ADAPTER.md",
+      "sha256": "cbc3cb5ff4faab178c395ac53a9818771f1014cba8630d97924c4361402e703e",
+      "size_bytes": 8546,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/ASSETS.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/ASSETS.md",
+      "sha256": "8108cac19cb20dec393fd95de46a3da47d11c3fe0bd2e87360cde28ac6fa15ad",
+      "size_bytes": 5181,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/BOOTSTRAP.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/BOOTSTRAP.md",
+      "sha256": "3fb2d4e582103e2bf487007e57a2608d8b4227b6e96997e963b146978cec1768",
+      "size_bytes": 5711,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/FIGCRAFT.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/FIGCRAFT.md",
+      "sha256": "6e81a1b2783f4780e3cc49f09d02642b0e8f5cd141764fa7118464892644abf7",
+      "size_bytes": 14867,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/MEASUREMENTS_CHECKLIST.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/MEASUREMENTS_CHECKLIST.md",
+      "sha256": "a3ff6ba5feeb9f169510abb89ae0c54a9b2e1931ae739e37243f9637261cdcc6",
+      "size_bytes": 7051,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/PROMPT_PACK.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/PROMPT_PACK.md",
+      "sha256": "e3054fed9addc85f099f84340aafbad4644cb2ddc699faa3e47719255b4f57c2",
+      "size_bytes": 15396,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/REFERENCE_IMPLEMENTATION.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/REFERENCE_IMPLEMENTATION.md",
+      "sha256": "4b02255c7d74161a965643e32b707d6f4a11284e1b26de04c45438fcef08e5dd",
+      "size_bytes": 3606,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/SETUP.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/SETUP.md",
+      "sha256": "9347ee2074080a8e8a9ad1445d72e35ea2bba8b9ee65a9d5124753223e5af9fe",
+      "size_bytes": 6219,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/SKILL.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/SKILL.md",
+      "sha256": "9c17ee5dc5861403a3c62d312d5f097f30319daec20aab1dc18abe8cdeccefbe",
+      "size_bytes": 19033,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/SOURCES.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/SOURCES.md",
+      "sha256": "a8d969781716395ea68196f1a161178e2d501cd0de84fb7dc70aba5437673df6",
+      "size_bytes": 2432,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/STATES.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/STATES.md",
+      "sha256": "865b6784fefff772b7cfe773d679e1527872dd1cae58c2731cd53881bbf7b8dd",
+      "size_bytes": 6669,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "figma-design-system-handoff",
+      "relative_path": "skills/figma-design-system-handoff/TOKEN_JSON.md",
+      "vendored_path": "references/external-upstreams/figma-design-system-handoff/TOKEN_JSON.md",
+      "sha256": "b426d73972c4113fcbff5a6b6cebb6af184d3bc861dec94cfc37fef5804a96a4",
+      "size_bytes": 4918,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/impeccable/LICENSE.txt",
+      "sha256": "02bb8c3b4e70190e3986c0404ad2fd8d639b4f534252d82379cc1b502b6d1812",
+      "size_bytes": 10766,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/adapt.md",
+      "vendored_path": "references/external-upstreams/impeccable/adapt.md",
+      "sha256": "ea9dfb9576f5f6566d488e3f2b9b3770e974e2b4b05d6e69724898f1e16845dd",
+      "size_bytes": 11375,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/adapt.native.md",
+      "vendored_path": "references/external-upstreams/impeccable/adapt.native.md",
+      "sha256": "acbeecbcbf6558d438ed4aec6b85027d72587bf181b8ae12d4dfbe8dce62e9a5",
+      "size_bytes": 3910,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/android.md",
+      "vendored_path": "references/external-upstreams/impeccable/android.md",
+      "sha256": "43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34",
+      "size_bytes": 4203,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/animate.md",
+      "vendored_path": "references/external-upstreams/impeccable/animate.md",
+      "sha256": "fc2a6bc9956618698ea468244d6af39bc30037493f36af9136cf62aaa9cfcb92",
+      "size_bytes": 8747,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/audit.md",
+      "vendored_path": "references/external-upstreams/impeccable/audit.md",
+      "sha256": "9baf85088b1d76e1235a695459544931c6a44d3eff5f45dda9056f986b5a6a1b",
+      "size_bytes": 12650,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/audit.native.md",
+      "vendored_path": "references/external-upstreams/impeccable/audit.native.md",
+      "sha256": "c11469d2546fb9a3174a20c88cb9381ec64f31072fe4de21ee8f541803a175e7",
+      "size_bytes": 9228,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/bolder.md",
+      "vendored_path": "references/external-upstreams/impeccable/bolder.md",
+      "sha256": "7c8a1bc801a49c2c2e51765bb663d5b8bc5b3cd0021876844a5ded9e07c780cc",
+      "size_bytes": 3486,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/clarify.md",
+      "vendored_path": "references/external-upstreams/impeccable/clarify.md",
+      "sha256": "6c382f8283756e8a693d832b750f7e4cbff1ca5bdcc3825b2b4ef4da9f21876a",
+      "size_bytes": 4590,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/colorize.md",
+      "vendored_path": "references/external-upstreams/impeccable/colorize.md",
+      "sha256": "d1fbd55074abb2251bdaa03749d34acc42c38e46e47549f18f5848df57d43c42",
+      "size_bytes": 4537,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/component-review.md",
+      "vendored_path": "references/external-upstreams/impeccable/component-review.md",
+      "sha256": "7780461422046ea2d7ae8b62558cbcb2a32a3c8160af8f1cb16f3c434abc00bc",
+      "size_bytes": 7954,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/craft-floor.md",
+      "vendored_path": "references/external-upstreams/impeccable/craft-floor.md",
+      "sha256": "bec99599dca08d32171311d750fbeb665e50bdf4d6ef28298623f7881b4a8cd0",
+      "size_bytes": 4013,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/craft.md",
+      "vendored_path": "references/external-upstreams/impeccable/craft.md",
+      "sha256": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c",
+      "size_bytes": 555,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/critique-rubric.md",
+      "vendored_path": "references/external-upstreams/impeccable/critique-rubric.md",
+      "sha256": "ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866",
+      "size_bytes": 19937,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/critique.md",
+      "vendored_path": "references/external-upstreams/impeccable/critique.md",
+      "sha256": "dcf8dd0f81d63ae2d2beed97f70d1f14ebc624436bd02aac269e9957c40c6fd0",
+      "size_bytes": 20429,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/delight.md",
+      "vendored_path": "references/external-upstreams/impeccable/delight.md",
+      "sha256": "56500b1f9d2fcec8324d7f448d813048b5831a46d3feeb1055bd3eb17ec3660f",
+      "size_bytes": 3716,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/distill.md",
+      "vendored_path": "references/external-upstreams/impeccable/distill.md",
+      "sha256": "a5702d46b5a17a38c555044439c2e76585848ee8c5a74b8470fa5de06aaa03f8",
+      "size_bytes": 5626,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/document.md",
+      "vendored_path": "references/external-upstreams/impeccable/document.md",
+      "sha256": "282aefa610a07d1bdb0328e91d7c735ee1086453ec77bd984309f43b6788e8ff",
+      "size_bytes": 13857,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/extract.md",
+      "vendored_path": "references/external-upstreams/impeccable/extract.md",
+      "sha256": "29044a3df6598786b2f9023af89aa6683b9745b7cd9a0c89386da2d0e50e0166",
+      "size_bytes": 3337,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/harden.md",
+      "vendored_path": "references/external-upstreams/impeccable/harden.md",
+      "sha256": "865b1ddd58f96c2d1b90dcbb1109cd0e66183bfc3feccc9638ba5ba082e5dcab",
+      "size_bytes": 11336,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/init.md",
+      "vendored_path": "references/external-upstreams/impeccable/init.md",
+      "sha256": "c21fbad192978ab7901187fbaa84deddbf6da06df04b8abb318a47fe398b2e91",
+      "size_bytes": 8762,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/ios.md",
+      "vendored_path": "references/external-upstreams/impeccable/ios.md",
+      "sha256": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668",
+      "size_bytes": 3812,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/layout.md",
+      "vendored_path": "references/external-upstreams/impeccable/layout.md",
+      "sha256": "3a858ec08ada9c56d49ee7a46f1728bedf411cabbffa1cac417533e6224fba5d",
+      "size_bytes": 5174,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/mode-operate.md",
+      "vendored_path": "references/external-upstreams/impeccable/mode-operate.md",
+      "sha256": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b",
+      "size_bytes": 4716,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/mode-persuade.md",
+      "vendored_path": "references/external-upstreams/impeccable/mode-persuade.md",
+      "sha256": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0",
+      "size_bytes": 3638,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/mode-read.md",
+      "vendored_path": "references/external-upstreams/impeccable/mode-read.md",
+      "sha256": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5",
+      "size_bytes": 4396,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/new-work-comp.md",
+      "vendored_path": "references/external-upstreams/impeccable/new-work-comp.md",
+      "sha256": "5f547867bfeeaddf3e077a1b851da69b0a9e3c8c8c4ce31a7d5620bc962a54db",
+      "size_bytes": 14569,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/new-work-world.md",
+      "vendored_path": "references/external-upstreams/impeccable/new-work-world.md",
+      "sha256": "fdd1f9cf0c300c0f3b499b1a526d4d9ee3f9dacc240a9c401fde5abe70b2b6dd",
+      "size_bytes": 20897,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/new-work.md",
+      "vendored_path": "references/external-upstreams/impeccable/new-work.md",
+      "sha256": "beb7df7e028ec14eeec6abc55e6b801fc181c9848055dcba08f4185e6993a2f3",
+      "size_bytes": 23584,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/onboard.md",
+      "vendored_path": "references/external-upstreams/impeccable/onboard.md",
+      "sha256": "9fa9e5cd55b00cc17ddf0d8053b8f238ad833d0d4527933257d9f1622833c8de",
+      "size_bytes": 7966,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/operate.md",
+      "vendored_path": "references/external-upstreams/impeccable/operate.md",
+      "sha256": "66db3c97508195074f8dbaee1bf964dc69424c99d3d0ac2b65bc8ceac966e37f",
+      "size_bytes": 4307,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/optimize.md",
+      "vendored_path": "references/external-upstreams/impeccable/optimize.md",
+      "sha256": "7ecc07226fa99b198eba37ea57f3c3e2465a80cc65093f0098dc888f7ee27273",
+      "size_bytes": 7577,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/overdrive.md",
+      "vendored_path": "references/external-upstreams/impeccable/overdrive.md",
+      "sha256": "3dcde0d10ba7098b8fc10557663ec10af3505d72cb78282e9a9168ade0ef1009",
+      "size_bytes": 9192,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/polish.md",
+      "vendored_path": "references/external-upstreams/impeccable/polish.md",
+      "sha256": "b39ed07446d563e96d7d31a0d75cc4005f07844d9af5898e8154d1abed897fb4",
+      "size_bytes": 5801,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/quieter.md",
+      "vendored_path": "references/external-upstreams/impeccable/quieter.md",
+      "sha256": "51592b206ae91048701d221391a1ecd9011c6a103ecf8f2c29d7c0896198ecf5",
+      "size_bytes": 4996,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/region-map.md",
+      "vendored_path": "references/external-upstreams/impeccable/region-map.md",
+      "sha256": "5c0d1dca9ab72c3ae4a0ea728d6acecf8af980a5b7defa1c7a3924992b62f69a",
+      "size_bytes": 3340,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/routing.md",
+      "vendored_path": "references/external-upstreams/impeccable/routing.md",
+      "sha256": "8778973d7d48a1167cc285fd0bb36f49fecef3843f07f0e617b9588aa7329dbe",
+      "size_bytes": 3455,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/shape.md",
+      "vendored_path": "references/external-upstreams/impeccable/shape.md",
+      "sha256": "e037e5165c316255fde107dadfbdd34aaf9064941c751a066bf57014d48e2317",
+      "size_bytes": 3684,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/typeset.md",
+      "vendored_path": "references/external-upstreams/impeccable/typeset.md",
+      "sha256": "d396acf7175988f5bad611eac7d99d0d7c64db061585fd2aab9310bad974a57b",
+      "size_bytes": 7048,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "reference/visualize.md",
+      "vendored_path": "references/external-upstreams/impeccable/visualize.md",
+      "sha256": "6a74c280102fef7b22f8764ae2afa604094a90fd49a698b56d726a5998ce7a80",
+      "size_bytes": 14089,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ui-ux-pro-max",
+      "relative_path": "LICENSE",
+      "vendored_path": "references/external-upstreams/ui-ux-pro-max/LICENSE.txt",
+      "sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+      "size_bytes": 1075,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ui-ux-pro-max",
+      "relative_path": "references/pro-rules.md",
+      "vendored_path": "references/external-upstreams/ui-ux-pro-max/references/pro-rules.md",
+      "sha256": "a70245dd2ddd295d363cb162269aa692fae82ace82f435caf91ef79f5433565f",
+      "size_bytes": 11250,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ui-ux-pro-max",
+      "relative_path": "references/quick-reference.md",
+      "vendored_path": "references/external-upstreams/ui-ux-pro-max/references/quick-reference.md",
+      "sha256": "96abf9945ed3f0b14a304d45a4d0a1453cce37f8130977caad0940415167eb3c",
+      "size_bytes": 27960,
+      "status": "SAFE",
+      "reasons": []
+    },
+    {
+      "pack_name": "ui-ux-pro-max",
+      "relative_path": "SKILL.md",
+      "vendored_path": "references/external-upstreams/ui-ux-pro-max/SKILL.md",
+      "sha256": "da9076af213b8cf93043cd80501dc45845713e9ba83dec2c1b4bdf797188e6df",
+      "size_bytes": 18728,
+      "status": "SAFE",
+      "reasons": []
     }
   ],
   "vendored_packs": {
@@ -3337,6 +3868,42 @@
       "non_t1_excluded_count": 27,
       "vendored_files_count": 36,
       "synced_at": "2026-12-08T14:40:42.437327+00:00",
+      "subdir": ""
+    },
+    "figma-design-system-handoff": {
+      "pack_name": "figma-design-system-handoff",
+      "source_location": "https://github.com/dancingteeth/figma-design-system-handoff.git",
+      "upstream_url": "https://github.com/dancingteeth/figma-design-system-handoff.git",
+      "git_commit": "455d11b6d40175ffc10ce8ebf20ba7c85f88046f",
+      "license_summary": "MIT License | Copyright (c) 2026 Paul Zgordan (dancingteeth) | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 20,
+      "vendored_files_count": 13,
+      "synced_at": "2026-12-26T12:05:09.639094+00:00",
+      "subdir": "skills/figma-design-system-handoff"
+    },
+    "impeccable": {
+      "pack_name": "impeccable",
+      "source_location": "https://github.com/pbakaus/impeccable.git",
+      "upstream_url": "https://github.com/pbakaus/impeccable.git",
+      "git_commit": "db524262c0fb5816e768eb54929d5ff7bcd0b143",
+      "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 40,
+      "synced_at": "2026-12-26T12:05:11.418178+00:00",
+      "subdir": "reference"
+    },
+    "ui-ux-pro-max": {
+      "pack_name": "ui-ux-pro-max",
+      "source_location": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+      "git_commit": "05005b894a4aea3a95158811623df70d3e7ce00d",
+      "license_summary": "MIT License | Copyright (c) 2024 Next Level Builder | Permission is hereby granted, free of charge, to any person obtaining a copy",
+      "trust_tier": "T1_AUDITED_MARKDOWN",
+      "non_t1_excluded_count": 0,
+      "vendored_files_count": 4,
+      "synced_at": "2026-12-26T12:05:11.796519+00:00",
       "subdir": ""
     }
   }
