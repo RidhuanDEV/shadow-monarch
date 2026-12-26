@@ -712,7 +712,7 @@ def main() -> int:
         if not args.allow_local_staging:
             print("refused: this downloads an untrusted file onto the machine that holds your data, which is not a quarantine. "
                   "Ask the user (interactive question) for approval, then repeat with --allow-local-staging; the result is "
-                  "LOCAL-UNQUARANTINED. Preferred: stage and verify through shadow-monarch/scripts/remote_quarantine.py.",
+                  "LOCAL-UNQUARANTINED. A remote quarantine host is optional and not required.",
                   file=sys.stderr)
             return 3
         pr = None if args.peer_reviewed is None else (args.peer_reviewed == "true")

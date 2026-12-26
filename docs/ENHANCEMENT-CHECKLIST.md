@@ -4,7 +4,7 @@ Status: `[x]` done and verified locally, `[ ]` not done, `[~]` partly done or wa
 
 ## Rules for every adoption
 
-1. Clone only on the quarantine host; check free space first; retire the run afterwards.
+1. Clone into a temporary folder and read it as text first. A remote quarantine host is optional; if used, check free space first and retire the run afterwards.
 2. Pin the commit and SHA-256. Text only by default; a script or a scanner-flagged file needs approval per file.
 3. License must be present and compatible. No license, no adoption.
 4. The borrowing skill states that this repository's rules win.

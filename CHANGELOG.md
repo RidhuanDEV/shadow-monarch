@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The remote quarantine host is now optional. Agents offer it once when the SSH alias works; when it is missing or unreachable they continue locally with safeguards and no longer stop or ask for SSH to be set up. Approval for running third-party code and the ban on recursive deletes are unchanged.
 - `mcp-servers` overrides transitive `hono` to `^4.13.26` (resolved `4.13.17` -> `4.13.28`) for GHSA-fchq-xxfc-3c5m / CVE-2026-154431 (low: AWS Lambda adapter `Host` header handling). The bundled local MCP servers do not use the AWS Lambda ALB adapter; `npm audit` goes from 1 low to 0.
 
 ## 2.0.0 — 2026-12-22

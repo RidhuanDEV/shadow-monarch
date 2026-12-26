@@ -89,7 +89,7 @@ Whether an agent then opens the guides and writes no raw control is behavior, gr
 
 ## Borrowed upstream packs
 
-Packs under `*/references/external-upstreams/` are pinned in each skill's `UPSTREAM_PROVENANCE.json` (commit, license, SHA-256). Verify with `python shadow-quality/scripts/skill_vendor_sync.py verify <skill>`. Check for newer commits with `check-remote-updates <skill>`; review on the quarantine host before taking one.
+Packs under `*/references/external-upstreams/` are pinned in each skill's `UPSTREAM_PROVENANCE.json` (commit, license, SHA-256). Verify with `python shadow-quality/scripts/skill_vendor_sync.py verify <skill>`. Check for newer commits with `check-remote-updates <skill>`; review the diff before taking one (on the quarantine host if you use one).
 
 ## Wave 2 skill trigger evaluation
 

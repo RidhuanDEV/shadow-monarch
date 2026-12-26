@@ -53,7 +53,7 @@ class AliasTests(unittest.TestCase):
 
 
 class ResolveTests(unittest.TestCase):
-    def test_unconfigured_alias_asks_the_user(self) -> None:
+    def test_unconfigured_alias_is_reported(self) -> None:
         with mock.patch.object(rq.subprocess, "run", router([("-G", done("hostname shadow-quarantine\nport 22\n"))])):
             with self.assertRaises(rq.NotConfigured):
                 rq.resolve_alias("shadow-quarantine")
@@ -282,13 +282,23 @@ class StageTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
-    def test_unconfigured_alias_exits_3_and_says_not_to_fall_back(self) -> None:
+    def test_unconfigured_alias_exits_3_and_says_to_continue_locally(self) -> None:
         with mock.patch.dict("os.environ", {}, clear=False), \
                 mock.patch.object(rq.subprocess, "run", router([("-G", done("hostname shadow-quarantine\n"))])), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as err:
             self.assertEqual(rq.main(["check"]), rq.EXIT_NOT_CONFIGURED)
-        self.assertIn("Ask the user", err.getvalue())
-        self.assertIn("do not fall back", err.getvalue())
+        self.assertIn("optional: continue on this machine", err.getvalue())
+        self.assertIn("do not ask the user to set it up", err.getvalue())
+        self.assertNotIn("do not fall back", err.getvalue())
+
+    def test_the_rules_keep_the_remote_host_optional(self) -> None:
+        root = SCRIPTS.parent
+        rule = next(line for line in (root / "GLOBAL.md").read_text(encoding="utf-8").splitlines() if line.startswith("29. "))
+        policy = (root / "reference" / "REMOTE-QUARANTINE-POLICY.md").read_text(encoding="utf-8")
+        self.assertIn("Remote Quarantine Is Optional", rule)
+        self.assertIn("over SSH is optional", policy)
+        for text in (rule, policy):
+            self.assertNotRegex(text, r"MUST run over SSH|stop and ask the (?:user|Monarch)|never on this machine")
 
     def test_an_address_in_the_environment_exits_5(self) -> None:
         with mock.patch.dict("os.environ", {"SHADOW_QUARANTINE_HOST": "203.0.113.9"}), \

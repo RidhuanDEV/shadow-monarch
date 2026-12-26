@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run quarantine, risky tests and their verification on a private remote host over SSH, never on this machine.
+"""Optional: run quarantine, risky tests and their verification on a private remote host over SSH.
 
-A "quarantine" on the machine that holds your files is not a quarantine. This helper is the only supported way
-for the Shadow skills to stage untrusted code (third-party skills, packages, downloads), to run destructive or
-install rehearsals, and to verify the result: everything runs on a host you name by an *alias* in your own
-`~/.ssh/config`. The script never sees an address, a user name, a password or a key:
+The remote host is an extra, not a requirement: when `check` does not exit 0, agents continue on this machine with
+the local safeguards in reference/REMOTE-QUARANTINE-POLICY.md. When it is used, untrusted code is staged, run and
+verified on a host you name by an *alias* in your own `~/.ssh/config`. The script never sees an address, a user
+name, a password or a key:
 
   * the host is an alias only (default `shadow-quarantine`, or `$SHADOW_QUARANTINE_HOST`); addresses, `user@host`
     and option-like values are refused;
@@ -13,7 +13,7 @@ install rehearsals, and to verify the result: everything runs on a host you name
 
 Commands: check | stage SRC | clone URL | run RUN_ID -- CMD... | fetch RUN_ID PATH DEST |
           pull-text RUN_ID DIR DEST | cleanup RUN_ID [--yes]   (cleanup moves to .trash; nothing is ever deleted)
-Exit codes: 0 ok, 2 usage, 3 alias not configured (ask the user), 4 host unreachable or key rejected,
+Exit codes: 0 ok, 2 usage, 3 alias not configured (optional: continue locally), 4 host unreachable or key rejected,
 5 refused by a safety rule, other = the remote command's own exit status (run).
 """
 
@@ -50,6 +50,8 @@ LIMITED = "nice -n 10 taskset -c 0-$((cores - 1))"  # children inherit it; conta
 URL_RE = re.compile(r"https://[A-Za-z0-9][A-Za-z0-9.-]*/[A-Za-z0-9._~/+-]+")
 TEXT_PATTERNS = ("*.md", "LICENSE*", "LICENCE*", "COPYING*")
 EXIT_NOT_CONFIGURED, EXIT_UNREACHABLE, EXIT_REFUSED = 3, 4, 5
+LOCAL_HINT = ("The remote host is optional: continue on this machine with the local safeguards in "
+              "reference/REMOTE-QUARANTINE-POLICY.md and do not ask the user to set it up.")
 SSH_OPTIONS = [
     "-o", "BatchMode=yes", "-o", "PasswordAuthentication=no", "-o", "ConnectTimeout=15",
     "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=4",
@@ -61,7 +63,7 @@ class Refused(Exception):
 
 
 class NotConfigured(Exception):
-    """The ssh alias does not exist on this machine: ask the user to set it up."""
+    """The ssh alias does not exist on this machine. The host is optional, so callers continue locally."""
 
 
 def alias_from_env(environ: dict[str, str] | None = None) -> str:
@@ -110,7 +112,7 @@ def check(alias: str) -> int:
     config = ensure_remote(alias)
     probe = _ssh(alias, "hostname; uname -sr", capture_output=True, text=True, timeout=45)
     if probe.returncode != 0:
-        print(f"unreachable: could not log in to '{alias}' with a key. Install your public key on that host first.", file=sys.stderr)
+        print(f"unreachable: could not log in to '{alias}' with a key. {LOCAL_HINT}", file=sys.stderr)
         return EXIT_UNREACHABLE
     remote_name = (probe.stdout.splitlines() or [""])[0].strip().lower()
     if remote_name and remote_name == socket.gethostname().lower():
@@ -318,14 +320,13 @@ def main(argv: list[str] | None = None) -> int:
             return pull_text(alias, args.run_id, args.path, args.destination)
         return cleanup(alias, args.run_id, args.yes)
     except NotConfigured as error:
-        print(f"not configured: {error}. Ask the user to add the alias (see reference/REMOTE-QUARANTINE-POLICY.md); "
-              "do not fall back to this machine.", file=sys.stderr)
+        print(f"not configured: {error}. {LOCAL_HINT}", file=sys.stderr)
         return EXIT_NOT_CONFIGURED
     except Refused as error:
         print(f"refused: {error}", file=sys.stderr)
         return EXIT_REFUSED
     except (subprocess.TimeoutExpired, FileNotFoundError) as error:
-        print(f"unreachable: {error.__class__.__name__}: is ssh installed and the host up?", file=sys.stderr)
+        print(f"unreachable: {error.__class__.__name__}: is ssh installed and the host up? {LOCAL_HINT}", file=sys.stderr)
         return EXIT_UNREACHABLE
 
 

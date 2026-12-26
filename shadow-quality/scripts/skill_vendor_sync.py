@@ -719,7 +719,8 @@ def update_remote_git_packs(target_skill_dir: Path) -> List[Dict[str, object]]:
 
 
 def _quarantine_helper(*args: str) -> "subprocess.CompletedProcess[str]":
-    """Call the shared remote-quarantine helper (sibling skill). Exit code 3 = ssh alias not set up: ask the user."""
+    """Call the shared remote-quarantine helper (sibling skill). The host is optional: when it is not set up, clone
+    into a temporary folder yourself and use the vendor-git command."""
     helper = Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts" / "remote_quarantine.py"
     return subprocess.run([sys.executable, "-I", str(helper), *args], capture_output=True, text=True, timeout=1500, check=False)
 

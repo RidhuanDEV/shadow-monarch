@@ -131,7 +131,7 @@ python "$ShadowDocRoot/scripts/doc_scaffold.py" --acceptance-suite
 
 # 10. Download a reference to local PC, verify 7-Point File Safety, and update references_manifest.json
 #     An untrusted download on this machine is NOT a quarantine: ask the user first, then add --allow-local-staging
-#     (result = LOCAL-UNQUARANTINED). Preferred: stage and verify via shadow-monarch/scripts/remote_quarantine.py.
+#     (result = LOCAL-UNQUARANTINED). A remote quarantine host is optional.
 python "$ShadowDocRoot/scripts/reference_verifier.py" fetch --allow-local-staging `
   --url "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf" `
   --dest-dir docs/references --title "NIST SSDF SP 800-218" --venue "NIST" --year "2022" --doi "10.6028/NIST.SP.800-218"

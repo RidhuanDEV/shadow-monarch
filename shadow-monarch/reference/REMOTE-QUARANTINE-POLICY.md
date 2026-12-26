@@ -2,23 +2,36 @@
 
 Two rules protect the machine that holds your files. They apply to every Shadow and GameDev skill, on every host.
 
-1. **Quarantine and risky testing run on a private remote host over SSH, never on this machine.** A "quarantine" on
-   the computer that holds your work is not a quarantine. Do not call it one.
+1. **A private remote host over SSH is optional.** Use it when it is configured and the user picks it. When it is not
+   there, work continues on this machine with the safeguards below. Never call a local folder a "quarantine".
 2. **Installing and syncing skills is additive.** It adds, updates older copies after saving them, and never deletes
    or overwrites your data.
 
-## 1. What must run on the remote host
+## 1. When the remote host is worth offering
 
-| Always remote (`remote_quarantine.py`) | May stay local (read-only) |
+| Worth offering when the host is available | No quarantine question at all |
 |---|---|
-| Staging, unpacking or running a third-party skill, plugin, MCP server, package or download | Reading a file or a diff as text |
-| Install and sync rehearsals, including `install.sh` / `install.ps1` | Static review of text you already have (grep, outline, hash) |
-| Destructive or filesystem-heavy tests: deletes, cleanup, migrations, restore drills, mutation runs that write | Running the repo's own unit tests that only touch a temporary directory, when the user asked for them |
-| Verifying that something is really quarantined (contents, hashes, results) | |
+| Staging, unpacking or running a third-party skill, plugin, MCP server, package or download | Reading a file or a diff as text; static review (grep, outline, hash) |
+| Destructive or filesystem-heavy tests: deletes, cleanup, migrations, restore drills, mutation runs that write | Running the repo's own tests |
+| Install and sync rehearsals of untrusted installers | `git pull`, `git push` and this repo's own `install.sh` / `install.ps1` |
 
-When a task is in the left column and the remote host is not usable, **stop and ask the user**. Do not fall back to
-this machine. If the user explicitly overrides for one task, run it, label the result `LOCAL-UNQUARANTINED`, and never
-`QUARANTINED` or `VERIFIED-REMOTE`.
+For a task in the left column, run `remote_quarantine.py check` once per task:
+
+- **Exit `0` (available):** ask once with the question tool: use the remote host, use this machine, or skip. Follow the
+  answer. Do not ask again for the same task.
+- **Any other exit (missing, expired or unreachable):** do not stop, do not ask the user to configure or repair SSH, and
+  do not ask for permission just because the host is missing. Continue locally and say so in one line of the report.
+
+### Local safeguards
+
+- Work in the session scratchpad or a temporary directory, never in a skill, plugin or profile folder.
+- Read the content as text before running anything, and treat it as untrusted data.
+- Executing or activating third-party code still needs the normal approval in `EXECUTION-APPROVAL-PROTOCOL.md`. That
+  approval is about the code, not about the missing host.
+- Section 4 applies in full.
+- Label the result `LOCAL-UNQUARANTINED`, never `QUARANTINED` or `VERIFIED-REMOTE`.
+
+Sections 2 and 3 apply only when the remote host is used.
 
 ## 2. The host is an alias, and the alias lives only on your machine
 
@@ -59,9 +72,8 @@ python shadow-monarch/scripts/remote_quarantine.py fetch RUN_ID report/summary.t
 python shadow-monarch/scripts/remote_quarantine.py cleanup RUN_ID            # lists the folder; --yes MOVES it to .trash
 ```
 
-- `check` proves the alias resolves to a **different**, reachable host. Exit `3` means the alias is missing: **ask the
-  user** (interactive question) to configure it or to approve a one-off local run. Exit `4` means the host is
-  unreachable or rejected the key.
+- `check` proves the alias resolves to a **different**, reachable host. Exit `3` means the alias is missing and exit `4`
+  means the host is unreachable or rejected the key. Both mean: continue locally as in section 1.
 - `stage` streams the files to a new folder under `/var/tmp/shadow-quarantine/` on the host. Nothing is extracted,
   executed or deleted on this machine, and no archive is written here.
 - `run` executes inside that folder with a hard timeout. The command is a list of arguments, so for several steps use
@@ -76,7 +88,7 @@ python shadow-monarch/scripts/remote_quarantine.py cleanup RUN_ID            # l
 work around it with a direct `ssh` for heavy jobs. Containers started through Docker do not inherit the cap: give
 them `--cpus` (80% of the core count or less). A single-core host cannot be capped this way; say so.
 
-### Retire what you staged (mandatory)
+### Retire what you staged on the remote host
 
 A verification is not finished while its run folder is still there. Uncollected runs once filled a host's disk and
 disturbed the services on it.
@@ -114,7 +126,7 @@ produced anywhere else must say what it did not cover (`Not measured: remote qua
   Pictures or Videos. In Git Bash `/c` and `/d` are Windows drives.
 - Never create folders or files at the root of a drive. If a scratch path is missing, stop and report; do not fall
   back to another path.
-- Prefer moving to a quarantine folder on the remote host, or to the Recycle Bin, over permanent deletion.
+- Prefer moving to a trash folder or the Recycle Bin over permanent deletion.
 - `install.sh` and `install.ps1` follow the additive rules in the README: add what is missing, update an older file
   only after saving the previous copy under `~/.skill-sync-backups/`, keep files you edited, leave links alone and
   refuse a drive root. To remove a skill, delete its folder yourself.
