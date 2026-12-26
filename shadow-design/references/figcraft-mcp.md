@@ -15,6 +15,7 @@ Observed on FigCraft 0.21.0, headless, on 2026-12-22. Lines marked **[docs]** co
      - `external-upstreams/ui-ux-pro-max/references/pro-rules.md` and `quick-reference.md`
      - Existing `external-upstreams/designer-skills/` modules (`design-systems`, `interaction-design`, `prototyping-testing`, `visual-critique`) and `references/ux-flow-routing.md`.
 3. Consult live web design & component inspiration matching the screen type (`21st.dev`, `ui.shadcn.com/examples`, `mobbin.com`, `header.design`, `recent.design`, `landdding.com`, `jiro.build`, `fontinlogo.com`, or broader galleries in `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24). Extract 2–3 structural/interaction patterns rebuilt strictly with the project's semantic tokens (never clone pixels, copy, or brand), and state in one line which URLs were consulted (or note explicitly if offline/blocked — never fabricate).
+   - **Offline Fallback (no web access / blocked galleries):** Because CSV palette/font catalogs are intentionally stripped from the `T1` vendored `ui-ux-pro-max` pack, fall back to `external-upstreams/ui-ux-pro-max/references/pro-rules.md`, `external-upstreams/ui-ux-pro-max/references/quick-reference.md`, and `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md`, explicitly state `"offline fallback"` in your direction note, and never fabricate consulted URLs.
 4. Call `inspect_document`. If the file is not yours, work on a new page or in a new file. Decide the frame sizes that matter (`390` mobile and `1440` desktop) and use real content.
 
 ## 4 Audience-Ready Baseline Gates (Complete Design Standard)
@@ -59,6 +60,7 @@ When FigCraft serves as the product's baseline design reviewed by stakeholders o
 
 - [ ] Screenshot reviewed with the seven questions in the taste guide + `impeccable/critique-rubric.md`, at least two rounds
 - [ ] `design.audit` has no high findings; each remaining finding has a reason
+- [ ] `python "<skills>/shadow-design/scripts/figcraft_baseline_check.py" "<file.figcraft>"` passes (add `--prototype-html "<bundle.html>"` when exporting a standalone preview)
 - [ ] Token & Component-First Gate met (`variables` Light/Dark + Page `00` component sets bound, or noted why not)
 - [ ] Audience-Complete Screen Matrix met (Entry/Auth, Detail Drawer/Modal, Create/Edit/Confirm Modals, Mobile `390px`, Empty/Loading/Error/Conflict/RBAC)
 - [ ] Clickable prototype wired (`proto.flow.add` + `proto.interaction.add`, `inspect_document` confirms `flows > 0`, zero dead links; optional `file.exportPrototypeHtml` exported when requested)

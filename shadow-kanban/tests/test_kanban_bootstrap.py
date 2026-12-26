@@ -30,14 +30,19 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
     key_counter = 0
     created_scopes: list[str] = []
     projects: dict[str, dict[str, object]] = {}
+    api_keys: dict[str, list[dict[str, object]]] = {}
+    revoked_key_ids: list[str] = []
     last_settings: dict[str, object] = {}
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         return
 
-    def _send(self, status: int, payload: dict[str, object]) -> None:
-        raw = json.dumps(payload).encode("utf-8")
+    def _send(self, status: int, payload: dict[str, object] | None) -> None:
         self.send_response(status)
+        if payload is None:
+            self.end_headers()
+            return
+        raw = json.dumps(payload).encode("utf-8")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
@@ -49,6 +54,23 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/projects":
             self._send(200, {"success": True, "data": list(type(self).projects.values())})
+            return
+        if self.path.startswith("/api/projects/") and self.path.endswith("/workbench"):
+            pid = self.path.split("/")[3]
+            self._send(200, {"success": True, "data": {"apiKeys": list(type(self).api_keys.get(pid, []))}})
+            return
+        self._send(404, {"success": False, "message": "not found"})
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        if self.path.startswith("/api/projects/") and "/api-keys/" in self.path:
+            parts = self.path.split("/")
+            pid = parts[3]
+            kid = parts[5]
+            type(self).revoked_key_ids.append(kid)
+            for item in type(self).api_keys.get(pid, []):
+                if item.get("id") == kid:
+                    item["revokedAt"] = "2026-12-26T00:00:00Z"
+            self._send(204, None)
             return
         self._send(404, {"success": False, "message": "not found"})
 
@@ -75,16 +97,22 @@ class _MockKanbanHandler(BaseHTTPRequestHandler):
             self._send(201, {"success": True, "data": item})
             return
         if self.path.endswith("/api-keys"):
+            pid = self.path.split("/")[3]
             type(self).key_counter += 1
             n = type(self).key_counter
+            kid = f"00000000-0000-4000-9000-{n:012d}"
+            prefix = f"mk_live_key{n:04d}"
             type(self).created_scopes = list(body.get("scopes", []))
+            type(self).api_keys.setdefault(pid, []).append(
+                {"id": kid, "name": str(body.get("name", "")), "keyPrefix": prefix, "revokedAt": None}
+            )
             self._send(
                 201,
                 {
                     "success": True,
                     "data": {
-                        "key": {"id": f"00000000-0000-4000-9000-{n:012d}", "keyPrefix": f"mk_live_key{n:04d}"},
-                        "plaintextKey": f"mk_live_key{n:04d}_SecretKeyValueForUnitTestOnly1234",
+                        "key": {"id": kid, "keyPrefix": prefix},
+                        "plaintextKey": f"{prefix}_SecretKeyValueForUnitTestOnly1234",
                     },
                 },
             )
@@ -97,6 +125,8 @@ class KanbanBootstrapTests(unittest.TestCase):
         _MockKanbanHandler.key_counter = 0
         _MockKanbanHandler.created_scopes = []
         _MockKanbanHandler.projects = {}
+        _MockKanbanHandler.api_keys = {}
+        _MockKanbanHandler.revoked_key_ids = []
         _MockKanbanHandler.last_settings = {}
 
     def test_status_reports_unreachable_api_and_registered_hub(self) -> None:
@@ -306,6 +336,125 @@ class KanbanBootstrapTests(unittest.TestCase):
             r2 = json.loads(out2)
             self.assertEqual(r2["files"]["AGENTS.md"]["status"], "unchanged")
             self.assertEqual(r2["files"]["CLAUDE.md"]["status"], "unchanged")
+
+    def test_rotate_project_key_zero_downtime_and_sibling_isolation(self) -> None:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _MockKanbanHandler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                hub_dir = root / "hub"
+                (hub_dir / "backend").mkdir(parents=True)
+                (hub_dir / "backend" / ".env").write_text(
+                    "ADMIN_EMAIL=admin@example.com\nADMIN_PASSWORD=unit-test-only-pw\n",
+                    encoding="utf-8",
+                )
+                hub_reg = root / "hub.json"
+                mcp_json = root / "mcp_config.json"
+                mcp_toml = root / "config.toml"
+
+                c1, _o1, e1 = run_cli(
+                    ["provision-project", "--kanban-dir", str(hub_dir), "--project-code", "ALPHA-01",
+                     "--project-name", "Alpha", "--api-url", f"http://127.0.0.1:{port}",
+                     "--mcp-config", str(mcp_json), "--hub-registry", str(hub_reg)]
+                )
+                self.assertEqual(c1, 0, e1)
+                c2, _o2, e2 = run_cli(
+                    ["provision-project", "--kanban-dir", str(hub_dir), "--project-code", "BETA-02",
+                     "--project-name", "Beta", "--api-url", f"http://127.0.0.1:{port}",
+                     "--mcp-config", str(mcp_json), "--hub-registry", str(hub_reg)]
+                )
+                self.assertEqual(c2, 0, e2)
+                before_json = json.loads(mcp_json.read_text(encoding="utf-8"))
+                alpha_auth_before = before_json["mcpServers"]["mini-kanban-alpha-01"]["headers"]["Authorization"]
+                beta_auth_before = before_json["mcpServers"]["mini-kanban-beta-02"]["headers"]["Authorization"]
+
+                dry_c, dry_o, dry_e = run_cli(
+                    ["rotate-project-key", "--kanban-dir", str(hub_dir), "--project-code", "BETA-02",
+                     "--api-url", f"http://127.0.0.1:{port}", "--mcp-config", str(mcp_json),
+                     "--revoke-previous-matching", "--dry-run"]
+                )
+                self.assertEqual(dry_c, 0, dry_e)
+                self.assertTrue(json.loads(dry_o)["dryRun"])
+                self.assertEqual(_MockKanbanHandler.revoked_key_ids, [])
+
+                rot_c, rot_o, rot_e = run_cli(
+                    ["rotate-project-key", "--kanban-dir", str(hub_dir), "--project-code", "BETA-02",
+                     "--api-url", f"http://127.0.0.1:{port}", "--mcp-config", str(mcp_json),
+                     "--revoke-previous-matching"]
+                )
+                self.assertEqual(rot_c, 0, rot_e)
+                self.assertNotIn("SecretKeyValueForUnitTestOnly", rot_o)
+                rot_res = json.loads(rot_o)
+                self.assertEqual(rot_res["revokedKeyIds"], ["00000000-0000-4000-9000-000000000002"])
+                self.assertTrue(Path(rot_res["mcpConfig"]["backupPath"]).is_file())
+
+                after_json = json.loads(mcp_json.read_text(encoding="utf-8"))
+                self.assertEqual(after_json["mcpServers"]["mini-kanban-alpha-01"]["headers"]["Authorization"], alpha_auth_before)
+                self.assertNotEqual(after_json["mcpServers"]["mini-kanban-beta-02"]["headers"]["Authorization"], beta_auth_before)
+
+                # Also rotate into TOML while preserving sibling entry.
+                mcp_toml.write_text('[mcp_servers."mini-kanban-alpha-01"]\nurl = "http://old"\n', encoding="utf-8")
+                rt_c, rt_o, rt_e = run_cli(
+                    ["rotate-project-key", "--kanban-dir", str(hub_dir), "--project-code", "BETA-02",
+                     "--api-url", f"http://127.0.0.1:{port}", "--mcp-config", str(mcp_toml),
+                     "--revoke-previous-matching"]
+                )
+                self.assertEqual(rt_c, 0, rt_e)
+                self.assertNotIn("SecretKeyValueForUnitTestOnly", rt_o)
+                toml_txt = mcp_toml.read_text(encoding="utf-8")
+                self.assertIn('[mcp_servers."mini-kanban-alpha-01"]', toml_txt)
+                self.assertIn('[mcp_servers."mini-kanban-beta-02"]', toml_txt)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_status_detects_stale_hub_and_port_conflict(self) -> None:
+        class _ForeignHandler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+                return
+
+            def do_GET(self) -> None:  # noqa: N802
+                self.send_response(404)
+                self.end_headers()
+
+        foreign = ThreadingHTTPServer(("127.0.0.1", 0), _ForeignHandler)
+        port = foreign.server_address[1]
+        thread = threading.Thread(target=foreign.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                hub_reg = root / "hub.json"
+                proj_dir = root / "proj"
+                proj_dir.mkdir()
+                missing_hub = root / "moved-away-hub"
+                hub_reg.write_text(
+                    json.dumps(
+                        {
+                            "kanbanRoot": str(missing_hub),
+                            "apiUrl": f"http://127.0.0.1:{port}",
+                            "uiUrl": "http://127.0.0.1:5173",
+                            "projects": {},
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                code, out, err = run_cli(
+                    ["status", "--project-dir", str(proj_dir), "--hub-registry", str(hub_reg)]
+                )
+                self.assertEqual(code, 0, err)
+                data = json.loads(out)
+                self.assertFalse(data["apiReady"])
+                self.assertTrue(data["tcpPortOpen"])
+                self.assertTrue(data["portConflictSuspected"])
+                self.assertTrue(data["stalePath"])
+                self.assertTrue(bool(data["recoveryHint"]))
+        finally:
+            foreign.shutdown()
+            foreign.server_close()
 
 
 if __name__ == "__main__":

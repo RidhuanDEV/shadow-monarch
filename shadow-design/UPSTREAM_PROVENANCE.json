@@ -9,7 +9,7 @@
   "audited_at": "2026-11-12T11:25:04.277410+00:00",
   "last_synced_at": "2026-12-26T12:05:11.796572+00:00",
   "safety_gate_passed": true,
-  "total_files": 411,
+  "total_files": 412,
   "upstream_citations": [
     {
       "name": "ai-product-designer-skill-pack",
@@ -3810,6 +3810,15 @@
       "size_bytes": 18728,
       "status": "SAFE",
       "reasons": []
+    },
+    {
+      "pack_name": "impeccable",
+      "relative_path": "NOTICE.md",
+      "vendored_path": "references/external-upstreams/impeccable/NOTICE.txt",
+      "sha256": "8c71f64b2cfcfedcb927ae7e3ef2220279f5c516611d3f5487b291add8cc1308",
+      "size_bytes": 1966,
+      "status": "SAFE",
+      "reasons": []
     }
   ],
   "vendored_packs": {
@@ -3890,7 +3899,7 @@
       "license_summary": "Apache License | Version 2.0, January 2004 | http://www.apache.org/licenses/",
       "trust_tier": "T1_AUDITED_MARKDOWN",
       "non_t1_excluded_count": 0,
-      "vendored_files_count": 40,
+      "vendored_files_count": 41,
       "synced_at": "2026-12-26T12:05:11.418178+00:00",
       "subdir": "reference"
     },

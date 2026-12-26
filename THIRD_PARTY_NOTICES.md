@@ -69,7 +69,7 @@ Copied as pinned reference material under `<skill>/references/external-upstreams
 | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) | `57a222af80` | Apache-2.0 | shadow-browser |
 | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) | `aff9f88931` | MIT | antislop-ui |
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | `05005b894a` | MIT | shadow-design (T1 Markdown only: `SKILL.md` + `references/`) |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `db524262c0` | Apache-2.0 | shadow-design (T1 Markdown `reference/*.md` only; no scripts/hooks/live/extension) |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `db524262c0` | Apache-2.0 | shadow-design (T1 Markdown `reference/*.md` only; no scripts/hooks/live/extension; includes `NOTICE.txt` per Apache-2.0 §4(d) attributing `ehmo/platform-design-skills` [MIT] for `ios.md` and `android.md`) |
 | [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `9af7bfd0bc` | MIT | shadow-design |
 | [resend/resend-skills](https://github.com/resend/resend-skills) | `7135798c12` | MIT | shadow-email |
 | [stripe/ai](https://github.com/stripe/ai) | `2946882adf` | MIT | shadow-integrate |

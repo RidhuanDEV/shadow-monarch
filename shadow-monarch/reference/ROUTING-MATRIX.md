@@ -17,7 +17,8 @@
 | Backend Engineer: APIs, services, jobs, webhooks, realtime, async queues, structured field validation errors | [Backend guide](reference/BACKEND.md) | `/shadow-api`, `/shadow-auth`, `/shadow-concurrency`, `/shadow-realtime`, `/shadow-integrate`, `/shadow-cache` |
 | Database Engineer / DBA: schemas, queries, ORM, migrations, transactions | `reference/DATABASE.md` | `/shadow-db` (introspect/ERD/DW), `/shadow-data` (migrations/backfills) |
 | Frontend Engineer: UI logic, state, rendering, client data fetching, interactive states (`cursor: pointer`/hover/focus), theme-bound components, scrollbar styling, visible input limits and field-level errors | [Frontend guide](reference/FRONTEND.md) | `/shadow-frontend`, `antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `/modern-web-guidance`, `/shadow-cache`, `/shadow-browser` |
-| UI/UX & Product Designer: design systems, layout, forms, accessibility | `reference/DESIGN.md` | `/shadow-design`, `/shadow-accessibility`, `antislop-human` |
+| UI/UX & Product Designer: design systems, layout, forms, accessibility, FigCraft baselines | `reference/DESIGN.md`, `shadow-design/references/figcraft-mcp.md` | `/shadow-design`, `/shadow-accessibility`, `antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `antislop-copywriting` (plus audited `T1` packs: `figma-design-system-handoff`, `impeccable`, `ui-ux-pro-max`) |
+| End-to-End Living Spec, FigCraft & Kanban Workflow (Mini Kanban MCP hub, multi-project isolation, Git sync, `docs/PROGRESS.md`) | `reference/PRODUCT-ANALYSIS.md`, `reference/ARCHITECTURE.md` | `/shadow-kanban`, `/shadow-design`, `/shadow-frontend` |
 | UI/UX, Visual Art Direction & Product Interface Knowledge Base v2 (ID): 43 bab panduan desain antarmuka, art direction, visual choreography, pola mobile/web, design system, audit rubrics & AI prompts | `reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` | `/shadow-design`, `antislop-ui` |
 | Brand illustrations, mascot variants, status artwork and SVG/Lottie handoff | [Mobile design workflow](reference/MOBILE-DESIGN.md) | `/shadow-illustration` |
 | Narrated tutorial videos, GUI E2E click-throughs from scene files, tutorial updates after UI changes | [Frontend guide](reference/FRONTEND.md), `reference/sub-QA-AUTOMATION.md` | `/shadow-video`, `/shadow-browser` |
@@ -49,6 +50,7 @@
 | `/handoff` vs `/shadow-handover` | Saving/loading/merging **AI coding session memory** | Delivering **client BAST, Admin/User Manuals, credential transfer & ToT** |
 | `/shadow-architect` vs `/shadow-ea` | Designing **one application** (C4, ADRs, Modular Monolith) | Mapping **multi-system portfolios, TOGAF 10, TIME or 6-Domain SPBE** |
 | `/shadow-plan` vs `/shadow-pmo` | Breaking approved specs into **Sprints, Stories, Tasks** | Evaluating **contractual CRs, PERT+CPM+Monte Carlo P80, or EVM** |
+| `/shadow-kanban` vs `/shadow-discovery` & `/shadow-plan` | Full **Mini Kanban MCP hub** workflow (living PRD/SRS/ADR/ERD/API, FigCraft mockups, DAG/DoD leases, Git sync & `docs/PROGRESS.md`) | Standalone **PRD/SRS/BRD elicitation** (`/shadow-discovery`) or **sprint backlog files** (`/shadow-plan`) without Mini Kanban MCP |
 | `/shadow-sec` vs `/shadow-privacy` vs `/shadow-grc` | **AppSec / STRIDE / OWASP ASVS / SAST** | **UU PDP / GDPR PII & consent** (`/shadow-privacy`); **COBIT / ISO 27001 SoA / SPBE / OJK GRC** (`/shadow-grc`) |
 | `/shadow-data` vs `/shadow-db` | Writing **Expand-Contract app migrations, seeds, ACID tx** | **Live DB inspection, DBML/ERD, Star Schema DW, Pentaho** |
 | `/shadow-test` vs `/shadow-eval` vs `/shadow-perf` | **Unit/integration/contract/property/mutation tests** (`/shadow-test`) | **RAG/LLM evals & red-teaming** (`/shadow-eval`); **Pre-UAT `k6`/`EXPLAIN` ONLY** (`/shadow-perf`) |
@@ -95,9 +97,9 @@
 | GIS & Geospatial (PostGIS SRID 4326, `GIST`, `ST_DWithin`, GeoJSON `[lng,lat]`, MapLibre/Leaflet, Vector Tiles, H3) | `reference/sub-GIS-GEOSPATIAL.md` |
 | Computer Vision, Document OCR (e-KTP/Invoice), Biometrics/Liveness, Whisper Audio & Safe `ffmpeg` | `reference/sub-VISION-OCR-MEDIA.md` |
 
-### 4. Full-Stack SDLC Orchestration & 65-Skill Shadow Army Matrix
+### 4. Full-Stack SDLC Orchestration & 66-Skill Shadow Army Matrix
 
-`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **65 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
+`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **66 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
 
 | Group | Slash Skill | Priority | Core Responsibility & Deliverable |
 |---|---|---|---|
@@ -151,6 +153,7 @@
 | | `/shadow-maintain` | P1 | Post-production Harwat/OMKT, SLA bug triage, hotfix + regression test workflow & blameless RCA |
 | **E. Delivery & Collaboration** | `/shadow-handover` | P0 | Client BAST, source/SBOM inventory, secure credential transfer, Admin/User Manuals & ToT |
 | | `/shadow-doc` | P0 | Generator-Agnostic Document Orchestrator (`doc_orchestrator.py`: repo-local first -> adapter -> Global AST v2.0/v2.1 engine fallback, 20 standardized SDLC templates / 26 type aliases, HTML/DOCX/PDF/XLSX/MD/ZIP + `build-manifest.json`) |
+| | `/shadow-kanban` | P1 | Single shared Mini Kanban MCP hub (16 tools, multi-project isolation), living PRD/SRS/ADR/ERD/API, FigCraft mockup/prototype gates, Git sync & secret-free `docs/PROGRESS.md` |
 | | `/shadow-git` | P0 | Branching strategy detection, Git worktrees, parallel multi-agent isolation, independent feature integration, forward sync from `main`, `git merge-tree` conflict/semantic risk prediction & 6-point safe cleanup |
 | | `/handoff` | P0 | Cross-agent AI session context compaction & resumption (`shadow_handoff` MCP) |
 | | `/context7` | P0 | Real-time official library/framework documentation lookup (`context7` MCP) |

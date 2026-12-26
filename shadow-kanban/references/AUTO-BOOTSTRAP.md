@@ -82,3 +82,38 @@ python "<skills>/shadow-kanban/scripts/kanban_bootstrap.py" install-agents-snipp
 ```
 
 Only the `<!-- BEGIN shadow-kanban --> ... <!-- END shadow-kanban -->` block is added or updated.
+
+## Operational Recovery & Multi-Agent Edge Cases
+
+### Key Rotation & Expiry (`rotate-project-key`)
+
+Rotate an expired or compromised `mk_live_...` key **zero-downtime** without touching sibling `mini-kanban-*` entries:
+
+```powershell
+python "<skills>/shadow-kanban/scripts/kanban_bootstrap.py" rotate-project-key `
+  --kanban-dir "<hub-dir>" `
+  --project-code "SHADOW-CO" `
+  --mcp-config "<host-mcp-config>" `
+  --revoke-previous-matching
+```
+
+Order enforced by the script: **(1)** create the new key, **(2)** back up (`*.bak.<timestamp>`) and update ONLY `mini-kanban-<slug>` in JSON/TOML, **(3)** revoke the old key(s) only after the config write succeeds. Plaintext keys and passwords are never echoed. Reload the MCP session once after rotating.
+
+### Stale `hub.json` Recovery & Port Conflicts (`8080` / `5173`)
+
+Run `kanban_bootstrap.py status --project-dir "."` and check:
+- **`stalePath: true`:** the registered `kanbanRoot` directory was moved or renamed. Re-register additively without losing project records:
+  ```powershell
+  python "<skills>/shadow-kanban/scripts/kanban_bootstrap.py" register-hub --kanban-dir "<new-hub-path>"
+  ```
+- **`portConflictSuspected: true`:** the TCP port is occupied by another process (not Mini Kanban `/ready`). Stop the conflicting process or change the hub port and update `hub.json` with `register-hub --api-url "http://127.0.0.1:<port>"`.
+
+### `docs/PROGRESS.md` Parallel-Branch Merge-Conflict Policy
+
+- Do **not** regenerate `docs/PROGRESS.md` on every WIP commit across parallel feature branches (timestamps cause noisy merge conflicts).
+- Refresh `export_progress_markdown` once at PR/integration time (or on the integration branch after merging). If a conflict occurs on `docs/PROGRESS.md`, merge code first and regenerate the snapshot from the hub rather than hand-merging stale lines.
+
+### Multi-Subagent & Git Worktree Concurrency Discipline
+
+- Multiple parallel workers sharing one project MCP key must pass a **distinct `agentLabel`** on `claim_and_get_task_capsule` and follow strict **1-ticket-per-worker WIP**.
+- Always pass `expectedVersion` on `update_task_progress` and `propose_or_update_spec`. On a `409` lease/version conflict, stop, re-fetch the capsule, and never force-overwrite another worker's changes.

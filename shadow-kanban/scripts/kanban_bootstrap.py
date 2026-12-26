@@ -21,10 +21,12 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import socket
 import stat
 import sys
 from typing import Any
 import urllib.error
+import urllib.parse
 import urllib.request
 
 MINI_KANBAN_REPO = "https://github.com/RidhuanDEV/mini-kanban.git"
@@ -214,6 +216,19 @@ def probe_ready(api_url: str, timeout_s: float = 2.0) -> bool:
         return False
 
 
+def probe_tcp_port(api_url: str, timeout_s: float = 1.0) -> bool:
+    parsed = urllib.parse.urlparse(api_url)
+    host = parsed.hostname
+    if not host:
+        return False
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    try:
+        with socket.create_connection((host, port), timeout=timeout_s):
+            return True
+    except OSError:
+        return False
+
+
 def detect_mcp_configs() -> dict[str, dict[str, Any]]:
     home = Path.home()
     candidates = {
@@ -343,6 +358,20 @@ def cmd_status(args: argparse.Namespace) -> int:
     if api_url == DEFAULT_API_URL and hub_info.get("registered") and hub_info.get("apiUrl"):
         api_url = str(hub_info["apiUrl"]).rstrip("/")
     api_ready = probe_ready(api_url)
+    tcp_port_open = True if api_ready else probe_tcp_port(api_url)
+    port_conflict_suspected = bool(tcp_port_open and not api_ready)
+    stale_path = bool(hub_info.get("registered") and not hub_info.get("kanbanRootExists"))
+    recovery_hint = ""
+    if stale_path:
+        recovery_hint = (
+            'Registered hub path no longer exists. Re-register with: '
+            'kanban_bootstrap.py register-hub --kanban-dir "<new-path>"'
+        )
+    elif port_conflict_suspected:
+        recovery_hint = (
+            f"TCP port for {api_url} is occupied by a non-Mini-Kanban process. "
+            "Stop the conflicting process or change the hub port and update hub.json via register-hub --api-url."
+        )
 
     tools = {name: bool(shutil.which(name)) for name in ("git", "docker", "go", "node", "npm", "cargo")}
     tools["figcraft-cli"] = resolve_figcraft_bin(None) is not None
@@ -354,9 +383,16 @@ def cmd_status(args: argparse.Namespace) -> int:
     summary = {
         "apiUrl": api_url,
         "apiReady": api_ready,
+        "tcpPortOpen": tcp_port_open,
+        "portConflictSuspected": port_conflict_suspected,
+        "stalePath": stale_path,
+        "recoveryHint": recovery_hint,
         "hub": {
             **hub_info,
             "apiReady": api_ready,
+            "tcpPortOpen": tcp_port_open,
+            "portConflictSuspected": port_conflict_suspected,
+            "stalePath": stale_path,
             "neverSuggestDuplicateClone": hub_exists,
         },
         "projectBinding": {
@@ -525,7 +561,8 @@ def http_json(method: str, url: str, body: dict[str, Any] | None = None, token: 
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        raw = resp.read().decode("utf-8").strip()
+        return json.loads(raw) if raw else {}
 
 
 def update_mcp_json(path: Path, server_name: str, entry: dict[str, Any], force: bool = True) -> dict[str, Any]:
@@ -756,6 +793,132 @@ def cmd_provision_project(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_rotate_project_key(args: argparse.Namespace) -> int:
+    kanban_dir = Path(args.kanban_dir).resolve(strict=False)
+    env_file = kanban_dir / "backend" / ".env"
+    env_map = read_env_map(env_file)
+    email = env_map.get("ADMIN_EMAIL", "")
+    password = env_map.get("ADMIN_PASSWORD", "")
+    if not email or not password:
+        raise ValueError(f"ADMIN_EMAIL or ADMIN_PASSWORD missing in {env_file}")
+
+    project_code = args.project_code.strip().upper()
+    if not PROJECT_CODE_RE.match(project_code):
+        raise ValueError("project-code must match [A-Z0-9-]{2,20}")
+
+    server_name = args.server_name.strip() if args.server_name else slugify_server_name(project_code)
+    key_name = args.key_name.strip() if args.key_name else server_name
+    api_url = args.api_url.rstrip("/")
+
+    if args.dry_run:
+        print(
+            json.dumps(
+                {
+                    "dryRun": True,
+                    "apiUrl": api_url,
+                    "projectCode": project_code,
+                    "mcpServerName": server_name,
+                    "keyName": key_name,
+                    "expiresInDays": args.expires_in_days,
+                    "revokeOldKeyId": args.revoke_old_key_id or None,
+                    "revokePreviousMatching": bool(args.revoke_previous_matching),
+                    "mcpConfigPath": str(args.mcp_config) if args.mcp_config else None,
+                    "zeroDowntimeOrder": [
+                        "create-new-key",
+                        "backup-and-update-mcp-config",
+                        "revoke-old-key",
+                    ],
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    login = http_json("POST", f"{api_url}/api/auth/login", {"email": email, "password": password})
+    token = str(login.get("data", {}).get("token", ""))
+    if not token:
+        raise RuntimeError("Login succeeded without access token.")
+
+    listed = http_json("GET", f"{api_url}/api/projects", token=token)
+    project_id = ""
+    for item in listed.get("data", []):
+        if isinstance(item, dict) and str(item.get("code", "")).upper() == project_code:
+            project_id = str(item.get("id", ""))
+            break
+    if not project_id:
+        raise RuntimeError(f"Project not found in shared hub: {project_code}")
+
+    old_key_ids: list[str] = []
+    if args.revoke_old_key_id.strip():
+        old_key_ids.append(args.revoke_old_key_id.strip())
+    if args.revoke_previous_matching:
+        workbench = http_json("GET", f"{api_url}/api/projects/{project_id}/workbench", token=token)
+        api_keys = workbench.get("data", {}).get("apiKeys", [])
+        if isinstance(api_keys, list):
+            for entry in api_keys:
+                if (
+                    isinstance(entry, dict)
+                    and entry.get("name") == key_name
+                    and not entry.get("revokedAt")
+                    and entry.get("id")
+                ):
+                    kid = str(entry["id"])
+                    if kid not in old_key_ids:
+                        old_key_ids.append(kid)
+
+    # 1. Create new key first (zero-downtime rotation).
+    key_resp = http_json(
+        "POST",
+        f"{api_url}/api/projects/{project_id}/api-keys",
+        {"name": key_name, "scopes": DEFAULT_AGENT_SCOPES, "expiresInDays": args.expires_in_days},
+        token=token,
+    )
+    key_data = key_resp.get("data", {})
+    new_key_obj = key_data.get("key", {}) if isinstance(key_data.get("key"), dict) else {}
+    new_key_id = str(new_key_obj.get("id", ""))
+    new_key_prefix = str(new_key_obj.get("keyPrefix", ""))
+    plaintext = str(key_data.get("plaintextKey", ""))
+    if not new_key_prefix or not plaintext:
+        raise RuntimeError("API key rotation response missing expected fields.")
+
+    # 2. Backup and update ONLY this project's MCP config entry before revoking old keys.
+    mcp_result: dict[str, Any] = {"status": "skipped", "serverName": server_name, "mcpConfigPath": None, "backupPath": None}
+    if args.mcp_config:
+        mcp_path = Path(args.mcp_config).expanduser().resolve(strict=False)
+        if mcp_path.suffix.lower() == ".toml":
+            mcp_result = update_mcp_toml(mcp_path, server_name, f"{api_url}/api/mcp", plaintext, force=True)
+        else:
+            entry = {
+                "serverUrl": f"{api_url}/api/mcp",
+                "headers": {"Authorization": f"Bearer {plaintext}"},
+            }
+            mcp_result = update_mcp_json(mcp_path, server_name, entry, force=True)
+
+    # 3. Only after MCP config write succeeded, revoke old key(s) (never revoking the new key).
+    revoked_ids: list[str] = []
+    for old_id in old_key_ids:
+        if old_id and old_id != new_key_id:
+            http_json("DELETE", f"{api_url}/api/projects/{project_id}/api-keys/{old_id}", token=token)
+            revoked_ids.append(old_id)
+
+    # Never emit plaintext API key or password to stdout/stderr.
+    print(
+        json.dumps(
+            {
+                "projectId": project_id,
+                "projectCode": project_code,
+                "mcpServerName": server_name,
+                "newKeyPrefix": new_key_prefix,
+                "revokedKeyIds": revoked_ids,
+                "mcpConfig": mcp_result,
+                "reloadRequired": bool(args.mcp_config),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def cmd_register_figcraft(args: argparse.Namespace) -> int:
     fc_bin = resolve_figcraft_bin(args.figcraft_bin)
     if fc_bin is None:
@@ -931,6 +1094,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_prov.add_argument("--hub-registry", default="")
     p_prov.add_argument("--dry-run", action="store_true")
     p_prov.set_defaults(func=cmd_provision_project)
+
+    p_rot = sub.add_parser(
+        "rotate-project-key",
+        help="Zero-downtime rotation of one project's MCP API key without modifying sibling projects.",
+    )
+    p_rot.add_argument("--kanban-dir", required=True)
+    p_rot.add_argument("--project-code", required=True)
+    p_rot.add_argument("--api-url", default=DEFAULT_API_URL)
+    p_rot.add_argument("--server-name", default="")
+    p_rot.add_argument("--key-name", default="")
+    p_rot.add_argument("--expires-in-days", type=int, default=90)
+    p_rot.add_argument("--mcp-config", default="")
+    p_rot.add_argument("--revoke-old-key-id", default="")
+    p_rot.add_argument("--revoke-previous-matching", action="store_true")
+    p_rot.add_argument("--dry-run", action="store_true")
+    p_rot.set_defaults(func=cmd_rotate_project_key)
 
     p_fc = sub.add_parser("register-figcraft-mcp", help="Register figcraft-cli mcp in a JSON MCP config file.")
     p_fc.add_argument("--mcp-config", required=True)

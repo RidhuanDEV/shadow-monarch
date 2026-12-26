@@ -934,7 +934,9 @@ _CRAFT_UPKEEP = (
 )
 ROUTING_RULES += [
     {
-        "skill": skill, "layer": "task", "references": [],
+        "skill": skill,
+        "layer": "task",
+        "references": ["DESIGN.md", "UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md"] if skill == "shadow-design" else [],
         "include": re.compile(rf"\b(?:{names})\b", re.IGNORECASE),
         "exclude": re.compile(
             rf"\b{_CRAFT_UPKEEP}\b[^\n.!?]{{0,60}}\b(?:{names})\b|\b(?:{names})\b[^\n.!?]{{0,60}}\b{_CRAFT_UPKEEP}\b",
@@ -1278,11 +1280,16 @@ LANGUAGE_REF_RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:PowerShell|\.ps1|Makefile|Justfile|Taskfile)\b", re.IGNORECASE), "sub-SHELL-CLI-AUTOMATION.md"),
 ]
 
+DESIGN_ARTIFACT_UI_RE = re.compile(
+    r"\b(?:figcraft|wireframes?|mockups?|prototyp(?:e|es|ing)|design\s+systems?)\b",
+    re.IGNORECASE,
+)
 UI_ANTISLOP_RE = re.compile(
     r"\b(?:UI|frontend|halaman|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
     r"component|komponen|card|dropdown|date\s*picker|combobox|autocomplete|Inertia|dialog|drawer|table|tabel|tabs|sidebar|header|footer|input|select|"
     r"badge|toast|popover|tooltip|accordion|theme|styling|form|modal|navbar|dashboard|tombol|button|layout|"
-    r"mobile\s+responsive|font|fonts|typography|tipografi|typeface)\b",
+    r"mobile\s+responsive|font|fonts|typography|tipografi|typeface|"
+    r"figcraft|wireframes?|mockups?|prototyp(?:e|es|ing)|design\s+systems?)\b",
     re.IGNORECASE,
 )
 ABBREVIATION_QUESTION_RE = re.compile(
@@ -1292,7 +1299,8 @@ ABBREVIATION_QUESTION_RE = re.compile(
 UI_STRONG_SIGNAL_RE = re.compile(
     r"\b(?:UI|frontend|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
     r"component|komponen|dropdown|date\s*picker|combobox|autocomplete|Inertia|dialog|drawer|tabs|sidebar|badge|toast|popover|tooltip|"
-    r"accordion|theme|styling|modal|navbar|dashboard|tombol|button|layout|mobile\s+responsive|data\s+table|font|fonts|typography|tipografi|typeface)\b",
+    r"accordion|theme|styling|modal|navbar|dashboard|tombol|button|layout|mobile\s+responsive|data\s+table|font|fonts|typography|tipografi|typeface|"
+    r"figcraft|wireframes?|mockups?|prototyp(?:e|es|ing)|design\s+systems?)\b",
     re.IGNORECASE,
 )
 NON_UI_HOMOGRAPH_RE = re.compile(
@@ -1647,17 +1655,41 @@ def _recommend_skill_playbooks(
     primary_skill: str,
     repo_root: Path = REPO_ROOT,
     max_total: int | None = None,
+    always_on_ui: list[str] | None = None,
 ) -> list[str]:
     """2-Step Progressive Loading helper: select every references/*.md playbook the request matches, with no numeric limit."""
-    if not companion_skills:
+    if not companion_skills and not always_on_ui:
         return []
     prompt_tokens = _tokenize_keywords(prompt)
     selected: list[str] = []
     seen: set[str] = set()
 
+    def _add_if_exists(full_rel: str) -> None:
+        if max_total is not None and len(selected) >= max_total:
+            return
+        if full_rel in seen or full_rel == EXTENSION_AUDIT_PLAYBOOK:
+            return
+        if (repo_root / full_rel).is_file():
+            selected.append(full_rel)
+            seen.add(full_rel)
+
+    design_craft_triggers = {"figcraft", "wireframe", "wireframes", "mockup", "mockups", "prototype", "prototyping", "desain", "redesign"}
+    figcraft_proto_triggers = {"figcraft", "mockup", "mockups", "prototype", "prototyping"}
+    inspiration_triggers = design_craft_triggers | {"dashboard", "landing", "hero"}
+
     for skill in companion_skills:
         if max_total is not None and len(selected) >= max_total:
             break
+        if skill == "shadow-design" and (design_craft_triggers & prompt_tokens):
+            if figcraft_proto_triggers & prompt_tokens:
+                _add_if_exists("shadow-design/references/figcraft-mcp.md")
+            _add_if_exists("shadow-design/references/visual-direction-and-taste.md")
+            if "figcraft" in prompt_tokens:
+                _add_if_exists("shadow-design/references/external-upstreams/figma-design-system-handoff/FIGCRAFT.md")
+            _add_if_exists("shadow-design/references/external-upstreams/figma-design-system-handoff/STATES.md")
+            _add_if_exists("shadow-design/references/external-upstreams/impeccable/craft-floor.md")
+            _add_if_exists("shadow-design/references/external-upstreams/impeccable/critique-rubric.md")
+            _add_if_exists("shadow-design/references/external-upstreams/ui-ux-pro-max/references/pro-rules.md")
         skill_md = repo_root / skill / "SKILL.md"
         if not skill_md.is_file():
             continue
@@ -1706,6 +1738,9 @@ def _recommend_skill_playbooks(
                 selected.append(full_rel)
                 seen.add(full_rel)
                 picked += 1
+
+    if "antislop-ui" in [*companion_skills, *(always_on_ui or [])] and (inspiration_triggers & prompt_tokens):
+        _add_if_exists("antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md")
 
     return selected
 
@@ -2107,6 +2142,15 @@ def route_prompt(
             for ui_skill in ("antislop", "antislop-ui", "antislop-layoutmobile", "antislop-human", "modern-web-guidance"):
                 if ui_skill in known_skills and ui_skill not in matched_ordered and ui_skill not in matched_negative_rules:
                     always_on_ui.append(ui_skill)
+            if (
+                DESIGN_ARTIFACT_UI_RE.search(ui_signal_text)
+                and not EMAIL_DELIVERABILITY_RE.search(signal_text)
+                and "antislop-copywriting" in known_skills
+                and "antislop-copywriting" not in matched_ordered
+                and "antislop-copywriting" not in matched_negative_rules
+                and "antislop-copywriting" not in always_on_ui
+            ):
+                always_on_ui.append("antislop-copywriting")
         if (
             COPYWRITING_RE.search(signal_text) and "antislop-copywriting" in known_skills
             and not EMAIL_DELIVERABILITY_RE.search(signal_text)
@@ -2475,7 +2519,9 @@ def route_prompt(
         audit_playbooks = DOCUMENT_AUDIT_PLAYBOOKS if primary_skill == "shadow-doc" else EXTENSION_AUDIT_PLAYBOOKS
         recommended_playbooks = [path for path in audit_playbooks if path.split("/", 1)[0] in companion_skills]
     else:
-        recommended_playbooks = [] if is_trivial else _recommend_skill_playbooks(signal_text, companion_skills, primary_skill)
+        recommended_playbooks = [] if is_trivial else _recommend_skill_playbooks(
+            signal_text, companion_skills, primary_skill, always_on_ui=always_on_ui
+        )
     playbook_index = [] if is_trivial else _playbook_index(companion_skills, recommended_playbooks)
     disclosure_metrics = _compute_disclosure_metrics(companion_skills, always_on_ui, final_refs, is_trivial)
 
@@ -3629,6 +3675,13 @@ def run_self_test() -> dict[str, Any]:
             [],
             ["shadow-auth", "shadow-api", "antislop"],
             "shadow-monarch",
+        ),
+        (
+            "FIGCRAFT-BASELINE-ANTISLOP: Pure FigCraft/prototype baseline prompt auto-attaches antislop* UI/copy skills",
+            "buat desain lengkap figcraft baseline dengan prototype interaktif untuk mini kanban",
+            ["shadow-design", "shadow-kanban", "antislop", "antislop-ui", "antislop-layoutmobile", "antislop-human", "antislop-copywriting"],
+            ["shadow-perf"],
+            "shadow-kanban",
         ),
     ]
 
