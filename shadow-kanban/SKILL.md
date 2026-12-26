@@ -34,21 +34,21 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
    - Use `propose_or_update_spec` (`kind: "DOCUMENT" | "REQUIREMENT"`) to maintain `prd`, `srs`, and `FR-*` nodes with Gherkin acceptance criteria.
    - Maintain living database tables (`ERD-*`) via `upsert_erd_entity` (columns, PK/FK, indexes, RLS, relations) — breaking schema changes automatically flag linked `DONE` tasks with `SPEC_UPDATED`.
    - Maintain living endpoint contracts (`API-*`) via `upsert_api_contract` linked to `frCodes` and `erdCodes` (`MOCK-* ↔ API-* ↔ ERD-*`). Always include `idempotencyKey`.
-3. **Phase 3 — FigCraft Mockup Contract:** Design screens in FigCraft MCP, then register lightweight metadata via `upsert_mockup` (`figcraftPath`, `figcraftPage`, `figcraftNodeId`, `uiStateContract`). Never upload binary images into the database.
+3. **Phase 3 — FigCraft Mockup Contract & Mandatory UI-Sync Gate:** Design screens in FigCraft MCP, then register lightweight metadata via `upsert_mockup` (`figcraftPath`, `figcraftPage`, `figcraftNodeId`, `uiStateContract`). Never upload binary images into the database. **Whenever any task adds or changes UI screens, tabs, dialogs, or visual states**, update the project's `.figcraft` file via `figcraft` MCP (run `design.audit` and visually inspect the exported PNG) and call `upsert_mockup` (`MOCK-*`) BEFORE marking the UI task `DONE`.
 4. **Phase 4 — ADR & Agile Scrum Planning:**
    - Propose architectural decisions with `propose_or_update_spec` (`kind: "ADR"`).
    - Organize `EPIC-*` and `SPRINT-*` (max 1 `ACTIVE` sprint per project, goals, dates, capacity, retrospectives) using `manage_scrum_planning`.
    - Split approved scope into `BACKLOG` or `READY` cards using `create_task` linked to `epicCode`, `sprintCode`, `storyPoints`, `dependsOnCodes`, `dodChecklist`, `frCodes`, active `adrCodes`, `erdCodes`, `apiCodes`, and `mockupCodes`.
-5. **Phase 5 — Implementation Loop (DAG & DoD Enforced):**
+5. **Phase 5 — Implementation Loop (DAG, DoD & UI-Sync Enforced):**
    - Claim one ticket with `claim_and_get_task_capsule` (30-minute lease; blocks with `409` if `dependsOnCodes` are unmet). Obey ONLY `activeAdrs`, linked `erdEntities`, `apiContracts`, and `mockups`.
-   - Implement minimal verified changes and run project checks.
+   - Implement minimal verified changes and run project checks. If the task added or modified UI screens/states, sync the corresponding `.figcraft` page/frame (`design.audit` + PNG inspection) and update `MOCK-*` via `upsert_mockup`.
    - Report progress with `update_task_progress` including mandatory `touchedFiles`, `verificationSummary`, `gitCommitSha`, `compliedAdrCodes`, and completed `dodChecklist` (all items must be done before `DONE`).
 6. **Phase 6 — Git Commit Sync, `PROGRESS.md`, & Backup:**
    - Run `sync_git_commits` (max 50 commits) to link team commits mentioning `TASK-*` and inspect `adrComplianceAlerts`.
    - Call `export_progress_markdown` to refresh `docs/PROGRESS.md` (secret-free).
    - Remind the Monarch to run `.\backend\scripts\backup_kanban.ps1` (writing to an external `backupDir` configured in `.kanban-local.json`, outside Git).
 
-## 6 Production Edge-Case Guardrails
+## 7 Production Edge-Case Guardrails
 
 1. **ADR Supersession HITL Gate:** When changing an `ACCEPTED` ADR, call `supersede_adr_and_analyze_impact` first. Without `approve:adr` scope, it returns `HITL_APPROVAL_REQUIRED` — pause and let the Monarch approve in the Web UI.
 2. **Optimistic Concurrency & Leases:** Pass `expectedVersion` on `update_task_progress` and `propose_or_update_spec`. On lease conflict or `409`/version mismatch, re-fetch the capsule instead of overwriting blindly.
@@ -56,6 +56,7 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 4. **`BLOCKED` Task Protection:** Never move a `BLOCKED` task directly to `IN_REVIEW`/`DONE` or bypass `ADR_OUTDATED` alerts reported by `sync_git_commits`. Resolve the upstream ADR first.
 5. **Secret-Free Snapshots & External Backups:** `docs/PROGRESS.md` must never contain API keys, passwords, tokens, or `.env` values. Database dumps stay outside Git via `.kanban-local.json` and `backup_kanban.ps1` (additive-only).
 6. **Multi-User Role Boundaries & DAG/DoD Integrity:** Respect `OWNER`, `ADMIN`, `MEMBER`, and `VIEWER`. Never attempt to widen MCP scopes, inject `projectId`/`tenantId` arguments, bypass `dependsOnCodes` cycles/guards, activate a second concurrent `ACTIVE` sprint, or mark `DONE` with unchecked `dodChecklist` items.
+7. **Mandatory UI-Change -> FigCraft Sync Gate:** Never close a UI feature or layout-change task as `DONE` while the project's `.figcraft` wireframes/flow or `MOCK-*` metadata remain stale. Update the `.figcraft` file non-destructively (preserve existing node IDs), run `design.audit` (`0 high` findings) + PNG visual inspection, save the `.figcraft` file, and call `upsert_mockup` so future agents inherit accurate visual contracts.
 
 ## Reference Guide
 
