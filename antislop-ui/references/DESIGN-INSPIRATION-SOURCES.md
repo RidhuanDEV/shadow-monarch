@@ -2,17 +2,22 @@
 
 Consulted automatically (see "Auto-consult" in [SKILL.md](../SKILL.md)) when a task designs a new page, header, hero, landing, or type pairing, so the user does not need to remember the names. It is a starting-point list, not a rulebook. Everything here is subordinate to `DESIGN.md` / the written brand identity and to the R-rules in [SKILL.md](../SKILL.md).
 
-> Provenance: the list comes from a public social post, not from a vetted audit. Descriptions below are the poster's own. Check each site's license and terms before reusing any prompt, code, or asset. Availability and content change; none of it was fetched or verified here.
+> Provenance: the original five rows (`jiro.build`, `header.design`, `recent.design`, `landdding.com`, `fontinlogo.com`) came from a public social post, not from a vetted audit. The curated UI/component rows (`21st.dev`, `ui.shadcn.com/examples`, `mobbin.com`) were added for React/Tailwind block composition and real app screen flows. Check each site's license and terms before reusing any prompt, code, or asset. Availability and content change; none of it was fetched or verified here.
 
 ## Sources
 
-| Source | Poster's description | Use it for |
+| Source | Description | Use it for |
 | :--- | :--- | :--- |
+| [21st.dev](https://21st.dev) | UI component & interactive block registry (React/Tailwind) | Component composition, card/toolbar/form structure, state treatments, and motion ideas |
+| [ui.shadcn.com/examples](https://ui.shadcn.com/examples) | Curated app & dashboard block references with source | Dashboard layouts, data tables, sidebar/shell hierarchy, and settings screens |
+| [mobbin.com](https://mobbin.com) | Real-world web & mobile product screen flows | Multi-step app flows, empty/loading/error patterns, and mobile navigation |
 | [jiro.build](https://jiro.build) | 1,500+ design prompts for building websites with AI | Wording a prompt for a section type (hero, pricing, footer) |
 | [header.design](https://header.design) | Header collection with prompts and source code | Header/nav structure, scroll and mobile-menu behavior |
 | [recent.design](https://recent.design) | Web design gallery | Reference for layout rhythm and composition in a sector |
 | [landdding.com](https://landdding.com) | Landing page showcase | Section order and narrative flow of a landing page |
 | [fontinlogo.com](https://fontinlogo.com) | Fonts used in brand logos | Type pairing ideas tied to a brand tone |
+
+For broader reference galleries (including `pageflows.com`, `godly.website`, `awwwards.com`, `land-book.com`, and `dribbble.com`), see `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24.3–24.5.
 
 ## How to use a reference
 

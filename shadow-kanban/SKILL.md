@@ -38,19 +38,46 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
    - Use `propose_or_update_spec` (`kind: "DOCUMENT" | "REQUIREMENT"`) to maintain `prd`, `srs`, and `FR-*` nodes with Gherkin acceptance criteria.
    - Maintain living database tables (`ERD-*`) via `upsert_erd_entity` (columns, PK/FK, indexes, RLS, relations) — breaking schema changes automatically flag linked `DONE` tasks with `SPEC_UPDATED`.
    - Maintain living endpoint contracts (`API-*`) via `upsert_api_contract` linked to `frCodes` and `erdCodes` (`MOCK-* ↔ API-* ↔ ERD-*`). Always include `idempotencyKey`.
-3. **Phase 3 — FigCraft Mockup Contract & Mandatory UI-Sync Gate:** Design screens in FigCraft MCP, then register lightweight metadata via `upsert_mockup` (`figcraftPath`, `figcraftPage`, `figcraftNodeId`, `uiStateContract`). Never upload binary images into the database. **Whenever any task adds or changes UI screens, tabs, dialogs, or visual states**, update the project's `.figcraft` file via `figcraft` MCP (run `design.audit` and visually inspect the exported PNG) and call `upsert_mockup` (`MOCK-*`) BEFORE marking the UI task `DONE`.
+3. **Phase 3 — FigCraft Mockup Contract & Mandatory UI-Sync Gate:** Before touching any `.figcraft` file or UI screen, load the complete stack in **Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate** below (design, anti-slop, live web component inspiration, and frontend/a11y references). Design screens in FigCraft MCP, run `design.audit` AND at least 2 screenshot taste-review rounds using the 7 questions in `visual-direction-and-taste.md` (never trust `design.audit` score alone), then register lightweight metadata via `upsert_mockup` (`figcraftPath`, `figcraftPage`, `figcraftNodeId`, `uiStateContract`). Never upload binary images into the database. **Whenever any task adds or changes UI screens, tabs, dialogs, or visual states**, update the project's `.figcraft` file via `figcraft` MCP and call `upsert_mockup` (`MOCK-*`) BEFORE marking the UI task `DONE`.
 4. **Phase 4 — ADR & Agile Scrum Planning:**
    - Propose architectural decisions with `propose_or_update_spec` (`kind: "ADR"`).
    - Organize `EPIC-*` and `SPRINT-*` (max 1 `ACTIVE` sprint per project, goals, dates, capacity, retrospectives) using `manage_scrum_planning`.
    - Split approved scope into `BACKLOG` or `READY` cards using `create_task` linked to `epicCode`, `sprintCode`, `storyPoints`, `dependsOnCodes`, `dodChecklist`, `frCodes`, active `adrCodes`, `erdCodes`, `apiCodes`, and `mockupCodes`.
 5. **Phase 5 — Implementation Loop (DAG, DoD & UI-Sync Enforced):**
    - Claim one ticket with `claim_and_get_task_capsule` (30-minute lease; blocks with `409` if `dependsOnCodes` are unmet). Obey ONLY `activeAdrs`, linked `erdEntities`, `apiContracts`, and `mockups`.
-   - Implement minimal verified changes and run project checks. If the task added or modified UI screens/states, sync the corresponding `.figcraft` page/frame (`design.audit` + PNG inspection) and update `MOCK-*` via `upsert_mockup`.
+   - Implement minimal verified changes and run project checks. If the task added or modified UI screens/states, complete the **Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate** below, sync the corresponding `.figcraft` page/frame (`design.audit` + 2-round PNG taste review), and update `MOCK-*` via `upsert_mockup`.
    - Report progress with `update_task_progress` including mandatory `touchedFiles`, `verificationSummary`, `gitCommitSha`, `compliedAdrCodes`, and completed `dodChecklist` (all items must be done before `DONE`).
 6. **Phase 6 — Git Commit Sync, `PROGRESS.md`, & Backup:**
    - Run `sync_git_commits` (max 50 commits) to link team commits mentioning `TASK-*` and inspect `adrComplianceAlerts`.
    - Call `export_progress_markdown` to refresh `docs/PROGRESS.md` (secret-free).
    - Remind the Monarch to run `.\backend\scripts\backup_kanban.ps1` (writing to an external `backupDir` configured in `.kanban-local.json`, outside Git).
+
+## Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate
+
+Before creating or updating any `.figcraft` file, wireframe, mockup, or UI/UX/Frontend screen (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.css`, `.html`), open EVERY applicable skill and reference below with real tool calls (knowing a skill name is not loading it):
+
+1. **Design, Taste & FigCraft (`shadow-design`):**
+   - `shadow-design/SKILL.md`
+   - `shadow-design/references/figcraft-mcp.md`
+   - `shadow-design/references/visual-direction-and-taste.md` (5-line direction brief, 2–3 structural layout explorations, 7-question PNG taste review)
+   - `shadow-design/references/visual-refinement-review.md` (9-pass anti-slop redline for redesigns/refinements)
+   - `shadow-design/references/ux-flow-routing.md` (when updating multi-screen user flows)
+2. **Anti-Slop Craft Filter (`antislop*`):**
+   - `antislop/SKILL.md` (Purpose Test, Liveliness Bar, Delivery Gate)
+   - `antislop-ui/SKILL.md` + matching pattern reference (`antislop-ui/references/DASHBOARD-PATTERNS.md` or `LANDING-PATTERNS.md`) + `antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md`
+   - `antislop-layoutmobile/SKILL.md` (breakpoints, overflow, `44x44px` tap targets)
+   - `antislop-human/SKILL.md` (contrast, 5 interactive states, `:focus-visible`, pointer/disabled)
+   - `antislop-copywriting/SKILL.md` (clear ID/EN microcopy, zero slop headlines)
+3. **Live Web Design & Component Inspiration (Internet Lookup):**
+   - Consult curated sources from `antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md` and `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24.3–24.5: **`21st.dev`** (UI components/blocks), **`ui.shadcn.com/examples`** (app/dashboard layouts), **`mobbin.com`** & **`pageflows.com`** (web/mobile flows), **`header.design`** (nav/header), **`recent.design`** / **`godly.website`** / **`landdding.com`** (layout rhythm & landing), **`jiro.build`** (section prompts), and **`fontinlogo.com`** (type pairing).
+   - Extract 2–3 structural/interaction patterns, rebuild strictly with the project's semantic tokens (never clone pixels, brand, or copy), and state in one line which sources were consulted (or note explicitly if offline/blocked — never fabricate).
+   - Run **at least 2 visual polish rounds** on exported FigCraft PNG screenshots using the 7-question taste critique in `visual-direction-and-taste.md`. Never rely on `design.audit` score alone.
+4. **Frontend, Accessibility & Browser Verification Chain:**
+   - `shadow-frontend/SKILL.md` + `references/01-component-contract-and-exceptions.md` + `references/03-component-api-and-design-handoff.md` + `references/06-ui-quality-gates.md`
+   - `shadow-accessibility/SKILL.md` (WCAG 2.2 AA, ARIA, keyboard nav)
+   - `modern-web-guidance/SKILL.md` (Baseline APIs, Core Web Vitals)
+   - `shadow-browser/SKILL.md` (Playwright/rendered verification when browser checks are allowed)
+5. **Receipt Accountability:** Every UI/UX/Frontend/FigCraft turn MUST prove these files were genuinely opened via the route receipt (`Loaded: ... | References: ... | Skipped: ...`).
 
 ## 7 Production Edge-Case Guardrails
 
@@ -60,7 +87,7 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 4. **`BLOCKED` Task Protection:** Never move a `BLOCKED` task directly to `IN_REVIEW`/`DONE` or bypass `ADR_OUTDATED` alerts reported by `sync_git_commits`. Resolve the upstream ADR first.
 5. **Secret-Free Snapshots & External Backups:** `docs/PROGRESS.md` must never contain API keys, passwords, tokens, or `.env` values. Database dumps stay outside Git via `.kanban-local.json` and `backup_kanban.ps1` (additive-only).
 6. **Multi-User Role Boundaries & DAG/DoD Integrity:** Respect `OWNER`, `ADMIN`, `MEMBER`, and `VIEWER`. Never attempt to widen MCP scopes, inject `projectId`/`tenantId` arguments, bypass `dependsOnCodes` cycles/guards, activate a second concurrent `ACTIVE` sprint, or mark `DONE` with unchecked `dodChecklist` items.
-7. **Mandatory UI-Change -> FigCraft Sync Gate:** Never close a UI feature or layout-change task as `DONE` while the project's `.figcraft` wireframes/flow or `MOCK-*` metadata remain stale. Update the `.figcraft` file non-destructively (preserve existing node IDs), run `design.audit` (`0 high` findings) + PNG visual inspection, save the `.figcraft` file, and call `upsert_mockup` so future agents inherit accurate visual contracts.
+7. **Mandatory UI-Change -> FigCraft Craft & Sync Gate:** Never close a UI feature or layout-change task as `DONE` while the project's `.figcraft` wireframes/flow or `MOCK-*` metadata remain stale, or before completing the **Mandatory UI / UX / Frontend / FigCraft Skill & Inspiration Gate** (loading `shadow-design`, `antislop*`, `shadow-frontend`, `shadow-accessibility`, `modern-web-guidance`, plus live web inspiration such as `21st.dev`). Update the `.figcraft` file non-destructively (preserve existing node IDs), run `design.audit` (`0 high` findings) plus **at least 2 visual polish rounds** on exported PNG screenshots using the 7-question taste critique (never trust the audit score alone), save the `.figcraft` file, and call `upsert_mockup` so future agents inherit accurate, high-craft visual contracts.
 
 ## Reference Guide
 

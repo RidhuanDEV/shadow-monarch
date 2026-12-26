@@ -6,10 +6,10 @@ Observed on FigCraft 0.21.0, headless, on 2026-12-22. Lines marked **[docs]** co
 
 ## Before the first layer
 
-1. Read [Visual direction and taste](visual-direction-and-taste.md) and write its five lines. For an existing product, read its tokens and screens instead.
-2. Load `antislop-ui` for its pattern lists. For a real product flow, define states first with the main Shadow Design skill.
-3. Call `inspect_document`. If the file is not yours, work on a new page or in a new file.
-4. Decide the frame sizes that matter, for example 390 and 1440 wide, and the real content.
+1. Open and apply [Visual direction and taste](visual-direction-and-taste.md) (5-line direction brief plus 2–3 structural layout explorations) and [Visual refinement review](visual-refinement-review.md) (9-pass anti-slop redline when refining existing screens). For an existing product, read its tokens and screens too.
+2. Open the full anti-slop craft stack before drawing: `antislop/SKILL.md`, `antislop-ui/SKILL.md` (plus its matching pattern reference such as `references/DASHBOARD-PATTERNS.md` or `references/LANDING-PATTERNS.md`, and `references/DESIGN-INSPIRATION-SOURCES.md`), `antislop-layoutmobile/SKILL.md`, `antislop-human/SKILL.md`, and `antislop-copywriting/SKILL.md`. For a real product flow, define states first with the main Shadow Design skill (`references/ux-flow-routing.md`).
+3. Consult live web design & component inspiration matching the screen type (`21st.dev`, `ui.shadcn.com/examples`, `mobbin.com`, `header.design`, `recent.design`, `landdding.com`, `jiro.build`, `fontinlogo.com`, or broader galleries in `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24). Extract 2–3 structural/interaction patterns rebuilt strictly with the project's semantic tokens (never clone pixels, copy, or brand), and state in one line which URLs were consulted (or note explicitly if offline/blocked — never fabricate).
+4. Call `inspect_document`. If the file is not yours, work on a new page or in a new file. Decide the frame sizes that matter (for example `390` and `1440` wide) and use real content.
 
 ## Workflow
 
