@@ -29,14 +29,20 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 
 ## End-to-End Workflow (Phases 1–6)
 
-1. **Phase 1 — Context Sync:** Call `get_project_context` and `get_kanban_board` to load project summary, members, active `ACCEPTED` ADRs only, and current column counts.
-2. **Phase 2 — Living PRD/SRS & FR Nodes:** Use `propose_or_update_spec` (`kind: "DOCUMENT" | "REQUIREMENT"`) to maintain `prd`, `srs`, and `FR-*` nodes with Gherkin acceptance criteria. Always include `idempotencyKey`.
+1. **Phase 1 — Context Sync & Metrics:** Call `get_project_context`, `get_kanban_board` (with optional `sprintCode`/`epicCode` filters), and `get_traceability_and_metrics` to load project summary, active `ACCEPTED` ADRs only, RTM coverage, velocity, and burndown.
+2. **Phase 2 — Living PRD/SRS, FR, ERD & API Contracts:**
+   - Use `propose_or_update_spec` (`kind: "DOCUMENT" | "REQUIREMENT"`) to maintain `prd`, `srs`, and `FR-*` nodes with Gherkin acceptance criteria.
+   - Maintain living database tables (`ERD-*`) via `upsert_erd_entity` (columns, PK/FK, indexes, RLS, relations) — breaking schema changes automatically flag linked `DONE` tasks with `SPEC_UPDATED`.
+   - Maintain living endpoint contracts (`API-*`) via `upsert_api_contract` linked to `frCodes` and `erdCodes` (`MOCK-* ↔ API-* ↔ ERD-*`). Always include `idempotencyKey`.
 3. **Phase 3 — FigCraft Mockup Contract:** Design screens in FigCraft MCP, then register lightweight metadata via `upsert_mockup` (`figcraftPath`, `figcraftPage`, `figcraftNodeId`, `uiStateContract`). Never upload binary images into the database.
-4. **Phase 4 — ADR & Kanban Planning:** Propose architectural decisions with `propose_or_update_spec` (`kind: "ADR"`). Split approved scope into `BACKLOG` or `READY` cards using `create_task` linked to `frCodes`, active `adrCodes`, and `mockupCodes`.
-5. **Phase 5 — Implementation Loop:**
-   - Claim one ticket with `claim_and_get_task_capsule` (30-minute lease). Obey ONLY `activeAdrs` and linked `mockups`.
+4. **Phase 4 — ADR & Agile Scrum Planning:**
+   - Propose architectural decisions with `propose_or_update_spec` (`kind: "ADR"`).
+   - Organize `EPIC-*` and `SPRINT-*` (max 1 `ACTIVE` sprint per project, goals, dates, capacity, retrospectives) using `manage_scrum_planning`.
+   - Split approved scope into `BACKLOG` or `READY` cards using `create_task` linked to `epicCode`, `sprintCode`, `storyPoints`, `dependsOnCodes`, `dodChecklist`, `frCodes`, active `adrCodes`, `erdCodes`, `apiCodes`, and `mockupCodes`.
+5. **Phase 5 — Implementation Loop (DAG & DoD Enforced):**
+   - Claim one ticket with `claim_and_get_task_capsule` (30-minute lease; blocks with `409` if `dependsOnCodes` are unmet). Obey ONLY `activeAdrs`, linked `erdEntities`, `apiContracts`, and `mockups`.
    - Implement minimal verified changes and run project checks.
-   - Report progress with `update_task_progress` including mandatory `touchedFiles`, `verificationSummary`, `gitCommitSha`, and `compliedAdrCodes`.
+   - Report progress with `update_task_progress` including mandatory `touchedFiles`, `verificationSummary`, `gitCommitSha`, `compliedAdrCodes`, and completed `dodChecklist` (all items must be done before `DONE`).
 6. **Phase 6 — Git Commit Sync, `PROGRESS.md`, & Backup:**
    - Run `sync_git_commits` (max 50 commits) to link team commits mentioning `TASK-*` and inspect `adrComplianceAlerts`.
    - Call `export_progress_markdown` to refresh `docs/PROGRESS.md` (secret-free).
@@ -49,7 +55,7 @@ python "shadow-kanban/scripts/kanban_bootstrap.py" status --project-dir "."
 3. **Strict Implementation Receipt & Path Hygiene:** `IN_REVIEW` and `DONE` require non-empty relative `touchedFiles` (no `..`, no drive letters, no null bytes) and a factual `verificationSummary`.
 4. **`BLOCKED` Task Protection:** Never move a `BLOCKED` task directly to `IN_REVIEW`/`DONE` or bypass `ADR_OUTDATED` alerts reported by `sync_git_commits`. Resolve the upstream ADR first.
 5. **Secret-Free Snapshots & External Backups:** `docs/PROGRESS.md` must never contain API keys, passwords, tokens, or `.env` values. Database dumps stay outside Git via `.kanban-local.json` and `backup_kanban.ps1` (additive-only).
-6. **Multi-User Role Boundaries:** Respect `OWNER`, `ADMIN`, `MEMBER`, and `VIEWER`. Never attempt to widen MCP scopes or inject `projectId`/`tenantId` arguments into MCP tool calls.
+6. **Multi-User Role Boundaries & DAG/DoD Integrity:** Respect `OWNER`, `ADMIN`, `MEMBER`, and `VIEWER`. Never attempt to widen MCP scopes, inject `projectId`/`tenantId` arguments, bypass `dependsOnCodes` cycles/guards, activate a second concurrent `ACTIVE` sprint, or mark `DONE` with unchecked `dodChecklist` items.
 
 ## Reference Guide
 
