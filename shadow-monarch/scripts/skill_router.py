@@ -1264,6 +1264,20 @@ DESIGN_ARTIFACT_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
+SCRIPTING_RESOURCE_RE = re.compile(
+    r"\b(?:script(?:ing)? language|bahasa (?:untuk )?(?:skrip|script|otomasi)|"
+    r"(?:automation|temporary|testing|Python|PowerShell|Bash|Node\.js|TypeScript) scripts?|"
+    r"(?<!tentang )(?<!about )(?:skrip|script) (?:sementara|otomasi|otomatis|otomatisasi|testing|Python|PowerShell|Bash|Node\.js|TypeScript)|"
+    r"(?:skrip|script) (?:to|untuk|utk) (?:parse|process|convert|validate|automate|olah|proses|konversi|validasi)|"
+    r"(?:FigCraft|Playwright|browser|render) workers?|workers? (?:FigCraft|Playwright|browser|render|paralel)|"
+    r"workers? (?:for|untuk) (?:local )?(?:browser|Playwright|FigCraft|render|tests?)|"
+    r"(?:FigCraft|Playwright)\b.{0,48}\b(?:parallel|paralel|sekaligus|workers)|"
+    r"(?:parallel|paralel|batch)\b.{0,48}\b(?:FigCraft|Playwright)|"
+    r"(?:limit|cap|batasi) (?:concurrent |parallel )?workers|pekerjaan berat|heavy local jobs|"
+    r"(?:CPU|RAM|memory|memori)\b.{0,48}\bsubprocess(?:es)?|subprocess(?:es)?\b.{0,48}\b(?:CPU|RAM|memory|memori))\b",
+    re.IGNORECASE,
+)
+
 LANGUAGE_REF_RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:TypeScript|Node\.js|Express|NestJS|Hono|Next\.js|React(?:\.js)?|Vue(?:\.js)?|Svelte|Inertia(?:\.js)?)\b", re.IGNORECASE), "lang-TYPESCRIPT-NODE.md"),
     (re.compile(r"\b(?:Golang|\bGo\b\s+(?:service|API|backend|server|worker))\b", re.IGNORECASE), "lang-GO.md"),
@@ -2388,6 +2402,11 @@ def route_prompt(
 
     if not is_trivial and not matched_refs and companion_skills:
         matched_refs.append("CORE.md")
+
+    if not is_trivial and any(
+        not NAME_NEGATION.search(unquoted[:match.start()]) for match in SCRIPTING_RESOURCE_RE.finditer(unquoted)
+    ):
+        matched_refs.append("SCRIPTING-AND-RESOURCE-POLICY.md")
 
     if not is_trivial and "shadow-frontend" in companion_skills:
         # Engineering and language guides come before long design reading, which are read last.

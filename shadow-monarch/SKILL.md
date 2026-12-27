@@ -56,6 +56,7 @@ Skill commands such as `python "shadow-auth/scripts/..."` name paths inside the 
 
 Load only what the task needs:
 
+- [SCRIPTING-AND-RESOURCE-POLICY.md](reference/SCRIPTING-AND-RESOURCE-POLICY.md) when choosing an automation language, scheduling heavy local jobs or investigating resource use across subprocesses.
 - [MONARCH-PLAYBOOK.md](reference/MONARCH-PLAYBOOK.md): full doctrine (persona, Mana Conservation, contract discipline, official-first dependencies, SSO SDK preservation, resource teardown, communication).
 - [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 60-skill SDLC matrix.
 - [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md), [REMOTE-QUARANTINE-POLICY.md](reference/REMOTE-QUARANTINE-POLICY.md).
