@@ -14,6 +14,7 @@ The preferred shape for each language is a complete, compiled example in [`../te
 - **Named boolean predicates.** A condition with more than two or three clauses becomes a variable or function whose name states the meaning (`canReceiveMail`, `isProfileModified`).
 - **One step per line for awaited and parsed values.** Store the result of an `await` (or a fallible call) in a variable before passing it to another call such as a parser.
 - **Functions do one job** and stay short (about 40 to 50 lines at most); the name states the intent.
+- **Names say what a thing is for.** Use one domain term per concept in folders, functions, tables, permissions, events and API paths, never an internal module or ticket code. Codes stay in documents and in comments that cite a requirement. After a rename, search for prefix matches and string constants too, because the compiler does not check them.
 
 ### Line width and wrapping
 

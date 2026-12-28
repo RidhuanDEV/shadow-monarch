@@ -83,6 +83,10 @@
         "source": "shadow-init/references/code-structure.md#1. General"
       },
       {
+        "text": "Names say what a thing is for, with one domain term per concept in code, tables, permissions, events and API paths; never an internal module or ticket code.",
+        "source": "shadow-init/references/code-structure.md#1. General"
+      },
+      {
         "text": "Functions do one job and stay short (about 40 to 50 lines at most); the name states the intent.",
         "source": "shadow-quality/SKILL.md"
       },

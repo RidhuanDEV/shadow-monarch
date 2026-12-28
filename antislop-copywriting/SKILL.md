@@ -257,6 +257,7 @@ Run these alongside the core Delivery Gate when the task is copy work. Every lin
 | :--- | :--- |
 | Rhythm and structure of long prose | [references/RHYTHM-PATTERNS.md](references/RHYTHM-PATTERNS.md) |
 | Hygiene, punctuation and Markdown | [references/HYGIENE-PATTERNS.md](references/HYGIENE-PATTERNS.md) |
+| UI text, errors, glossary, formats, names in code (base system, load first) | [references/UX-WRITING-SYSTEM.md](references/UX-WRITING-SYSTEM.md) |
 | Copy in Bahasa Indonesia | [references/INDONESIAN-COPY.md](references/INDONESIAN-COPY.md) |
 | Evaluation suite | [evaluations.md](evaluations.md) |
 

@@ -82,6 +82,12 @@ A government/enterprise portal migrates web logins to an external SSO while mobi
 - **WRONG:** Comparing API keys with `===` or storing raw API keys in Postgres so support staff can "view the user's key later."
 - **RIGHT:** Show the generated API key **exactly once** on creation, store only `HMAC-SHA256` digest + prefix (`sk_live_abc1...`), and compare via `crypto.timingSafeEqual`.
 
+**Added lessons from a real build:**
+
+- Staff consoles use an identity realm of their own, with their own cookie name, token audience and CSRF token. Check the kind of session before the permission, so an equal permission name never opens the console to a customer.
+- Rules that match a permission prefix (`payroll.`) stop working without an error when the prefix is renamed. Keep a test that names one sensitive permission per rule.
+- Keycloak 26.8 `--import-realm` refused to start when a mounted file was not named `<realm>-realm.json`. Start the real container once after changing realm files.
+
 ## 9. Testing & Verification
 - Run `python shadow-auth/scripts/auth_policy_verifier.py --check-sso-coexistence <cfg.json>`.
 - Test auth-mode precedence: invalid `Bearer` token alongside a valid cookie MUST return `401` (never silently degrade to cookie!); valid cookie without valid `Origin` on `POST` MUST return `403`.

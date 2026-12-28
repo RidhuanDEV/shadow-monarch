@@ -92,6 +92,12 @@ An order API executes `await db.orders.create(order)` and then `await bullmq.add
 - **WRONG:** Letting completed `SENT` outbox rows accumulate forever without retention/partitioning (bloats table and slows autovacuum — `shadow-db` Module `05`).
 - **RIGHT:** Tune aggressive per-table autovacuum (`scale_factor = 0.01`) and prune/archive `SENT` rows older than 7–14 days in bounded batches or monthly partitions.
 
+**Added lessons from a real build:**
+
+- An in-process dispatcher that marks an event without a receiver as done loses it when modules are split over processes. Refuse to start when a process delivers events whose receiver it does not contain.
+- When delivery is ordered per object, a dead-lettered event holds back every later event of that object. Give each retry of a saga step its own attempt ID, and let the receiver recognise the business ID, so a retry can continue without creating anything twice.
+- A receiver that notes the event before it creates the row the event names breaks a non-deferred foreign key. Test the first event of a new tenant on a real database.
+
 ## 9. Testing & Verification
 - Run `python shadow-concurrency/scripts/concurrency_invariant_checker.py --self-test` and `python -m unittest discover -s shadow-concurrency/tests -v`.
 - Integration-test competing workers: spawn 5 concurrent claimers against 10 outbox rows -> assert every row is claimed by **at most 1** worker simultaneously (`SKIP LOCKED`), and simulate an expired `locked_until` lease -> assert clean reclaim!

@@ -87,6 +87,11 @@ An invoicing service achieved `94%` line coverage by mocking Prisma repositories
 - **WRONG:** Using `as any` or `as Order` casts in test fixtures, hiding breaking interface changes from TypeScript.
   **RIGHT:** Build strictly typed factory helpers (`buildInvoiceFixture(overrides?: Partial<InvoiceFixture>)`).
 
+**Added lessons from a real build:**
+
+- Green unit tests do not cover foreign keys, row-level security, account grants or container configuration. Before calling a feature that crosses modules done, run its main flow once against the real database and identity provider in ephemeral containers, including an interrupted and repeated step.
+- When a check fails, first find out whether the product or the check is wrong, and say which one it was.
+
 ## 9. Testing & Verification
 - Run `python shadow-test/scripts/suite_hygiene_verifier.py --check-test-suite manifest.json` to verify 8-point surface coverage and strict TS test hygiene.
 - Consult `references/vendor/GoldbergYoni_JS_Testing_Best_Practices.md` for AAA structure (Arrange-Act-Assert), flat test readability, and black-box assertions in JS/TS suites.
