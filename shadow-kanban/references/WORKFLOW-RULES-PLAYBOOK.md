@@ -1,6 +1,6 @@
 # Shadow Kanban — Complete Workflow Rules Playbook (`What` · `How-to` · `Case`)
 
-Authoritative operational rulebook for AI coding agents and human teams using **Mini Kanban MCP** (17 tools), **Web UI**, **REST API**, and **FigCraft MCP**. Every rule below defines **What** the invariant is, **How-to** execute it correctly, and concrete **Case** scenarios (including edge cases and rejection signals).
+Authoritative operational rulebook for AI coding agents and human teams using **Mini Kanban MCP** (23 tools), **Web UI**, **REST API**, and **FigCraft MCP**. Every rule below defines **What** the invariant is, **How-to** execute it correctly, and concrete **Case** scenarios (including edge cases and rejection signals).
 
 ---
 
@@ -161,3 +161,62 @@ Authoritative operational rulebook for AI coding agents and human teams using **
   - *Case 10A (Stale mockup gate):* New React dialog/board control ships without updating `.figcraft` or `MOCK-*` -> task must stay `IN_REVIEW` until `.figcraft` + `MOCK-*` sync and visual review pass.
   - *Case 10B (Commit touches outdated file):* `sync_git_commits` ingests a commit editing a file belonging to an `ADR_OUTDATED` `DONE` task -> surfaces `adrComplianceAlerts` naming task, commit SHA, ADR code, and overlapping files.
   - *Case 10C (Secret-free snapshot):* Project has active `mk_live_...` keys -> `export_progress_markdown` outputs status counts, metrics, ADRs, and task rows with zero API keys, `.env` values, or passwords.
+
+---
+
+## RULE-11 — Design Artifact Lifecycle (`ACTIVE`/`ARCHIVED`) & Atomic Link Migration (`MK-09`)
+
+- **What:** Every `MOCK-*` contract carries an explicit `lifecycleStatus` (`ACTIVE` | `ARCHIVED`). `ARCHIVED` mockups are automatically excluded from agent execution capsules (`claim_and_get_task_capsule`) and design link migrations. Moving a `.figcraft` file or remapping node IDs runs through `migrate_design_links` (or `POST /api/projects/{id}/mockups/migrate`) with dry-run conflict preview and all-or-nothing atomic apply.
+- **How-to:**
+  1. Archive obsolete screens via `PATCH /api/projects/{id}/mockups/{code}/lifecycle` (`lifecycleStatus: "ARCHIVED"`) rather than deleting history.
+  2. When renaming or splitting a `.figcraft` file, first call `migrate_design_links` with `dryRun: true`, `oldFigcraftPath`, `newFigcraftPath`, `nodeMappings`, `expectedMockupVersions`, and `expectedTaskVersions`.
+  3. Resolve every `MISSING_NODE_MAPPING` and `VERSION_CONFLICT` before calling with `dryRun: false`. Any single conflict aborts the entire transaction (zero hidden partial writes).
+- **Case:**
+  - *Case 11A (Q18 atomic rollback on missing node + stale task):* Migrating `./designs/v1.figcraft -> ./designs/v2.figcraft` omits `MOCK-002` node mapping while `TASK-1` bumped from `v1` to `v2` -> server reports both conflicts and leaves `MOCK-001` untouched at `v1.figcraft`.
+  - *Case 11B (Archived mockup exclusion):* Archiving `MOCK-003` removes it from `claim_and_get_task_capsule` so AI agents never build against deprecated screens.
+
+---
+
+## RULE-12 — Policy Profiles, Batch SP Planning & Human Revision Approval Gates (`MK-10`, `MK-11`)
+
+- **What:** Projects choose a policy profile (`GENERAL` | `SOLO_STRICT` | `STAGED_APPROVAL`) and `batchPolicy` (`maxSp`, `maxLightTasks`, `maxHeavyTasks`, `heavySpThreshold`, `lightLabels`, `requireEstimate`) without forcing one global limit across all teams. Human approvals (`POST /api/projects/{id}/approvals`, `OWNER`/`ADMIN` only) pin approved revisions of `DOCUMENT`, `MOCKUP`, and `ERD` artifacts; any subsequent revision automatically flips approval status to `STALE`.
+- **How-to:**
+  1. Call `validate_batch_plan` (MCP) or `POST /api/projects/{id}/batch-validate` (UI Tab 4) before committing a batch in `SOLO_STRICT` or `STAGED_APPROVAL` projects.
+  2. Estimate every card explicitly (`storyPoints > 0`) in strict profiles; never guess `0 SP` as a light task.
+  3. Inspect `approvals` in `get_project_context` or Tab 6 (`Persetujuan Revisi Artefak — Human Only`). Never attempt to approve on behalf of the Monarch via MCP; ask the Monarch to click `Setujui vN` in the Web UI.
+  4. Review the interactive Dependency DAG Graph (`Tab 4`) to spot unmet blockers and verify cycle-free chains (`DAG_CYCLE_DETECTED`).
+- **Case:**
+  - *Case 12A (Q19 exact boundary vs distinct violations):* Under `SOLO_STRICT` (`maxSp: 21`, `maxLightTasks: 4`), 4 light cards totaling `21 SP` pass (`allowed: true`). Adding `1 SP` (`22 SP`) triggers `BATCH_SP_EXCEEDED`; choosing 5 light cards totaling `19 SP` triggers `BATCH_LIGHT_COUNT_EXCEEDED` cleanly.
+  - *Case 12B (Q20 heavy mix & unestimated guard):* Mixing 1 heavy card (`>= 8 SP`) with another card triggers `BATCH_HEAVY_MIX_FORBIDDEN`; selecting a `0 SP` card triggers `ESTIMATE_REQUIRED`. `GENERAL` projects continue allowing flexible mixes.
+  - *Case 12C (Q21 revision invalidates approval):* Owner approves `MOCK-010 v1`; updating `MOCK-010` to `v2` automatically marks the approval `STALE` and blocks `STAGED_APPROVAL` tasks linked to `MOCK-010` from starting/completing until a human re-approves `v2`.
+
+---
+
+## RULE-13 — Bulk Task Edit (`ATOMIC`/`PARTIAL`) & Secret-Free Config Export/Restore (`MK-15`)
+
+- **What:** Multi-card metadata updates (`priority`, `sprintCode`, `epicCode`, `assigneeLabel`, `storyPoints`, `labels`) use `bulk_edit_tasks` / `POST /api/projects/{id}/tasks/bulk` with per-card `expectedVersion`, dry-run preview, and explicit `ATOMIC` (all-or-nothing) or `PARTIAL` execution modes. Project configuration export (`export_project_config` / `GET /api/projects/{id}/config-export`) produces portable JSON strictly free of secrets, API keys, passwords, emails, and machine-local paths (`figcraftDir`, `repoUrl` credentials).
+- **How-to:**
+  1. Always run `bulk_edit_tasks` with `dryRun: true` first to surface version conflicts and invalid fields per card.
+  2. Use `mode: "ATOMIC"` whenever cards must move sprints/labels together; use `mode: "PARTIAL"` only for independent metadata cleanups. Never attempt to bulk-bypass `IN_REVIEW`/`DONE` evidence or DoD guards.
+  3. Export portable project policy/column/DoD templates with `export_project_config` and restore into another project via `POST /api/projects/{id}/config-import` (`OWNER`/`ADMIN`).
+- **Case:**
+  - *Case 13A (Q25 atomic rollback):* Bulk edit contains 2 cards; card 2 has stale `expectedVersion` -> `mode: "ATOMIC"` sets `rolledBack: true`, `appliedCount: 0`, leaving card 1 untouched in PostgreSQL.
+  - *Case 13B (Zero secret or local-path leak):* Exporting a project with active `mk_live_...` keys and `figcraftDir: C:\Users\...\secret.figcraft` emits zero `mk_live_`, zero emails, and omits `figcraftDir`/`repoUrl`.
+
+---
+
+## RULE-14 — Swimlanes, Custom Columns, Automation Loop Breaker, Portfolio Isolation & Large Boards (`MK-16`–`MK-20`)
+
+- **What:** Scale controls protect team data integrity across larger boards and multiple projects: visual swimlanes never silently mutate assignee/epic (`MK-16`); disabling a column containing cards requires mapping to an enabled status while preserving status-event history (`MK-17`); automation rules enforce dry-run simulation, mutual-trigger loop halting (`LOOP_STOPPED`), and human-decision lockouts (`BLOCKED_HUMAN_GATE`, `MK-18`); cross-project Portfolio (`/portfolio`) is strictly user-session scoped by `mk_project_members` and never exposed to single-project MCP keys (`MK-19`); large boards load progressively per column while distinguishing page end from true column end (`MK-20`).
+- **How-to:**
+  1. Use visual swimlanes (`Per Epic`, `Per Assignee`, `Per Prioritas`) for triage only; change assignee/epic explicitly via `Detail` or `Edit Massal`.
+  2. Call `update_column_config` (or Tab 6 `Kolom Tersuai`) with `statusMapping` whenever disabling a non-empty optional column (`BACKLOG` and `DONE` remain mandatory). If a card move returns `COLUMN_DISABLED`, reload board policy immediately.
+  3. Configure automation via `manage_automation_rules` (`LIST`, `UPSERT`, `DELETE`, `SIMULATE`) and always run `SIMULATE` to verify zero cycles (`loopStopped: false`).
+  4. Use `GET /api/portfolio` (human Web UI `/portfolio`) for authorized cross-project oversight; never share or aggregate cross-project data over a single-project MCP key.
+  5. Use `GET /api/projects/{id}/tasks?status=...&limit=...&offset=...` (`totalPerStatus`, `hasMorePerStatus`) or the board's `"Muat lebih banyak"` control on large columns; rely on `MoveTaskDialog`'s `"Akhir kolom penuh"` rather than assuming page end equals column end.
+- **Case:**
+  - *Case 14A (Q26 visual swimlane safety):* Grouping board by `Per Assignee` displays lanes cleanly without mutating `assigneeLabel` during cross-lane moves.
+  - *Case 14B (Q27 disabled column protection):* Disabling `BLOCKED` while 1 card sits in `BLOCKED` without `statusMapping` fails with `COLUMN_MAPPING_REQUIRED`; supplying `{"BLOCKED": "READY"}` migrates the card, preserves `mk_task_status_events` history, and rejects subsequent moves into `BLOCKED` with `COLUMN_DISABLED`.
+  - *Case 14C (Q28 mutual-trigger loop & human gate):* Rule A (`pong -> ADD_LABEL ping`) + Rule B (`ping -> ADD_LABEL pong`) halts immediately with `loopStopped: true` and `LOOP_STOPPED` log; attempting to automate `ADR_ACCEPT`, `ARTIFACT_APPROVE`, or `MOVE_STATUS -> DONE/IN_REVIEW` fails with `BLOCKED_HUMAN_GATE`.
+  - *Case 14D (Q29 cross-project zero leak):* Project Alpha and Secret Beta both have `TASK-1`. User A (member of Alpha only) queries `/api/portfolio?q=TASK-1` -> sees `totalProjects: 1`, `totalTasks: 1`, and zero counts/titles/links from Secret Beta.
+  - *Case 14E (Q30 progressive large-board paging):* Column `BACKLOG` holds 13 cards; requesting `limit=5, offset=0` returns 5 cards with `totalPerStatus.BACKLOG = 13` and `hasMorePerStatus.BACKLOG = true`, while `MoveTaskDialog` targets the full column accurately.
