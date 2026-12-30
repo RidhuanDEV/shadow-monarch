@@ -46,6 +46,8 @@ Skill commands such as `python "shadow-auth/scripts/..."` name paths inside the 
 ## Rigor protocol
 
 - Before editing, state the blast radius: which call paths run the changed code.
+- **Context-Refresh & Closed-Loop Rule (Long/Deep Tasks):** After any context compaction, model switch, `>15` tool steps, or phase transition (such as backend -> UI/FigCraft), re-open the governing `SKILL.md` and project `DESIGN.md`/`tokens.css` before editing, and close UI work with a strict `Build -> Gates -> Live Browser PNG Inspection -> Fix -> Re-render` loop (never trust `jsdom`/`tsc` alone).
+- **First-Initial Design Interview:** On a project's first UI/design setup (no approved `DESIGN.md`/`tokens.css`), pause with `ask_question` for palette source (e.g. Color Hunt), font family + `H1`/`H2`/`H3`/`Body`/`Caption` scale, multi-select live internet inspiration galleries (`Color Hunt`, `21st.dev`, `shadcn/ui`, `Mobbin`, `Header.design`/`Landdding`/`Recent.design`, `Fontshare`/`Google Fonts`, `Awwwards`/`Dribbble`), and custom component/theme policy — then run real `search_web` lookups before generating tokens or UI.
 - Every new regex, heuristic, guard or threshold needs at least 5 executed precision probes (must not match) and 3 recall probes (must match), kept as tests.
 - Map each readiness claim to the evidence that measures it, and state what is not measured.
 - Shared hot paths and natural-language heuristics need an independent adversarial pass before `READY-TO-MERGE`.

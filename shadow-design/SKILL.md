@@ -24,9 +24,36 @@ When the request changes a real product screen (fix, redesign or build), do not 
 
 ---
 
-## Visual Direction: Auto-Consult Inspiration Sources
+## Visual Direction: Mandatory First-Initial Design Interview & Live Web Inspiration Gate
 
-When the task produces a new page, landing, header, or hero direction and the brief gives no visual reference, do not wait for the user to name a site. Read [DESIGN-INSPIRATION-SOURCES.md](../antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md) (shipped with `/antislop-ui`), open the sources that match the task after the user story and flow are written, extract patterns only, and state in one line which were consulted. If the file or the sites are unreachable, say so and continue. Never invent what a source contains. Skip for flow, state-machine, or token work with no visual direction.
+When a project is at its **first initial UI/design setup** (no approved `DESIGN.md` / `tokens.css` yet, or a full ground-up redesign with unspecified visual direction), **STOP and ask the user interactively via `ask_question` BEFORE creating design tokens, FigCraft frames, or frontend code**:
+
+1. **Color Palette & Token Source (single choice + Other):**
+   - `(Recommended)` Curated palette from **Color Hunt (`colorhunt.co`)** calibrated to WCAG 2.2 AA Light & Dark semantic tokens (`tokens.css`)
+   - Existing brand hex codes (user supplies primary/secondary/surface)
+   - Curated palette from **Coolors (`coolors.co`)** or **Realtime Colors (`realtimecolors.com`)**
+   - Domain-tailored neutral slate + 1 deliberate signal accent
+2. **Typography & Explicit Heading Scale (`H1`, `H2`, `H3`, `Body`, `Caption`, `Mono`) (single choice + Other):**
+   - Ask preferred font pairing (`Inter + JetBrains Mono`, `Plus Jakarta Sans + JetBrains Mono`, `IBM Plex Sans + IBM Plex Mono`, `Geist + Geist Mono`, or custom) **and** scale preset:
+     - **Compact App / SaaS Workbench:** `H1 20–24px`, `H2 16–18px`, `H3 14px`, `Body 13–14px`, `Caption 11–12px`, `Mono 11–12px`
+     - **Balanced Product / Editorial:** `H1 28–32px`, `H2 20–22px`, `H3 16px`, `Body 15–16px`, `Caption 12–13px`, `Mono 12–13px`
+     - **Marketing / High-Impact Landing:** `H1 40–56px`, `H2 28–32px`, `H3 20px`, `Body 16px`, `Caption 13–14px`
+     - Custom exact pixel/rem sizes provided by user
+3. **Design Inspiration Sources (`is_multi_select: true` — offer ALL multi-select choices):**
+   - `Color Hunt (colorhunt.co)` — curated palettes
+   - `21st.dev` — interactive React/Tailwind components & blocks
+   - `shadcn/ui Examples (ui.shadcn.com/examples)` — app, dashboard & table layouts
+   - `Mobbin (mobbin.com)` — real web & mobile UX flows
+   - `Header.design / Landdding / Recent.design` — navigation, hero & landing craft
+   - `Fontshare / Google Fonts / FontInLogo` — verified typography pairings
+   - `Awwwards / Dribbble / Godly.website` — art direction & visual craft references
+4. **Custom Component & Theme Policy (single choice + Other):**
+   - `(Recommended)` 100% custom token-styled components inside `components/ui/` (zero unthemed OS `<select>` / datepicker / checkbox popups; zero extra deps or verified headless primitives) + Light & Dark toggle
+   - Light-only or Dark-only custom token-styled components
+
+**Mandatory Internet Lookup & Context-Refresh Rule:**
+- After the user answers (or when an existing project already has `DESIGN.md` and enters a new page/section), read [DESIGN-INSPIRATION-SOURCES.md](../antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md) and **execute live `search_web` (or browser inspection) against every chosen internet source**, extract concrete palette hexes and 2–3 structural patterns rebuilt strictly on semantic tokens (`0` hardcoded hex/rgb outside `tokens.css`), run `antislop-human/contrast-check.py` on every Light & Dark pair (`>= 4.5:1` text, `>= 3:1` controls), and cite the real consulted URLs in one line. If offline or blocked, state so explicitly and never invent what a source contains.
+- **Long / Deep Task Context-Refresh:** Whenever transitioning into UI/design after backend/MCP work or after any context compaction, re-open `shadow-design/SKILL.md`, `antislop-ui/SKILL.md`, `DESIGN.md`, and `tokens.css` before drawing or editing.
 
 ---
 

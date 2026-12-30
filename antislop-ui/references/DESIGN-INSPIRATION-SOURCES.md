@@ -1,21 +1,24 @@
 # Design Inspiration & Prompt Sources
 
-Consulted automatically (see "Auto-consult" in [SKILL.md](../SKILL.md)) when a task designs a new page, header, hero, landing, or type pairing, so the user does not need to remember the names. It is a starting-point list, not a rulebook. Everything here is subordinate to `DESIGN.md` / the written brand identity and to the R-rules in [SKILL.md](../SKILL.md).
+Consulted automatically via live `search_web` / browser lookup (see `shadow-design/SKILL.md` First-Initial Design Interview and `antislop-ui/SKILL.md`) when a project sets up its initial design system or designs a new page, header, hero, landing, palette, or type pairing. On a project's **first initial design setup**, present ALL relevant galleries below as a **multi-select `ask_question`** so the user chooses which internet sources the agent must query before generating tokens or layouts. Everything here is subordinate to `DESIGN.md` / the written brand identity and to the R-rules in [SKILL.md](../SKILL.md).
 
-> Provenance: the original five rows (`jiro.build`, `header.design`, `recent.design`, `landdding.com`, `fontinlogo.com`) came from a public social post, not from a vetted audit. The curated UI/component rows (`21st.dev`, `ui.shadcn.com/examples`, `mobbin.com`) were added for React/Tailwind block composition and real app screen flows. Check each site's license and terms before reusing any prompt, code, or asset. Availability and content change; none of it was fetched or verified here.
+> Provenance: the original five rows (`jiro.build`, `header.design`, `recent.design`, `landdding.com`, `fontinlogo.com`) came from a public social post, not from a vetted audit. The curated palette, typography, and UI/component rows (`colorhunt.co`, `coolors.co`, `realtimecolors.com`, `fontshare.com`, `fonts.google.com`, `21st.dev`, `ui.shadcn.com/examples`, `mobbin.com`) were added for curated color tokens, verified type pairings, React/Tailwind block composition, and real app screen flows. Check each site's license and terms before reusing any prompt, code, or asset. Availability and content change; always verify via live `search_web` and run `antislop-human/contrast-check.py` on every chosen palette pair.
 
 ## Sources
 
-| Source | Description | Use it for |
-| :--- | :--- | :--- |
-| [21st.dev](https://21st.dev) | UI component & interactive block registry (React/Tailwind) | Component composition, card/toolbar/form structure, state treatments, and motion ideas |
-| [ui.shadcn.com/examples](https://ui.shadcn.com/examples) | Curated app & dashboard block references with source | Dashboard layouts, data tables, sidebar/shell hierarchy, and settings screens |
-| [mobbin.com](https://mobbin.com) | Real-world web & mobile product screen flows | Multi-step app flows, empty/loading/error patterns, and mobile navigation |
-| [jiro.build](https://jiro.build) | 1,500+ design prompts for building websites with AI | Wording a prompt for a section type (hero, pricing, footer) |
-| [header.design](https://header.design) | Header collection with prompts and source code | Header/nav structure, scroll and mobile-menu behavior |
-| [recent.design](https://recent.design) | Web design gallery | Reference for layout rhythm and composition in a sector |
-| [landdding.com](https://landdding.com) | Landing page showcase | Section order and narrative flow of a landing page |
-| [fontinlogo.com](https://fontinlogo.com) | Fonts used in brand logos | Type pairing ideas tied to a brand tone |
+| Source | Category | Description | Use it for |
+| :--- | :--- | :--- | :--- |
+| [colorhunt.co](https://colorhunt.co) | Palette | Curated 4-color palettes with hex codes | Starting brand/accent + slate/neutral palette discovery (always calibrate to WCAG 2.2 AA Light & Dark in `tokens.css`) |
+| [coolors.co](https://coolors.co) / [realtimecolors.com](https://realtimecolors.com) | Palette | Interactive palette generator & live UI contrast preview | Validating surface/text/accent harmony before locking `tokens.css` |
+| [21st.dev](https://21st.dev) | Components | UI component & interactive block registry (React/Tailwind) | Component composition, card/toolbar/form structure, state treatments, and motion ideas |
+| [ui.shadcn.com/examples](https://ui.shadcn.com/examples) | App & Dashboard | Curated app & dashboard block references with source | Dashboard layouts, data tables, sidebar/shell hierarchy, and settings screens |
+| [mobbin.com](https://mobbin.com) | UX Flows | Real-world web & mobile product screen flows | Multi-step app flows, empty/loading/error patterns, and mobile navigation |
+| [fontshare.com](https://www.fontshare.com) / [fonts.google.com](https://fonts.google.com) | Typography | Open-license display, UI sans, and monospace fonts | Pairing `H1`/`H2`/`H3`/`Body`/`Mono` type scales with explicit px/rem hierarchy |
+| [fontinlogo.com](https://fontinlogo.com) | Typography | Fonts used in brand logos | Type pairing ideas tied to a brand tone |
+| [header.design](https://header.design) | Navigation | Header collection with prompts and source code | Header/nav structure, scroll and mobile-menu behavior |
+| [recent.design](https://recent.design) | Visual Rhythm | Web design gallery | Reference for layout rhythm and composition in a sector |
+| [landdding.com](https://landdding.com) | Landing Pages | Landing page showcase | Section order and narrative flow of a landing page |
+| [jiro.build](https://jiro.build) | Section Briefs | 1,500+ design prompts for building websites with AI | Wording a prompt for a section type (hero, pricing, footer) |
 
 For broader reference galleries (including `pageflows.com`, `godly.website`, `awwwards.com`, `land-book.com`, and `dribbble.com`), see `shadow-monarch/reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` §24.3–24.5.
 

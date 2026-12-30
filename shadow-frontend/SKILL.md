@@ -45,9 +45,11 @@ Use this skill whenever product UI code is written or changed: a new screen, a c
 
 ## Component contract (short form)
 
-Feature code uses the project's UI components. It does not render raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, or call `alert()`, `confirm()` or `prompt()`. Native elements and semantics live inside `components/ui`, on a headless primitive where behavior is complex. Never rebuild a control from `div`.
+Feature code uses the project's UI components. It does not render raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, or call `alert()`, `confirm()` or `prompt()`. Semantic base elements (`<button>`, text/checkbox `<input>`, `<textarea>`, `<dialog>`) live inside `components/ui`, on a headless primitive or custom accessible implementation. Never rebuild a control from `div`.
 
-Recorded exceptions: the file picker (`<input type="file">`) and video player controls (`<video controls>`). Anything else needs a `ui-native-ok: <reason>` comment that a reviewer accepts.
+**Zero unthemed OS popup widgets even inside `components/ui/`:** Do NOT wrap `<select>` or `<input type="date|time|datetime-local|month|week|color">` inside `components/ui/` as a shortcut — build custom token-styled `Select` (`role="combobox"` + floating `role="listbox"`), `DatePicker`, and `ColorPicker` primitives so OS popups never clash with Light/Dark tokens. Likewise, consume semantic tokens only (`0` hardcoded `#hex`, `rgb()`, `hsl()`, `oklch()` literals outside designated token files such as `tokens.css`).
+
+Recorded exceptions: the file picker (`<input type="file">`) and video player controls (`<video controls>`). Anything else needs a `ui-native-ok: <reason>` (or `ui-token-ok: <reason>` for color literals) comment that a reviewer accepts.
 
 ## Habits to drop
 
@@ -80,4 +82,4 @@ Each row is a default that looks reasonable and fails. The last column opens the
 python shadow-frontend/scripts/ui_primitive_check.py <project>/src
 ```
 
-Exit `0` means clean, `1` lists violations, `2` means nothing was scanned. Run it from the skills folder, or pass the script's full path from a project. A pass says only that no raw control appears outside the primitive folder; it says nothing about visual quality or behavior.
+Exit `0` means clean across all three checks: (1) zero raw controls/dialogs in feature code, (2) zero unthemed OS popup widgets (`<select>`, `<input type="date|time|datetime-local|month|week|color">`) inside `components/ui/`, and (3) zero hardcoded color literals (`#hex`, `rgb()`, `hsl()`, `oklch()`) outside token files (`tokens.css`, `theme.css`, etc.; override via `--token-file`). Exit `1` lists violations; `2` means nothing was scanned. Run it from the skills folder, or pass the script's full path from a project. Always pair it with live browser screenshot inspection (`/shadow-browser`) — `jsdom` and static checks alone never prove rendered layout density, popover fit, or visual hierarchy.

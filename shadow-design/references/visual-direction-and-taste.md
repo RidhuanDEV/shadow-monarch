@@ -1,6 +1,6 @@
 # Visual direction and taste
 
-Use this before drawing any new screen, logo, page or poster that has no approved design system. It turns a vague brief into choices that belong to one subject. When a brand, `DESIGN.md` or reference exists, follow that first and use only the review section here.
+Use this before drawing any new screen, logo, page or poster that has no approved design system. It turns a vague brief into choices that belong to one subject. On a project's **first initial UI/design setup**, first run the **Mandatory First-Initial Design Interview** in `shadow-design/SKILL.md` (`ask_question`: palette source such as Color Hunt, font family + explicit `H1`/`H2`/`H3`/`Body`/`Caption`/`Mono` px scale, multi-select internet inspiration galleries for `search_web`, and custom component/theme policy). When a brand, `DESIGN.md` or reference exists, follow that first and use only the review section here.
 
 An automated score cannot stand in for this work. In a test on 2026-12-22, a purple gradient card with the headline "Unlock seamless productivity" scored 88 out of 100 in FigCraft's audit, and 98 after auto-fix. It still looked like every other generated card.
 

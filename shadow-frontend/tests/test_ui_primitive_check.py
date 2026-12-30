@@ -15,6 +15,14 @@ def labels(source: str) -> list[str]:
     return [label for _, label in check.scan_source(source)]
 
 
+def primitive_labels(source: str) -> list[str]:
+    return [label for _, label in check.scan_primitive_source(source)]
+
+
+def color_labels(source: str, *, is_stylesheet: bool = False) -> list[str]:
+    return [label for _, label in check.scan_hardcoded_colors(source, is_stylesheet=is_stylesheet)]
+
+
 class ScanTests(unittest.TestCase):
     def test_recall_raw_controls_and_browser_dialogs(self):
         cases = {
@@ -64,6 +72,55 @@ class ScanTests(unittest.TestCase):
     def test_url_is_not_treated_as_a_comment(self):
         self.assertEqual(labels("const u = 'https://x.test'; return <button />"), ["<button>"])
 
+    def test_primitive_layer_recall_unthemed_os_popups(self):
+        cases = {
+            "<select value={v}><option value='a'>A</option></select>": ["<select>"],
+            '<input type="date" value={d} />': ['<input type="date">'],
+            "<input type='datetime-local' />": ['<input type="datetime-local">'],
+            '<input type="time" />': ['<input type="time">'],
+            '<input type="color" />': ['<input type="color">'],
+        }
+        for source, expected in cases.items():
+            with self.subTest(source=source):
+                self.assertEqual(primitive_labels(source), expected)
+
+    def test_primitive_layer_precision_allows_semantic_bases_and_justified_pragmas(self):
+        for source in (
+            "<button type='button' className='btn'>Simpan</button>",
+            "<input type='text' className='input' />",
+            "<input type='checkbox' className='sr-only' />",
+            "<textarea className='input' />",
+            "<dialog ref={ref} className='dialog'>{children}</dialog>",
+            "<input type='file' accept='image/*' />",
+            "{/* ui-native-ok: native OS picker explicitly requested by admin spec */}\n<input type='date' />",
+            "// <select> replaced with custom combobox",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(primitive_labels(source), [])
+
+    def test_hardcoded_color_recall_in_css_and_components(self):
+        self.assertEqual(color_labels(".btn { color: #0f5c4c; background: #fff; }", is_stylesheet=True), ["#0f5c4c", "#fff"])
+        self.assertEqual(color_labels(".card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }", is_stylesheet=True), ["rgba(...)"])
+        self.assertEqual(color_labels(".pill { color: hsl(184, 100%, 24%); }", is_stylesheet=True), ["hsl(...)"])
+        self.assertEqual(color_labels(".tag { background: oklch(0.6 0.12 190); }", is_stylesheet=True), ["oklch(...)"])
+        self.assertEqual(color_labels("export const X = () => <div style={{ color: '#222831' }} />;"), ["#222831"])
+
+    def test_hardcoded_color_precision_allows_tokens_fragments_selectors_and_pragmas(self):
+        for source, is_css in (
+            (".btn { color: var(--color-accent); background: var(--color-surface); }", True),
+            (".overlay { background: rgb(var(--color-ink-rgb) / 0.5); }", True),
+            ("#app { display: grid; }\n#cab { min-height: 100dvh; }", True),
+            (".icon { clip-path: url(#abc); }", True),
+            ("/* #0f5c4c deprecated */\n.btn { color: var(--color-text); }", True),
+            ("/* ui-token-ok: print PDF monochrome border */\n.sheet { border-color: #111; }", True),
+            ("export const Nav = () => <a href='#abc' id='deadbe'>Top</a>;", False),
+            ("export const Jump = () => <a href={'#abc'} id={'cab'}>Jump</a>;", False),
+            ("const url = 'https://colorhunt.co/palette/222831#abc';", False),
+            ("{/* #00ADB5 documented in tokens.css */}", False),
+        ):
+            with self.subTest(source=source, is_css=is_css):
+                self.assertEqual(color_labels(source, is_stylesheet=is_css), [])
+
 
 class TreeTests(unittest.TestCase):
     def run_check(self, root: Path, *extra: str) -> tuple[int, str]:
@@ -77,8 +134,10 @@ class TreeTests(unittest.TestCase):
             root = Path(temp) / "src"
             for relative, body in {
                 "components/ui/button.tsx": "<button />",
+                "styles/tokens.css": ":root { --color-accent: #00737a; }",
+                "styles/app.css": ".btn { color: var(--color-accent); }",
                 "features/a/A.tsx": "<Button />",
-                "features/a/A.test.tsx": "<button />",
+                "features/a/A.test.tsx": "<button style={{ color: '#ff0000' }} />",
                 "node_modules/x/y.tsx": "<button />",
             }.items():
                 path = root / relative
@@ -91,6 +150,23 @@ class TreeTests(unittest.TestCase):
             self.assertIn("features/a/B.vue:2: raw <select>", output)
             self.assertEqual(self.run_check(root / "components" / "ui")[0], 2)
             self.assertEqual(self.run_check(root / "missing")[0], 2)
+
+    def test_tree_blocks_primitive_select_and_hardcoded_css_color(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "src"
+            for relative, body in {
+                "components/ui/fields.tsx": "export function Select() { return <select><option>A</option></select>; }",
+                "styles/tokens.css": ":root { --color-accent: #00737a; }",
+                "styles/app.css": ".badge { color: #0f5c4c; }",
+                "features/board/Board.tsx": "export function Board() { return <div />; }",
+            }.items():
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body, encoding="utf-8")
+            code, output = self.run_check(root)
+            self.assertEqual(code, 1)
+            self.assertIn("components/ui/fields.tsx:1: raw unthemed OS widget <select>", output)
+            self.assertIn("styles/app.css:1: hardcoded color #0f5c4c outside token file", output)
 
 
 if __name__ == "__main__":
